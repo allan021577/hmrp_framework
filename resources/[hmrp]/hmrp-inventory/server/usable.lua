@@ -162,7 +162,4 @@ RegisterNetEvent('hmrp-inventory:server:repairKitUsed', function(slot, netId)
     end
 end)
 
--- Placeholders so the items do something until you write the real scripts
-RegisterUsableItem('phone', function(src, name, item)
-    notify(src, ('Your number is %s'):format(item.metadata and item.metadata.number or 'unknown'), 'info')
-end)
+-- The 'phone' item is registered by hmrp-phone.

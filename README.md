@@ -8,6 +8,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-inventory` | Inventory with slots and weight limits, hotbar (keys 1–5), drag and drop UI, shops, job stashes, personal stashes, vehicle trunks and gloveboxes, ground drops, giving items, searching players, weapons with ammo tracking, usable and consumable items |
 | `hmrp-banking` | Bank branches and ATMs: savings accounts with interest, shared accounts with members, transfers, statements, debit cards with PINs (stealable!), ATM daily limits, society management for bosses, invoices/billing |
 | `hmrp-appearance` | Character creator (heritage, face, hair, makeup, clothes) that opens for every new character, the look saved per character and shown on the selection screen, clothing stores, barbers and saved outfits |
+| `hmrp-phone` | Smartphone: calls (voice via pma-voice), text messages with location sharing, contacts, mobile banking, a Services app for requesting police/EMS/mechanic/taxi, the *Pulse* social feed, and settings (wallpaper, silent mode, hidden caller ID) |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -44,6 +45,7 @@ What the recipe does:
 
 | Key / command | Action |
 |---|---|
+| `F1` | Phone (or use the phone item). `Esc` puts it away; you can keep walking while it's open |
 | `TAB` | Inventory (opens the glovebox when you're in a vehicle) |
 | `1`–`5` | Use hotbar slots |
 | `Z` | Show the hotbar |
@@ -80,6 +82,7 @@ add_principal identifier.fivem:123456 group.admin
 |---|---|
 | `hmrp-core/shared/config.lua` | Spawn, character limit, accounts, paychecks, hunger and thirst, death |
 | `hmrp-appearance/shared/config.lua` | Clothing store and barber locations, prices, blips, max saved outfits |
+| `hmrp-phone/shared/config.lua` | Open key, item requirement, ring time, voice resource, message limits, Services jobs, feed name and limits, wallpapers |
 | `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
 | `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
@@ -202,6 +205,7 @@ Items with `consume = {...}` in `items.lua` work without any code. Weapons equip
 - **Checking** is the character's hmrp-core `bank` balance, so paychecks, shops and every script that uses `AddMoney('bank', ...)` keep working.
 - **Savings and shared accounts** have numbers like `AC12345678`. Transfers accept a citizen ID (that person's checking account) or an account number.
 - **Cards:** order one at a bank, then use it at any ATM with the PIN. Whoever holds the card and knows the PIN can withdraw from the owner's account. After 3 wrong PINs the card locks. Ordering a replacement cancels the old card.
+- **Mobile banking:** the phone's Bank app shows the checking balance and recent activity, sends transfers and pays invoices. Savings, shared and society accounts still need a branch. Turn it off with `Config.Mobile.enabled` in hmrp-banking.
 - **Invoices:** job invoices go to the society account, and the employee who sent it gets a commission. Personal invoices go to the sender's checking account.
 
 Server exports are **async** and take a callback, because they query the database. Account ids are a citizen ID, `society:<job>` or `AC########`.
@@ -231,6 +235,25 @@ exports['hmrp-appearance']:ApplySkin(skin)                    -- apply to the pl
 exports['hmrp-appearance']:ReloadSkin()                       -- re-apply the saved skin (e.g. after a job uniform)
 exports['hmrp-appearance']:IsEditorOpen()
 ```
+
+### Phone
+
+```lua
+-- server
+exports['hmrp-phone']:SendMessage('Fleeca Bank', '5551234567', 'Your card is ready')   -- text from a name or number
+exports['hmrp-phone']:SendServiceAlert('police', { title = 'Store robbery', message = '24/7 on Grove St', coords = vector3(x, y, z) })
+exports['hmrp-phone']:IsInCall(source)
+-- client
+exports['hmrp-phone']:OpenPhone()
+exports['hmrp-phone']:ClosePhone()
+exports['hmrp-phone']:IsOpen()
+exports['hmrp-phone']:IsInCall()
+exports['hmrp-phone']:Notify('Garage', 'Your car is ready')                         -- in-phone banner
+```
+
+**Voice in calls** needs [pma-voice](https://github.com/AvarianKnight/pma-voice). Install it and `ensure pma-voice` before `hmrp-phone`. Without it, calls still connect and ring, but there's no audio. Any voice resource with `addPlayerToCall` / `removePlayerFromCall` exports works; set `Config.Calls.voiceResource`.
+
+The phone number is the character's number (`hmrp_characters.phone`). The phone item is only needed to open the phone, so a stolen phone doesn't carry the owner's messages.
 
 ### Target (client)
 
@@ -274,6 +297,11 @@ When a resource stops, every option it registered is removed automatically.
 | `hmrp_bank_cards` | One debit card per character (bcrypt-hashed PIN) |
 | `hmrp_bank_invoices` | Invoices and their status |
 | `hmrp_appearance` | One saved look (JSON) per character |
+| `hmrp_phone_contacts` | Contacts per character |
+| `hmrp_phone_messages` | Text messages between numbers (each side can delete its copy) |
+| `hmrp_phone_calls` | Call history |
+| `hmrp_phone_posts` | Pulse feed posts |
+| `hmrp_phone_settings` | Phone settings per character |
 | `hmrp_outfits` | Saved outfits (clothes and props only) |
 
-The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`.
+The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`, and for the phone tables and `ensure hmrp-phone`.

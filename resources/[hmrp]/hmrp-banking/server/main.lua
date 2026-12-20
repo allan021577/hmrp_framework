@@ -248,6 +248,53 @@ function Actions.removeMember(src, cid, name, d)
     return true, member == cid and 'You left the account' or 'Member removed'
 end
 
+---------------------------------------------------------------------------
+-- Mobile banking (hmrp-phone): checking account only
+---------------------------------------------------------------------------
+local function mobileAllowed(src)
+    if not Config.Mobile.enabled then return false end
+    if Config.Mobile.requireItem and GetResourceState('hmrp-inventory') == 'started'
+        and not exports['hmrp-inventory']:HasItem(src, Config.Mobile.requireItem) then
+        return false
+    end
+    return true
+end
+
+local function buildMobileData(src)
+    local p, cid, name = GetCharacter(src)
+    if not p then return nil end
+    return {
+        name = name,
+        citizenid = cid,
+        cash = p.Functions.GetMoney('cash'),
+        account = Accounts.Get(cid),
+        history = Accounts.History(cid, 15),
+        invoices = GetInvoices(cid),
+    }
+end
+
+BankCallback('hmrp-banking:server:mobile', function(src)
+    if not mobileAllowed(src) then return nil, 'Mobile banking is unavailable' end
+    return buildMobileData(src)
+end)
+
+BankCallback('hmrp-banking:server:mobileAction', function(src, action, data)
+    if not mobileAllowed(src) then return false, 'Mobile banking is unavailable' end
+    if rateLimited(src) then return false, 'Please wait a moment' end
+    local p, cid, name = GetCharacter(src)
+    if not p or type(data) ~= 'table' then return false, 'Invalid request' end
+    local ok, msg
+    if action == 'transfer' then
+        -- always from the character's own checking account
+        ok, msg = Actions.transfer(src, cid, name, { from = cid, to = data.to, amount = data.amount, note = data.note })
+    elseif action == 'payInvoice' then
+        ok, msg = InvoiceActions.payInvoice(src, cid, name, { id = data.id })
+    else
+        return false, 'Unknown action'
+    end
+    return ok, msg, buildMobileData(src)
+end)
+
 BankCallback('hmrp-banking:server:action', function(src, action, data)
     if rateLimited(src) then return false, 'Please wait a moment' end
     local fn = Actions[action] or CardActions[action] or InvoiceActions[action]

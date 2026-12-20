@@ -40,6 +40,12 @@ Config.Savings = {
     maxPayout = 2500,               -- cap per account per payout
 }
 
+-- Mobile banking in hmrp-phone (checking balance, transfers, invoices) -------
+Config.Mobile = {
+    enabled = true,
+    requireItem = 'phone',          -- false to allow without the item
+}
+
 -- Cards & ATMs ---------------------------------------------------------------
 Config.Card = {
     item = 'bank_card',
