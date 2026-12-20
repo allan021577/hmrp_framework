@@ -11,11 +11,12 @@ const rgbToHex = (c) => '#' + arr(c).slice(0, 3).map((v) => Math.max(0, Math.min
 
 let view = null;
 
+const VIEW_IDS = ['customs', 'tablet', 'menu', 'laptop', 'bookin'];
 function show(v) {
   view = v;
-  ['customs', 'tablet', 'menu'].forEach((id) => $(id).classList.toggle('hidden', id !== v));
+  VIEW_IDS.forEach((id) => $(id).classList.toggle('hidden', id !== v));
 }
-function hideAll() { view = null; ['customs', 'tablet', 'menu'].forEach((id) => $(id).classList.add('hidden')); }
+function hideAll() { view = null; VIEW_IDS.forEach((id) => $(id).classList.add('hidden')); }
 
 // =========================================================== chameleon swatches
 const WORD = {
@@ -277,8 +278,8 @@ const barColor = (v) => v > 60 ? '#34c47c' : v > 30 ? '#f5b041' : '#ef5350';
 
 function tabletTabs() {
   const tabs = [];
-  if (TB.diag) tabs.push(['diag', 'Diagnostics']);
-  if (TB.office) { tabs.push(['orders', 'Parts orders']); if (TB.office.isBoss) tabs.push(['business', 'Business']); }
+  if (TB.diag) { tabs.push(['diag', 'Diagnostics']); tabs.push(['history', 'Service history']); }
+  if (TB.office) { tabs.push(['orders', 'Parts orders']); tabs.push(['workorders', 'Work orders']); if (TB.office.isBoss) tabs.push(['business', 'Business']); }
   $('ttabs').innerHTML = tabs.map(([id, l]) => `<button data-tab="${id}" class="${TB.tab === id ? 'on' : ''}">${l}</button>`).join('');
 }
 
@@ -333,6 +334,7 @@ function renderTablet() {
       ${arr(o.nearby).length ? arr(o.nearby).map((n) => `<div class="row" style="cursor:default"><span>${esc(n.name)}</span><button class="btn small green" data-hire="${n.id}">Hire as ${esc((grades[0] || {}).label || 'staff')}</button></div>`).join('')
         : '<div class="est" style="margin:0">Nobody nearby. Ask them to stand next to you at the computer.</div>'}`;
   }
+  if (!html && typeof renderTabExtra === 'function') html = renderTabExtra(TB.tab);
   $('tbody').innerHTML = html;
 }
 
@@ -354,7 +356,7 @@ $('tablet').addEventListener('click', async (e) => {
   if (!t) return;
   const d = t.dataset;
   if (d.act === 'close') return post('close');
-  if (d.tab) { TB.tab = d.tab; return renderTablet(); }
+  if (d.tab) { TB.tab = d.tab; if (typeof loadTabExtra === 'function') loadTabExtra(d.tab); return renderTablet(); }
   if (d.repair) return post('repair', { part: d.repair });
   if (d.q) { TB.order[d.q] = Math.max(0, Math.min(50, (TB.order[d.q] || 0) + Number(d.d))); return renderTablet(); }
   if (d.act === 'order') {

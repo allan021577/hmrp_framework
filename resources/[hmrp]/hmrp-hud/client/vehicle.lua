@@ -34,6 +34,7 @@ function VehicleInfo(ped, veh)
         rpm = GetIsVehicleEngineRunning(veh) and GetVehicleCurrentRpm(veh) or 0,
         gear = (speed < 1 and gear <= 1) and 'N' or (gear == 0 and 'R' or tostring(gear)),
         fuel = math.max(0, math.min(100, fuelOf(veh))),
+        nitro = type(Entity(veh).state.nitro) == 'number' and math.max(0, math.min(100, Entity(veh).state.nitro)) or nil,   -- hmrp-mechanic
         engine = engine,
         engineOn = GetIsVehicleEngineRunning(veh),
         engineWarn = engine <= Config.EngineWarning,

@@ -162,6 +162,9 @@ function LocationLabel(row)
         return g and g.label or 'Garage'
     elseif row.state == 'impound' then
         return Config.Impound.label
+    elseif row.state == 'workshop' then
+        local shop = GetResourceState('hmrp-mechanic') == 'started' and exports['hmrp-mechanic']:GetShop(row.garage)
+        return shop and shop.label or 'At the mechanic'
     end
     return 'Out'
 end
@@ -369,9 +372,20 @@ exports('GetVehicles', function(citizenid, cb)
     end)
 end)
 --- Put a vehicle straight into a garage or the impound (e.g. from a job script)
+--- 'workshop' means booked in at a mechanic shop (garage = the shop id)
 exports('SetVehicleState', function(plate, state, garage)
-    if state ~= 'garaged' and state ~= 'impound' and state ~= 'out' then return false end
+    if state ~= 'garaged' and state ~= 'impound' and state ~= 'out' and state ~= 'workshop' then return false end
     MySQL.update('UPDATE hmrp_player_vehicles SET state = ?, garage = ? WHERE plate = ?',
-        { state, state == 'garaged' and garage or nil, tostring(plate):upper() })
+        { state, (state == 'garaged' or state == 'workshop') and garage or nil, tostring(plate):upper() })
     return true
+end)
+--- Spawn a stored vehicle somewhere (e.g. a job script). cb(entity or nil)
+exports('SpawnStored', function(plate, coords, cb)
+    CreateThread(function()
+        while not DBReady do Wait(50) end
+        local row = MySQL.single.await('SELECT * FROM hmrp_player_vehicles WHERE plate = ?', { tostring(plate):upper() })
+        local veh = nil
+        if row and not FindVehicle(row.plate) then veh = SpawnOwned(row, coords) end
+        if cb then cb(veh) end
+    end)
 end)

@@ -239,3 +239,42 @@ CREATE TABLE IF NOT EXISTS `hmrp_vehicle_condition` (
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`plate`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- hmrp-mechanic: tuning, work orders, service history
+CREATE TABLE IF NOT EXISTS `hmrp_vehicle_tuning` (
+  `plate` VARCHAR(12) NOT NULL,
+  `data` LONGTEXT NOT NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`plate`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hmrp_mechanic_workorders` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `shop` VARCHAR(50) NOT NULL,
+  `plate` VARCHAR(12) NOT NULL,
+  `citizenid` VARCHAR(50) NOT NULL,
+  `owner_name` VARCHAR(100) NULL,
+  `vehicle` VARCHAR(100) NULL,
+  `notes` VARCHAR(500) NULL,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'open',
+  `price` INT NOT NULL DEFAULT 0,
+  `created_by` VARCHAR(100) NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `shop` (`shop`, `status`),
+  KEY `plate` (`plate`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hmrp_mechanic_history` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `plate` VARCHAR(12) NOT NULL,
+  `kind` VARCHAR(20) NOT NULL,
+  `detail` VARCHAR(255) NOT NULL,
+  `amount` INT NOT NULL DEFAULT 0,
+  `mechanic` VARCHAR(100) NULL,
+  `shop` VARCHAR(50) NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `plate` (`plate`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

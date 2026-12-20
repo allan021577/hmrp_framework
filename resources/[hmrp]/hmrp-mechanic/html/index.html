@@ -48,6 +48,31 @@
   <!-- Progress -->
   <div id="progress" class="progress hidden"><div class="plabel" id="plabel">Working</div><div class="pbar"><i id="pfill"></i></div><div class="phint">X to cancel</div></div>
 
+  <!-- Tuning laptop -->
+  <div id="laptop" class="hidden">
+    <div class="lap-frame">
+      <header>
+        <div class="lap-title"><b id="lveh">Vehicle</b> <span class="plate" id="lplate">PLATE</span></div>
+        <div class="tabs" id="ltabs"></div>
+        <button class="x" data-act="close">✕</button>
+      </header>
+      <div class="tbody" id="lbody"></div>
+      <footer id="lfoot"></footer>
+    </div>
+  </div>
+
+  <!-- Book in -->
+  <div id="bookin" class="dialog hidden">
+    <div class="box">
+      <h3>Book in for work</h3>
+      <p><span id="bveh">Vehicle</span> <span class="plate" id="bplate">PLATE</span><br>The vehicle is stored at the shop until the owner collects it.</p>
+      <textarea id="bnotes" rows="4" maxlength="500" placeholder="What needs doing?"></textarea>
+      <div class="err" id="berr"></div>
+      <div class="grid2" style="margin-top:8px"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="bookin">Book in</button></div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
+  <script src="part2.js"></script>
 </body>
 </html>

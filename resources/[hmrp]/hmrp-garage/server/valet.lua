@@ -61,6 +61,11 @@ GarageCallback('hmrp-garage:server:phoneLocate', function(src, plate)
     elseif row.state == 'impound' then
         c = Config.Impound.ped
         label = Config.Impound.label
+    elseif row.state == 'workshop' and GetResourceState('hmrp-mechanic') == 'started' then
+        local shop = exports['hmrp-mechanic']:GetShop(row.garage)
+        if not shop then return false, 'The vehicle could not be found' end
+        c = shop.coords
+        label = shop.label
     else
         return false, 'The vehicle could not be found'
     end
@@ -81,6 +86,7 @@ GarageCallback('hmrp-garage:server:phoneDeliver', function(src, plate, method)
     local row = GetOwnedVehicle(cid, plate)
     if not row then return false, 'That is not your vehicle' end
     if ValetBusy[row.plate] then return false, 'That vehicle is already on its way' end
+    if row.state == 'workshop' then return false, 'That vehicle is booked in at a mechanic' end
     if row.state == 'out' and row.entity and VehicleOccupied(row.entity) then
         return false, 'Someone is in that vehicle'
     end

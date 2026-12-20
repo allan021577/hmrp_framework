@@ -187,7 +187,7 @@ RegisterNetEvent('hmrp-mechanic:server:wear', function(netId, km, impact)
 
     local data = GetCondition(veh)
     for part, rate in pairs(Config.Wear.perKm) do
-        data[part] = (data[part] or 100) - rate * km
+        data[part] = (data[part] or 100) - rate * km * (WearFactor and WearFactor(veh, part) or 1.0)
     end
     if impact > 0 then
         for part, rate in pairs(Config.Wear.crash) do
@@ -291,8 +291,12 @@ MechCallback('hmrp-mechanic:server:repairStart', function(src, netId, part)
         local items = Inv:GetItems()
         return false, ('You need %dx %s'):format(need, items[def.item] and items[def.item].label or def.item)
     end
-    repairing[src] = { netId = netId, part = part, started = GetGameTimer(), need = need }
-    return true, def.time
+    local time, anim = def.time, def.anim
+    if def.anim == 'under' and Entity(veh).state.lifted then
+        time, anim = math.floor(def.time * Config.Lifts.repairTime), 'lift'
+    end
+    repairing[src] = { netId = netId, part = part, started = GetGameTimer(), need = need, time = time }
+    return true, time, anim
 end)
 
 MechCallback('hmrp-mechanic:server:repairFinish', function(src, netId)
@@ -300,7 +304,7 @@ MechCallback('hmrp-mechanic:server:repairFinish', function(src, netId)
     repairing[src] = nil
     if not r or r.netId ~= netId then return false end
     local def = Parts[r.part]
-    if GetGameTimer() - r.started < def.time - 1500 then return false, 'Too fast' end
+    if GetGameTimer() - r.started < r.time - 1500 then return false, 'Too fast' end
     local veh = VehicleFromNet(netId)
     if not veh or DistanceTo(src, veh) > 6.0 then return false, 'You moved away from the vehicle' end
     if not Inv:RemoveItem(src, def.item, r.need) then return false, 'The parts are missing' end

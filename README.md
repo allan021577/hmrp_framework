@@ -15,7 +15,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-dealership` | Premium Deluxe Motorsport: showroom cars, a catalog of about 80 vehicles with a live 3D preview, stats and colours, timed test drives, buying with cash or bank (the car is delivered outside with a unique plate and a full tank), owned vehicles saved to the database, `/givecar` for admins |
 | `hmrp-garage` | Public garages (Legion Square, Pink Cage, Sandy Shores, Paleto) that keep mods, colours, fuel and damage, an impound lot for lost vehicles, and a **Garage** phone app to locate your vehicles (GPS) or have a valet drop one off near you for a fee. `/impound` for admins |
 | `hmrp-vehiclekeys` | Vehicle keys as a **Vehicle Key** inventory item (the plate is in its metadata, so keys can be handed over like any item). Keys are given when you buy a car, take it out of a garage or have it delivered, and taken back when you park it. Lock/unlock with `L`, the engine won't start without keys, hotwiring, lockpicks, temporary keys for test drives and carjacking |
-| `hmrp-mechanic` | Mechanic job at Benny's and LS Customs Burton: parts that wear out as you drive (radiator, transmission, brakes, clutch, axle, fuel tank, tyres) with symptoms you can feel, a diagnostic tablet, part-by-part repairs using parts ordered on the shop computer, a full customisation menu (performance, paint including **78 chameleon paints** and custom RGB, body kits, wheels, xenons, neons, tint, plates, liveries, extras) with a live camera, invoices with commission, job vehicles, staff management for the owner, repair kits, and self-service stations when no mechanic is on duty |
+| `hmrp-mechanic` | Mechanic job at Benny's and LS Customs Burton: parts that wear out as you drive (radiator, transmission, brakes, clutch, axle, fuel tank, tyres) with symptoms you can feel, a diagnostic tablet, part-by-part repairs using parts ordered on the shop computer, a full customisation menu (performance, paint including **78 chameleon paints** and custom RGB, body kits, wheels, xenons, neons, tint, plates, liveries, extras) with a live camera, invoices with commission, job vehicles, staff management for the owner, repair kits, and self-service stations when no mechanic is on duty. Advanced work: **nitrous** (fitted kits, refill bottles, HUD gauge, exhaust flames), **engine swaps** with new sounds, a **tuning laptop** (ECU, gearing, brake and grip balance, suspension, anti-roll, launch control), **stance** (camber, track width, ride height), a **dyno** with power/torque sheets, **car lifts**, **work orders** (vehicles stored at the shop until the owner collects them), **flatbed towing** to the impound, and a **service history** per plate |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -86,6 +86,14 @@ What the recipe does:
 | Target a vehicle in a shop bay → **Customise** | Mechanics: open the customisation menu. Drag to look around, scroll to zoom. **Finish** installs it and can invoice the driver. When no mechanic is on duty anyone can use it (self-service, prices x1.35) |
 | Target a vehicle at a self-service station → **Self-service repair** | Sandy Shores, Paleto and La Mesa: pay to bring the car back up to driving condition |
 | Use a **Repair Kit** / **Advanced Repair Kit** / **Cleaning Kit** | Patch the engine enough to reach a mechanic / a bigger roadside repair (mechanics) / wash the car |
+| Target a vehicle → **Tuning laptop** (or `/laptop`, or use the item) | Mechanics with a Tuning Laptop: engine swaps and nitrous (in a bay), tune and stance (anywhere), dyno runs (on the dyno spot), history |
+| Hold `Left Shift` while driving | Nitrous, if the vehicle has a kit fitted. The bottle level shows on the HUD |
+| Use a **Nitrous Bottle** next to a vehicle | Refill its nitrous |
+| Hold throttle + brake while stopped, let go of the brake | Launch control (when switched on in the tune) |
+| Lift controls (target or `E`) | Mechanics: raise or lower the car parked on the lift. Under-car repairs are quicker on a raised lift |
+| Target a vehicle in a bay → **Book in (work order)** | Store a customer's vehicle at the shop with notes. The shop computer's **Work orders** tab brings it out, parks it again and marks it ready (with an invoice to the owner) |
+| Shop front desk → **Collect my vehicle** | Owners pick up booked-in vehicles |
+| Target a vehicle → **Load onto flatbed** / target the flatbed → **Unload** | On-duty mechanics and police. At the impound lot, **Impound vehicle** sends it to the impound and pays a towing fee |
 | Phone → Services → Mechanic | Pick a reason (breakdown, tow, out of fuel, flat tyre, locked out, upgrades) and send your location to every on-duty mechanic |
 | `B` (in a vehicle) | Seatbelt. Unbelted occupants can go through the windscreen in a crash above 45 mph; you can't get out while buckled |
 | Clothing store (target or `E`) | Browse clothes, or open **My outfits** to save, wear and delete outfits (free) |
@@ -97,7 +105,7 @@ On the character selection screen, click a character to preview their look. A ne
 Every key can be rebound in **Settings → Key Bindings → FiveM**.
 
 ### Admin commands (need the `hmrp.admin` ACE)
-`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/impound` (sends the vehicle you're in or next to to the impound), `/givekeys [id]` (key item for the vehicle you're in; `/car` vehicles come with temporary keys), `/skin [id]` (opens the full creator for free on yourself or a player), `/fixcar` (fully repairs the vehicle you're in, every part included), `/setpart [part] [0-100]` (sets one part's condition on the vehicle you're in, for testing)
+`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/impound` (sends the vehicle you're in or next to to the impound), `/givekeys [id]` (key item for the vehicle you're in; `/car` vehicles come with temporary keys), `/skin [id]` (opens the full creator for free on yourself or a player), `/fixcar` (fully repairs the vehicle you're in, every part included), `/setpart [part] [0-100]` (sets one part's condition on the vehicle you're in, for testing), `/setnitro [0-100|off]` (fits nitrous to the vehicle you're in and sets the bottle), `/cleartuning` (removes the engine swap, tune, stance and nitrous from the vehicle you're in)
 
 ```cfg
 add_ace group.admin hmrp.admin allow
@@ -121,6 +129,7 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-garage/shared/config.lua` | Garage locations (attendant, parking area, bays), impound location and fee, valet fee, delay, drop-off distance and cooldown, locate on/off |
 | `hmrp-vehiclekeys/shared/config.lua` | Lock key and range, whether the engine needs keys, carjack keys, hotwire time/chance, lockpick time/chance/break chance |
 | `hmrp-mechanic/shared/config.lua` | Shops (blip, duty, computer, shelf, locker, bays, vehicle spawn), grade needed for performance parts, ordering and the advanced kit, self-service stations and markup, parts cost to the shop, job vehicles, how fast each part wears per km and in crashes, symptom thresholds, kit amounts, prices per vehicle class |
+| `hmrp-mechanic/shared/config.lua` (part 2) | Grades for nitrous, tuning, swaps and work orders; lift, pickup desk and dyno positions per shop; nitrous key, power, drain and wear; engine swaps (sound, power, price); tuning step sizes, labour and launch control; lift height and repair speed-up; towing jobs, flatbed offset, impound reward; log webhook |
 | `hmrp-mechanic/shared/parts.lua` | Repairable parts: item used, amount, time, grade, animation, and parts catalog prices |
 | `hmrp-mechanic/shared/mods.lua` | Customisation prices and the paint lists (metallic, matte, metals, chameleon) |
 | `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
@@ -434,6 +443,23 @@ AddEventHandler('hmrp-mechanic:server:customised', function(src, plate, cart, pr
 exports['hmrp-mechanic']:SetHandlingLayer(vehicle, 'myscript', { fBrakeForce = 1.2 })
 ```
 
+Part 2 adds:
+
+```lua
+-- server
+exports['hmrp-mechanic']:GetTuning(vehicle)                -- { swap, tune = {...}, stance = {...}, nitrous, nitro }
+exports['hmrp-mechanic']:SetTuning(vehicle, data, nitro)    -- saved per plate for owned vehicles
+exports['hmrp-mechanic']:AddHistory(plate, 'custom', 'Washed and waxed', 150)
+exports['hmrp-mechanic']:GetShop('bennys')                 -- { label, coords }
+-- client
+exports['hmrp-mechanic']:OpenLaptop(vehicle)
+exports['hmrp-mechanic']:DynoSheet(vehicle)                -- { hp, hpRpm, tq, tqRpm, redline, points }
+```
+
+State bags: `Entity(veh).state.tuning` (swap, tune, stance, nitrous), `state.nitro` (bottle 0–100, read by hmrp-hud), `state.nitroOn`, `state.lifted`. hmrp-garage has a new vehicle state, `workshop` (booked in at a mechanic: no valet, shown as *At the mechanic* in the phone), and a `SpawnStored(plate, coords, cb)` export. Dyno figures are an estimate from handling, upgrades and the tune, not the game's real numbers. Engine swap sounds use the sound of a game vehicle, set by `audio` in the config.
+
+Set `Config.Logs.webhook` to a Discord webhook to log engine swaps, nitrous, work orders, impounds and admin changes.
+
 Chameleon paints need game build 2944 or newer (the recipe sets `sv_enforceGameBuild 3258`). Some vehicle models don't show them.
 
 ### Target (client)
@@ -487,5 +513,8 @@ When a resource stops, every option it registered is removed automatically.
 | `hmrp_player_vehicles` | Owned vehicles (from the dealership or `/givecar`): saved properties, fuel, damage, and whether each is garaged, out or impounded |
 | `hmrp_outfits` | Saved outfits (clothes and props only) |
 | `hmrp_vehicle_condition` | Wear of each vehicle part, per plate (JSON) |
+| `hmrp_vehicle_tuning` | Engine swap, tune, stance and nitrous per plate (JSON) |
+| `hmrp_mechanic_workorders` | Vehicles booked in at mechanic shops |
+| `hmrp_mechanic_history` | Service history per plate (repairs, upgrades, swaps, tunes, work orders, tows) |
 
 The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`, and for the phone tables and `ensure hmrp-phone`, and for the mileage table and `ensure hmrp-hud`.

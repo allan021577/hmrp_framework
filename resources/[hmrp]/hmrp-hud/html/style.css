@@ -74,6 +74,7 @@ svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width:
 .gbar div { height: 100%; border-radius: 4px; background: var(--accent); transition: width .4s, background .4s; }
 .gbar div.mid { background: #f59e0b; }
 .gbar div.low { background: var(--red); }
+.gbar div.nos { background: linear-gradient(90deg, #38bdf8, #a78bfa); }
 .gv { width: 38px; text-align: right; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .gv.low { color: var(--red); }
 .odo { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: .05em; }

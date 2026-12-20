@@ -592,7 +592,7 @@ function render(scrollTop) {
 }
 
 // Garage -----------------------------------------------------------------------
-const GSTATE = { garaged: ['Parked', '#34d399'], out: ['Out', '#60a5fa'], impound: ['Impounded', '#f59e0b'] };
+const GSTATE = { garaged: ['Parked', '#34d399'], out: ['Out', '#60a5fa'], impound: ['Impounded', '#f59e0b'], workshop: ['At the mechanic', '#a78bfa'] };
 
 VIEWS.garage = () => {
   const bar = appbar('Garage', { right: `<button class="iconbtn" data-act="garagerefresh">↻</button>` });
@@ -605,8 +605,8 @@ VIEWS.garage = () => {
     : '';
   const cards = list.map((v) => {
     const [st, col] = GSTATE[v.state] || ['Unknown', '#9ca3af'];
-    const where = v.state === 'garaged' ? v.location : v.state === 'impound' ? 'Impound Lot' : (v.occupied ? 'In use' : 'Parked on the street');
-    const canDeliver = g.valet && !v.delivering && !v.occupied;
+    const where = v.state === 'garaged' || v.state === 'workshop' ? v.location : v.state === 'impound' ? 'Impound Lot' : (v.occupied ? 'In use' : 'Parked on the street');
+    const canDeliver = g.valet && !v.delivering && !v.occupied && v.state !== 'workshop';
     return `<div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div><div style="font-weight:700">${esc(v.label)}</div>

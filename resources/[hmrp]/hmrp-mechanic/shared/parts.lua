@@ -28,4 +28,7 @@ PartsCatalog = {
     { item = 'repairkit',          price = 350 },
     { item = 'advancedrepairkit',  price = 1200 },
     { item = 'cleaningkit',        price = 60 },
+    { item = 'nitrous_kit',        price = 6000 },
+    { item = 'nitrous_bottle',     price = 900 },
+    { item = 'tuning_laptop',      price = 2500 },
 }

@@ -33,11 +33,11 @@ RegisterNUICallback('repair', function(d, cb)
     CloseUi()
     CreateThread(function()
         local netId = NetworkGetNetworkIdFromEntity(veh)
-        local ok, res = HMRP.Functions.AwaitCallback('hmrp-mechanic:server:repairStart', netId, part)
+        local ok, res, anim = HMRP.Functions.AwaitCallback('hmrp-mechanic:server:repairStart', netId, part)
         if not ok then return Notify(res or 'Cannot repair that', 'error') end
         if GetVehiclePedIsIn(PlayerPedId(), false) ~= 0 then return Notify('Get out of the vehicle first', 'error') end
         local def = Parts[part]
-        if not Progress(('Repairing %s'):format(def.label:lower()), res, def.anim, veh) then return end
+        if not Progress(('Repairing %s'):format(def.label:lower()), res, anim or def.anim, veh) then return end
         local done, msg = HMRP.Functions.AwaitCallback('hmrp-mechanic:server:repairFinish', netId)
         Notify(msg or (done and 'Repaired' or 'Failed'), done and 'success' or 'error')
         if done then Wait(300) OpenDiagnostics(veh) end

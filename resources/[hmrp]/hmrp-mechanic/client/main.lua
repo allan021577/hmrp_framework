@@ -88,6 +88,8 @@ local ANIMS = {
     body = { scenario = 'WORLD_HUMAN_WELDING' },
     clean = { scenario = 'WORLD_HUMAN_MAID_CLEAN' },
     kit = { dict = 'mini@repair', clip = 'fixing_a_ped', flag = 1 },
+    lift = { scenario = 'WORLD_HUMAN_WELDING' },          -- standing under a raised car
+    laptop = { scenario = 'WORLD_HUMAN_STAND_MOBILE' },
 }
 
 function Progress(label, time, anim, veh)

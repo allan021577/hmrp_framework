@@ -129,6 +129,9 @@ function vehicle(v) {
   $('fuel').style.width = `${fuel}%`; $('fuel').className = fc;
   $('fuelv').textContent = `${fuel}%`; $('fuelv').className = 'gv' + (fc === 'low' ? ' low' : '');
 
+  $('nitrog').classList.toggle('hidden', v.nitro == null);
+  if (v.nitro != null) { const n = Math.round(v.nitro); $('nitro').style.width = `${n}%`; $('nitrov').textContent = `${n}%`; }
+
   const eng = Math.round(v.engine);
   const ec = v.engineWarn ? (eng <= 15 ? 'low' : 'mid') : '';
   $('engine').style.width = `${eng}%`; $('engine').className = ec;

@@ -7,6 +7,10 @@ Config.Grades = {
     performance = 1,        -- engine/brakes/transmission/suspension/armour/turbo upgrades
     orderParts = 1,         -- order parts on the shop's account
     advancedKit = 1,        -- use the advanced repair kit
+    nitrous = 1,            -- install nitrous kits
+    tuning = 2,             -- tuning laptop: tune, stance, dyno
+    swap = 2,               -- engine swaps
+    workOrders = 0,         -- book vehicles in, bring them out, mark them ready
 }
 
 -- Shops. Positions are set for the well-known workshops but have not been
@@ -25,6 +29,11 @@ Config.Shops = {
             { coords = vector3(-205.00, -1331.00, 30.90), radius = 5.0 },
         },
         garage = { point = vector3(-189.80, -1290.50, 31.30), spawn = vector4(-185.20, -1300.60, 31.30, 180.0) },
+        pickup = vector3(-205.60, -1312.30, 31.10),    -- customers collect booked-in vehicles here
+        lifts = {                                       -- park on the spot, then raise it at the control
+            { coords = vector4(-222.50, -1329.50, 30.90, 270.0), control = vector3(-219.30, -1326.40, 31.10) },
+        },
+        dyno = vector4(-212.30, -1324.50, 30.90, 270.0),
     },
     lscburton = {
         label = 'Los Santos Customs Burton',
@@ -38,6 +47,11 @@ Config.Shops = {
             { coords = vector3(-325.00, -138.50, 38.60), radius = 5.0 },
         },
         garage = { point = vector3(-370.50, -107.80, 38.70), spawn = vector4(-366.80, -112.80, 38.70, 70.0) },
+        pickup = vector3(-348.70, -136.20, 39.00),
+        lifts = {
+            { coords = vector4(-325.00, -138.50, 38.60, 70.0), control = vector3(-322.20, -141.10, 39.00) },
+        },
+        dyno = vector4(-337.40, -136.90, 38.60, 70.0),
     },
 }
 
@@ -104,3 +118,77 @@ Config.ClassMultiplier = {
 
 -- Labour charged by the self-service repair, per % of wear repaired
 Config.SelfRepairPrice = { perPercent = 12, engine = 1.0, body = 0.8 }   -- engine/body: per point of health
+
+---------------------------------------------------------------------------
+-- Part 2: nitrous, engine swaps, tuning, stance, dyno, lifts, work orders,
+-- towing, history, logs
+---------------------------------------------------------------------------
+
+-- Nitrous: a mechanic installs a kit in a bay, anyone refills it with a bottle
+Config.Nitrous = {
+    kit = 'nitrous_kit',
+    bottle = 'nitrous_bottle',
+    key = 'LSHIFT',             -- hold while driving (rebind in Settings > Key Bindings > FiveM)
+    power = 1.9,                -- engine power x this while it's on
+    drain = 9.0,                -- % of the bottle used per second
+    minSpeed = 3.0,             -- m/s: no launching from a standstill on nitrous
+    installTime = 15000,
+    refillTime = 6000,
+    removeRefund = true,        -- taking the kit out gives the kit back
+    flames = true,              -- exhaust flames everyone can see
+    screenEffect = true,
+    wear = 0.25,                -- extra engine wear (%) per second of nitrous
+}
+
+-- Engine swaps (tuning laptop, in a bay). 'audio' is the game sound of that
+-- vehicle model. 'power' multiplies engine power.
+Config.EngineSwaps = {
+    { id = 'i4t',  label = '2.0L Turbo Inline-4',     audio = 'sultanrs',  power = 1.08, price = 18000 },
+    { id = 'i6tt', label = '3.0L Twin-Turbo Inline-6', audio = 'jester',   power = 1.15, price = 32000 },
+    { id = 'v8',   label = '6.2L V8',                  audio = 'dominator', power = 1.20, price = 38000 },
+    { id = 'v8sc', label = '6.2L Supercharged V8',     audio = 'gauntlet',  power = 1.28, price = 52000 },
+    { id = 'v10',  label = '5.2L V10',                 audio = 'infernus',  power = 1.30, price = 65000 },
+    { id = 'v12',  label = '6.5L V12',                 audio = 'zentorno',  power = 1.36, price = 90000 },
+}
+
+-- Tuning laptop. Each slider goes from -10 to +10 (ECU 0 to 10).
+Config.Tuning = {
+    item = 'tuning_laptop',
+    labour = 750,               -- invoiced for saving a tune or stance (the swap price is added on top)
+    ecu = { power = 0.012, wear = 0.06 },   -- per step: +1.2% power, +6% engine/transmission wear
+    gearing = 0.012,            -- per step: longer gears (top speed) vs shorter (acceleration)
+    brakeBias = 0.025,          -- per step: brake force to the front (+) or rear (-)
+    gripBias = 0.02,            -- per step: grip to the front (+) or rear (-)
+    suspension = 0.03,          -- per step: stiffer (+) or softer (-)
+    antiRoll = 0.05,            -- per step: more (+) or less (-) anti-roll
+    launch = { power = 1.5, time = 2500 },  -- launch control: hold throttle + brake, let go of the brake
+    stance = {
+        camber = 0.025,         -- per step (radians), -10..+10
+        track = 0.012,          -- per step (m) wider (+) or narrower (-)
+        height = 0.008,         -- per step (m) lower (+) or higher (-)
+    },
+    stanceDistance = 80.0,      -- stance is drawn for vehicles this close
+}
+
+-- Car lifts (positions are in Config.Shops). Under-car repairs on a raised
+-- lift take less time.
+Config.Lifts = { height = 1.85, speed = 0.6, repairTime = 0.6 }
+
+-- Work orders: vehicles booked in at the shop are stored there until the
+-- owner collects them. Invoices go to the owner's citizen ID.
+Config.WorkOrders = { maxOpen = 25, notifyOwner = true }
+
+-- Towing
+Config.Towing = {
+    jobs = { mechanic = true, police = true },
+    flatbeds = {
+        flatbed = { offset = vector3(0.0, -2.2, 0.35) },
+    },
+    impound = { coords = vector3(409.25, -1623.08, 29.29), radius = 30.0 },   -- hmrp-garage's impound lot
+    reward = 250,               -- cash for towing an abandoned (unowned) vehicle to the impound
+    ownedReward = 400,          -- for an owned vehicle (police or mechanic)
+    rewardCooldown = 1800,      -- seconds before the same plate pays again
+}
+
+-- Logs: console and/or a Discord webhook
+Config.Logs = { console = true, webhook = '' }

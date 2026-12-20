@@ -42,6 +42,9 @@ Items = {
     axle_parts = { label = 'Axle Parts', weight = 3000, stack = true, close = true, description = 'Axle and steering components.' },
     fuel_tank = { label = 'Fuel Tank', weight = 3000, stack = true, close = true, description = 'Replaces a leaking tank.' },
     tire = { label = 'Tyre', weight = 1500, stack = true, close = true, description = 'One tyre. A full set takes four.' },
+    nitrous_kit = { label = 'Nitrous Kit', weight = 6000, stack = true, close = true, description = 'Fitted by a mechanic in a shop bay. Comes with a full bottle.' },
+    nitrous_bottle = { label = 'Nitrous Bottle', weight = 3000, stack = true, close = true, description = 'Refills the nitrous on a vehicle that has a kit fitted.' },
+    tuning_laptop = { label = 'Tuning Laptop', weight = 2000, stack = false, close = true, description = 'Mechanics: engine swaps, tune, stance, nitrous and the dyno.' },
 
     -- Ammo -------------------------------------------------------------------
     ammo_pistol = { label = 'Pistol Ammo', weight = 15, stack = true, close = false, type = 'ammo', description = '9mm rounds.' },
