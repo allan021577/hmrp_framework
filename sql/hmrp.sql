@@ -123,3 +123,22 @@ CREATE TABLE IF NOT EXISTS `hmrp_bank_invoices` (
   KEY `recipient` (`recipient_citizenid`, `status`),
   KEY `sender` (`sender_citizenid`, `status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- hmrp-appearance (also created automatically when the resource starts)
+
+CREATE TABLE IF NOT EXISTS `hmrp_appearance` (
+  `citizenid` VARCHAR(16) NOT NULL,
+  `skin` LONGTEXT NOT NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`citizenid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hmrp_outfits` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `citizenid` VARCHAR(16) NOT NULL,
+  `name` VARCHAR(40) NOT NULL,
+  `outfit` LONGTEXT NOT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `citizenid` (`citizenid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

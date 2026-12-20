@@ -7,6 +7,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-core` | Players, multi-character selection, jobs and grades, duty, economy (cash, bank, society accounts, paychecks, transfers, transaction log), hunger and thirst, death and respawn, HUD, notifications, callbacks, admin commands |
 | `hmrp-inventory` | Inventory with slots and weight limits, hotbar (keys 1–5), drag and drop UI, shops, job stashes, personal stashes, vehicle trunks and gloveboxes, ground drops, giving items, searching players, weapons with ammo tracking, usable and consumable items |
 | `hmrp-banking` | Bank branches and ATMs: savings accounts with interest, shared accounts with members, transfers, statements, debit cards with PINs (stealable!), ATM daily limits, society management for bosses, invoices/billing |
+| `hmrp-appearance` | Character creator (heritage, face, hair, makeup, clothes) that opens for every new character, the look saved per character and shown on the selection screen, clothing stores, barbers and saved outfits |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -55,11 +56,16 @@ What the recipe does:
 | `/bill [id] [amount] [reason]` | Send an invoice (paid to your job's society if you're on duty in a billing job) |
 | `/invoices` | View and pay your invoices from anywhere |
 | `/togglehud` | Hide or show the HUD |
+| Clothing store (target or `E`) | Browse clothes, or open **My outfits** to save, wear and delete outfits (free) |
+| Barber (target or `E`) | Hair, beard, eyebrows, makeup and eye colour |
+| `A` / `D` in the creator | Rotate your character. `Esc` cancels (not allowed while creating a new character) |
+
+On the character selection screen, click a character to preview their look. A new character goes straight into the creator.
 
 Every key can be rebound in **Settings → Key Bindings → FiveM**.
 
 ### Admin commands (need the `hmrp.admin` ACE)
-`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`
+`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/skin [id]` (opens the full creator for free on yourself or a player)
 
 ```cfg
 add_ace group.admin hmrp.admin allow
@@ -73,6 +79,7 @@ add_principal identifier.fivem:123456 group.admin
 | File | Contents |
 |---|---|
 | `hmrp-core/shared/config.lua` | Spawn, character limit, accounts, paychecks, hunger and thirst, death |
+| `hmrp-appearance/shared/config.lua` | Clothing store and barber locations, prices, blips, max saved outfits |
 | `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
 | `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
@@ -211,6 +218,20 @@ Bank:CreateInvoice(citizenid, 500, 'Speeding', 'police', nil, function(ok, idOrE
 
 Client: `exports['hmrp-banking']:OpenBank()` (only works at a branch), `OpenATM()`, `OpenInvoices()`
 
+### Appearance
+
+```lua
+-- server
+exports['hmrp-appearance']:OpenFreeEditor(source)             -- full creator, no charge
+exports['hmrp-appearance']:GetSkin(citizenid, function(skin) end)
+-- client
+exports['hmrp-appearance']:OpenWardrobe()                     -- outfits menu (e.g. from a house or job locker)
+exports['hmrp-appearance']:GetSkin()                          -- current saved skin table
+exports['hmrp-appearance']:ApplySkin(skin)                    -- apply to the player (not saved); ApplySkin(ped, skin) for any ped
+exports['hmrp-appearance']:ReloadSkin()                       -- re-apply the saved skin (e.g. after a job uniform)
+exports['hmrp-appearance']:IsEditorOpen()
+```
+
 ### Target (client)
 
 ```lua
@@ -252,5 +273,7 @@ When a resource stops, every option it registered is removed automatically.
 | `hmrp_bank_accounts` / `_members` / `_account_transactions` | Savings and shared accounts, their members, and history |
 | `hmrp_bank_cards` | One debit card per character (bcrypt-hashed PIN) |
 | `hmrp_bank_invoices` | Invoices and their status |
+| `hmrp_appearance` | One saved look (JSON) per character |
+| `hmrp_outfits` | Saved outfits (clothes and props only) |
 
-The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`.
+The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`.

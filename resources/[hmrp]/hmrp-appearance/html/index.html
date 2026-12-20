@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>hmrp-appearance</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="editor" class="hidden">
+    <div class="panel">
+      <header>
+        <h1 id="title">Character editor</h1>
+        <p id="subtitle" class="muted"></p>
+      </header>
+      <nav id="tabs"></nav>
+      <div id="content"></div>
+      <footer>
+        <div class="tools">
+          <button class="tool" data-rot="-45" title="Rotate left (A)">⟲</button>
+          <button class="tool" data-cam="head">Head</button>
+          <button class="tool" data-cam="body">Body</button>
+          <button class="tool" data-cam="legs">Legs</button>
+          <button class="tool" data-rot="45" title="Rotate right (D)">⟳</button>
+        </div>
+        <p id="msg"></p>
+        <div class="actions">
+          <button class="btn ghost" id="cancel">Cancel</button>
+          <button class="btn primary" id="save">Save</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

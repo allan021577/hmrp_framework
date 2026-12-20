@@ -70,7 +70,8 @@ function renderChars() {
   if (!charState.characters.length) list.innerHTML = '<p class="muted">No characters yet.</p>';
   for (const c of charState.characters) {
     const el = document.createElement('div');
-    el.className = 'char';
+    el.className = 'char' + (c.citizenid === charState.selected ? ' selected' : '');
+    el.onclick = (e) => { if (!e.target.closest('button')) selectChar(c); };
     el.innerHTML = `
       <h3>${esc(c.firstname)} ${esc(c.lastname)}</h3>
       <div class="meta">${esc(c.job)}${c.grade ? ' - ' + esc(c.grade) : ''}<br>
@@ -81,17 +82,29 @@ function renderChars() {
       </div>`;
     el.querySelector('[data-play]').onclick = () => {
       $('charselect').classList.add('hidden');
+      charState.selected = null;
       post('selectCharacter', { citizenid: c.citizenid });
     };
     const del = el.querySelector('[data-del]');
     del.onclick = async () => {
       if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Confirm?'; return; }
       const r = await post('deleteCharacter', { citizenid: c.citizenid });
-      if (r && r.ok) { charState = { characters: r.characters || [], max: r.max }; renderChars(); }
+      if (r && r.ok) { charState = { characters: r.characters || [], max: r.max }; renderChars(); autoPreview(); }
     };
     list.appendChild(el);
   }
   $('cs-new').classList.toggle('hidden', charState.characters.length >= charState.max);
+}
+
+function selectChar(c) {
+  charState.selected = c ? c.citizenid : null;
+  renderChars();
+  post('previewCharacter', c ? { citizenid: c.citizenid, gender: c.gender } : {});
+}
+
+function autoPreview() {
+  const first = charState.characters[0];
+  if (!charState.characters.find((c) => c.citizenid === charState.selected)) selectChar(first || null);
 }
 
 $('cs-new').onclick = () => { $('cs-form').classList.remove('hidden'); $('f-error').textContent = ''; };
@@ -109,10 +122,12 @@ $('f-create').onclick = async () => {
   const r = await post('createCharacter', data);
   $('f-create').disabled = false;
   if (r && r.ok) {
-    charState = { characters: r.characters || [], max: r.max };
     $('cs-form').classList.add('hidden');
     ['f-first', 'f-last', 'f-dob'].forEach((id) => ($(id).value = ''));
-    renderChars();
+    // jump straight into the game with the new character
+    $('charselect').classList.add('hidden');
+    charState.selected = null;
+    post('selectCharacter', { citizenid: r.citizenid });
   } else {
     $('f-error').textContent = (r && r.error) || 'Could not create character.';
   }
@@ -131,6 +146,7 @@ window.addEventListener('message', (e) => {
       $('charselect').classList.remove('hidden');
       $('cs-form').classList.add('hidden');
       renderChars();
+      autoPreview();
       break;
     case 'closeCharSelect': $('charselect').classList.add('hidden'); break;
     case 'copy': {

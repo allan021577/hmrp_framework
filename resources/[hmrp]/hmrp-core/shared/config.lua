@@ -10,6 +10,13 @@ Config.DefaultSpawn = vector4(-1037.74, -2737.95, 20.17, 329.0) -- LSIA arrivals
 Config.SpawnAtLastPosition = true
 Config.AutoSaveInterval = 5            -- minutes
 
+-- Character selection scene: preview ped position, camera placed in front of it
+Config.Selection = {
+    ped = vector4(-1037.74, -2737.95, 20.17, 329.0),
+    camDistance = 2.6,
+    camHeight = 0.35,
+}
+
 Config.Models = {
     [0] = `mp_m_freemode_01`,          -- male
     [1] = `mp_f_freemode_01`,          -- female

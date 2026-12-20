@@ -1,8 +1,34 @@
 -- Character selection, spawning, death and respawn.
 
 local selectionCam
-local CAM_POS = vector3(-480.0, -1250.0, 160.0)
-local CAM_LOOK = vector3(-75.0, -818.0, 250.0)
+local previewPed
+local previewToken = 0
+
+local function deletePreviewPed()
+    previewToken = previewToken + 1
+    if previewPed and DoesEntityExist(previewPed) then DeleteEntity(previewPed) end
+    previewPed = nil
+end
+
+--- Shows a character in the selection scene. Other resources (hmrp-appearance)
+--- listen to 'hmrp:client:previewPed' to dress the ped.
+local function previewCharacter(citizenid, gender)
+    deletePreviewPed()
+    if not citizenid then return end
+    local token = previewToken
+    local model = HMRP.Functions.LoadModel(Config.Models[tonumber(gender) or 0] or Config.Models[0])
+    if not model or token ~= previewToken then return end
+    local p = Config.Selection.ped
+    local ped = CreatePed(4, model, p.x, p.y, p.z - 1.0, p.w, false, true)
+    SetModelAsNoLongerNeeded(model)
+    SetPedDefaultComponentVariation(ped)
+    SetPedHeadBlendData(ped, 0, 21, 0, 0, 21, 0, 0.5, 0.5, 0.0, false)
+    FreezeEntityPosition(ped, true)
+    SetEntityInvincible(ped, true)
+    SetBlockingOfNonTemporaryEvents(ped, true)
+    previewPed = ped
+    TriggerEvent('hmrp:client:previewPed', ped, citizenid)
+end
 
 local function stopSelectionCam()
     if selectionCam then
@@ -11,21 +37,29 @@ local function stopSelectionCam()
         selectionCam = nil
     end
     ClearFocus()
+    deletePreviewPed()
 end
 
 local function openSelection()
     HMRP.IsLoggedIn = false
     DoScreenFadeOut(0)
 
+    local sel = Config.Selection
+    local p = sel.ped
     local ped = PlayerPedId()
-    SetEntityCoords(ped, CAM_POS.x, CAM_POS.y, CAM_POS.z - 10.0, false, false, false, false)
+    -- hide the real player under the scene while the preview ped is shown
+    SetEntityCoords(ped, p.x, p.y, p.z - 8.0, false, false, false, false)
     FreezeEntityPosition(ped, true)
     SetEntityVisible(ped, false, false)
+    SetEntityCollision(ped, false, false)
     SetEntityInvincible(ped, true)
-    SetFocusPosAndVel(CAM_LOOK.x, CAM_LOOK.y, CAM_LOOK.z, 0.0, 0.0, 0.0)
+    SetFocusPosAndVel(p.x, p.y, p.z, 0.0, 0.0, 0.0)
+    RequestCollisionAtCoord(p.x, p.y, p.z)
 
-    selectionCam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', CAM_POS.x, CAM_POS.y, CAM_POS.z, 0.0, 0.0, 0.0, 60.0, false, 0)
-    PointCamAtCoord(selectionCam, CAM_LOOK.x, CAM_LOOK.y, CAM_LOOK.z)
+    local h = math.rad(p.w)
+    local camPos = vector3(p.x - math.sin(h) * sel.camDistance, p.y + math.cos(h) * sel.camDistance, p.z + sel.camHeight)
+    selectionCam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', camPos.x, camPos.y, camPos.z, 0.0, 0.0, 0.0, 40.0, false, 0)
+    PointCamAtCoord(selectionCam, p.x, p.y, p.z + 0.1)
     SetCamActive(selectionCam, true)
     RenderScriptCams(true, false, 0, true, true)
 
@@ -119,11 +153,17 @@ RegisterNUICallback('selectCharacter', function(data, cb)
     spawnPlayer(spawn, model, pd)
 end)
 
+RegisterNUICallback('previewCharacter', function(data, cb)
+    cb('ok')
+    previewCharacter(data.citizenid, data.gender)
+end)
+
 RegisterNUICallback('createCharacter', function(data, cb)
     local ok, res = HMRP.Functions.AwaitCallback('hmrp:server:createCharacter', data)
     if ok then
         local chars, max = HMRP.Functions.AwaitCallback('hmrp:server:getCharacters')
-        cb({ ok = true, characters = chars, max = max })
+        -- the UI plays the new character straight away (hmrp-appearance then opens the creator)
+        cb({ ok = true, characters = chars, max = max, citizenid = res })
     else
         cb({ ok = false, error = res })
     end
