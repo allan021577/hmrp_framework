@@ -1,6 +1,6 @@
 # HMRP Framework
 
-A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every resource is written from scratch for HMRP; the only third-party dependency is [oxmysql](https://github.com/overextended/oxmysql), which is the database driver.
+A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every resource is written from scratch for HMRP. The only third-party resources are [oxmysql](https://github.com/overextended/oxmysql), the database driver, and [pma-voice](https://github.com/AvarianKnight/pma-voice), which handles proximity voice and phone call audio.
 
 | Resource | What it does |
 |---|---|
@@ -28,12 +28,13 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 What the recipe does:
 - downloads the default cfx resources into `resources/[cfx-default]`
 - downloads oxmysql into `resources/[ox]`
+- downloads pma-voice v7.0.0 into `resources/[voice]`
 - copies `resources/[hmrp]`, `resources/[custom]` and `server.cfg`
 - creates the tables
 - fills in the `{{variables}}` in `server.cfg`
 
 ### Manual install (without the recipe)
-1. Copy `resources/[hmrp]` and `resources/[custom]` into your server's `resources` folder, and install `oxmysql`.
+1. Copy `resources/[hmrp]` and `resources/[custom]` into your server's `resources` folder, and install `oxmysql` and `pma-voice`.
 2. Run `sql/hmrp.sql` on your database.
 3. Use `server.cfg` as a template and replace the `{{...}}` placeholders yourself.
 
@@ -50,6 +51,8 @@ What the recipe does:
 | `1`–`5` | Use hotbar slots |
 | `Z` | Show the hotbar |
 | Hold `Left ALT` | Target eye. Left click to choose an option |
+| Push to talk | Voice chat uses the game's own push-to-talk key (GTA settings → Voice Chat, `N` by default) |
+| `F11` | Change how far your voice carries (whisper / normal / shout) |
 | `X` | Hands up (other players can search you) |
 | `E` (when dead) | Respawn at the hospital once the timer ends |
 | `/logout` | Back to character selection |
@@ -251,7 +254,9 @@ exports['hmrp-phone']:IsInCall()
 exports['hmrp-phone']:Notify('Garage', 'Your car is ready')                         -- in-phone banner
 ```
 
-**Voice in calls** needs [pma-voice](https://github.com/AvarianKnight/pma-voice). Install it and `ensure pma-voice` before `hmrp-phone`. Without it, calls still connect and ring, but there's no audio. Any voice resource with `addPlayerToCall` / `removePlayerFromCall` exports works; set `Config.Calls.voiceResource`.
+**Voice in calls** uses pma-voice, which the recipe installs and `server.cfg` starts. Players on a call hear each other anywhere on the map. Without pma-voice, calls still connect and ring but have no audio. Any voice resource with `addPlayerToCall` / `removePlayerFromCall` exports works; set `Config.Calls.voiceResource`.
+
+pma-voice's radios are turned off in `server.cfg` (`voice_enableRadios 0`) until you add a radio script. Their default key, Left ALT, is the target-eye key, so `server.cfg` also moves it to Caps Lock (`voice_defaultRadio CAPITAL`).
 
 The phone number is the character's number (`hmrp_characters.phone`). The phone item is only needed to open the phone, so a stolen phone doesn't carry the owner's messages.
 

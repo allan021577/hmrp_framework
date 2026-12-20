@@ -4,7 +4,7 @@ $onesync: on
 name: HMRP Framework
 version: 1.0.0
 author: HMRP
-description: Custom HMRP roleplay framework - characters, economy (cash/bank/society/paychecks), slot inventory with shops/stashes/trunks/weapons, and third-eye targeting.
+description: Custom HMRP roleplay framework - characters, economy, inventory, targeting, banking, appearance, smartphone, with pma-voice for proximity voice and phone calls.
 
 variables:
   dbHost: localhost
@@ -27,6 +27,12 @@ tasks:
   - action: unzip
     src: ./tmp/oxmysql.zip
     dest: ./resources/[ox]
+
+  # pma-voice (proximity voice and phone call audio), v7.0.0
+  - action: download_github
+    src: https://github.com/AvarianKnight/pma-voice
+    ref: 3379e45dcf7aaa8b7651317190c108095a121553
+    dest: ./resources/[voice]/pma-voice
 
   # HMRP framework
   - action: download_github
