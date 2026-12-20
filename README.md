@@ -4,8 +4,9 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 
 | Resource | What it does |
 |---|---|
-| `hmrp-core` | Players, multi-character selection, jobs and grades, duty, economy (cash, bank, society accounts, paychecks, transfers, transaction log), banking/ATM UI, hunger and thirst, death and respawn, HUD, notifications, callbacks, admin commands |
+| `hmrp-core` | Players, multi-character selection, jobs and grades, duty, economy (cash, bank, society accounts, paychecks, transfers, transaction log), hunger and thirst, death and respawn, HUD, notifications, callbacks, admin commands |
 | `hmrp-inventory` | Inventory with slots and weight limits, hotbar (keys 1–5), drag and drop UI, shops, job stashes, personal stashes, vehicle trunks and gloveboxes, ground drops, giving items, searching players, weapons with ammo tracking, usable and consumable items |
+| `hmrp-banking` | Bank branches and ATMs: savings accounts with interest, shared accounts with members, transfers, statements, debit cards with PINs (stealable!), ATM daily limits, society management for bosses, invoices/billing |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -51,6 +52,8 @@ What the recipe does:
 | `/logout` | Back to character selection |
 | `/duty` `/job` `/cid` `/balance` | Job and character info |
 | `/pay [id] [amount]` | Give cash to a nearby player |
+| `/bill [id] [amount] [reason]` | Send an invoice (paid to your job's society if you're on duty in a billing job) |
+| `/invoices` | View and pay your invoices from anywhere |
 | `/togglehud` | Hide or show the HUD |
 
 Every key can be rebound in **Settings → Key Bindings → FiveM**.
@@ -69,7 +72,8 @@ add_principal identifier.fivem:123456 group.admin
 
 | File | Contents |
 |---|---|
-| `hmrp-core/shared/config.lua` | Spawn, character limit, accounts, paychecks, banks/ATMs, hunger and thirst, death |
+| `hmrp-core/shared/config.lua` | Spawn, character limit, accounts, paychecks, hunger and thirst, death |
+| `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
 | `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
 | `hmrp-inventory/shared/items.lua` | Every item definition |
@@ -186,6 +190,27 @@ Items with `consume = {...}` in `items.lua` work without any code. Weapons equip
 ### Inventory (client)
 `exports['hmrp-inventory']:HasItem('lockpick')`, `HasItem({ lockpick = 1, screwdriver = 1 })`, `GetItemCount(name)`, `GetPlayerItems()`, `OpenInventory(type, data)`, `CloseInventory()`, `IsOpen()`
 
+### Banking
+
+- **Checking** is the character's hmrp-core `bank` balance, so paychecks, shops and every script that uses `AddMoney('bank', ...)` keep working.
+- **Savings and shared accounts** have numbers like `AC12345678`. Transfers accept a citizen ID (that person's checking account) or an account number.
+- **Cards:** order one at a bank, then use it at any ATM with the PIN. Whoever holds the card and knows the PIN can withdraw from the owner's account. After 3 wrong PINs the card locks. Ordering a replacement cancels the old card.
+- **Invoices:** job invoices go to the society account, and the employee who sent it gets a commission. Personal invoices go to the sender's checking account.
+
+Server exports are **async** and take a callback, because they query the database. Account ids are a citizen ID, `society:<job>` or `AC########`.
+
+```lua
+local Bank = exports['hmrp-banking']
+Bank:GetAccount('AC12345678', function(acc) end)             -- { id, type, label, balance, owner }
+Bank:AddAccountMoney('society:police', 500, 'Fine', function(ok) end)
+Bank:RemoveAccountMoney(citizenid, 100, 'Parking ticket', function(ok) end)
+Bank:TransferBetweenAccounts('society:mechanic', citizenid, 250, 'Bonus', function(ok, err) end)
+Bank:CreateInvoice(citizenid, 500, 'Speeding', 'police', nil, function(ok, idOrErr) end)
+-- event: AddEventHandler('hmrp-banking:server:invoicePaid', function(id, payerCid, society, amount) end)
+```
+
+Client: `exports['hmrp-banking']:OpenBank()` (only works at a branch), `OpenATM()`, `OpenInvoices()`
+
 ### Target (client)
 
 ```lua
@@ -224,3 +249,8 @@ When a resource stops, every option it registered is removed automatically.
 | `hmrp_transactions` | Every money change (turn off with `Config.LogTransactions`) |
 | `hmrp_inventories` | Stashes, trunks and gloveboxes (empty ones are deleted) |
 | `hmrp_society_accounts` | Job (society) bank balances |
+| `hmrp_bank_accounts` / `_members` / `_account_transactions` | Savings and shared accounts, their members, and history |
+| `hmrp_bank_cards` | One debit card per character (bcrypt-hashed PIN) |
+| `hmrp_bank_invoices` | Invoices and their status |
+
+The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`.

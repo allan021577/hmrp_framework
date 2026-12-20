@@ -23,6 +23,7 @@ Items = {
     -- Utility ----------------------------------------------------------------
     phone = { label = 'Phone', weight = 200, stack = false, close = true, description = 'A smartphone.' },
     radio = { label = 'Radio', weight = 400, stack = false, close = true, description = 'Handheld radio.' },
+    bank_card = { label = 'Bank Card', weight = 10, stack = false, close = true, description = 'Debit card for ATMs. Keep your PIN secret.' },
     id_card = { label = 'ID Card', weight = 10, stack = false, close = true, description = 'State issued identification.' },
     lockpick = { label = 'Lockpick', weight = 150, stack = true, close = true, description = 'Opens things that are not yours.' },
     repairkit = { label = 'Repair Kit', weight = 2500, stack = true, close = true, description = 'Fixes a vehicle engine.' },

@@ -57,48 +57,6 @@
     </div>
   </div>
 
-  <!-- Bank -->
-  <div id="bank" class="hidden">
-    <div class="bank-window">
-      <header>
-        <div>
-          <h2 id="bank-title">Fleeca Bank</h2>
-          <small id="bank-owner"></small>
-        </div>
-        <button class="btn" id="bank-close">✕</button>
-      </header>
-      <div class="bank-balances">
-        <div><span>Bank</span><strong id="bank-bank">$0</strong></div>
-        <div><span>Cash</span><strong id="bank-cash">$0</strong></div>
-        <div id="bank-society-box" class="hidden"><span id="bank-society-label">Society</span><strong id="bank-society">$0</strong></div>
-      </div>
-      <div class="bank-body">
-        <div class="bank-actions">
-          <label>Amount<input id="bank-amount" type="number" min="1" placeholder="0"></label>
-          <div class="row">
-            <button class="btn primary" data-action="deposit">Deposit</button>
-            <button class="btn primary" data-action="withdraw">Withdraw</button>
-          </div>
-          <label>Transfer to citizen ID<input id="bank-target" maxlength="16" placeholder="HMXXXXXX"></label>
-          <button class="btn" data-action="transfer">Transfer</button>
-          <div id="bank-society-actions" class="hidden">
-            <hr>
-            <p class="muted">Society account (boss only)</p>
-            <div class="row">
-              <button class="btn" data-action="society_deposit">Deposit</button>
-              <button class="btn" data-action="society_withdraw">Withdraw</button>
-            </div>
-          </div>
-          <p id="bank-msg"></p>
-        </div>
-        <div class="bank-history">
-          <h3>Recent transactions</h3>
-          <ul id="bank-tx"></ul>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <textarea id="clipboard"></textarea>
   <script src="app.js"></script>
 </body>

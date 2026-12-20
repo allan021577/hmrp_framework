@@ -118,51 +118,6 @@ $('f-create').onclick = async () => {
   }
 };
 
-/* ---------------- Bank ---------------- */
-function renderBank(d, atm) {
-  if (atm !== undefined) $('bank-title').textContent = atm ? 'ATM' : 'Fleeca Bank';
-  $('bank-owner').textContent = `${d.name} · ${d.citizenid}`;
-  $('bank-bank').textContent = fmt(d.bank);
-  $('bank-cash').textContent = fmt(d.cash);
-  const soc = d.society;
-  $('bank-society-box').classList.toggle('hidden', !soc);
-  $('bank-society-actions').classList.toggle('hidden', !soc);
-  if (soc) { $('bank-society-label').textContent = soc.label; $('bank-society').textContent = fmt(soc.balance); }
-  const ul = $('bank-tx');
-  ul.innerHTML = '';
-  for (const t of d.transactions || []) {
-    const li = document.createElement('li');
-    const date = new Date(t.ts * 1000).toLocaleString();
-    const sign = t.action === 'add' ? '+' : t.action === 'remove' ? '-' : '=';
-    li.innerHTML = `<div>${esc(t.reason || t.account)}<div class="r">${esc(t.account)} · ${esc(date)}</div></div>
-      <div class="${esc(t.action)}">${sign}${fmt(t.amount)}</div>`;
-    ul.appendChild(li);
-  }
-  if (!ul.children.length) ul.innerHTML = '<li class="muted">No transactions yet.</li>';
-}
-
-document.querySelectorAll('#bank [data-action]').forEach((btn) => {
-  btn.onclick = async () => {
-    const amount = Number($('bank-amount').value);
-    const r = await post('bankAction', { action: btn.dataset.action, amount, target: $('bank-target').value.trim() });
-    const msg = $('bank-msg');
-    msg.textContent = (r && r.message) || 'Error';
-    msg.className = r && r.ok ? 'ok' : 'err';
-    if (r && r.data) renderBank(r.data);
-  };
-});
-
-function closeBank() {
-  $('bank').classList.add('hidden');
-  $('bank-msg').textContent = '';
-  post('closeBank');
-}
-$('bank-close').onclick = closeBank;
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !$('bank').classList.contains('hidden')) closeBank();
-});
-
 /* ---------------- Message router ---------------- */
 window.addEventListener('message', (e) => {
   const m = e.data;
@@ -178,10 +133,6 @@ window.addEventListener('message', (e) => {
       renderChars();
       break;
     case 'closeCharSelect': $('charselect').classList.add('hidden'); break;
-    case 'openBank':
-      $('bank').classList.remove('hidden');
-      renderBank(m.data, m.atm);
-      break;
     case 'copy': {
       const t = $('clipboard');
       t.value = m.text; t.select(); document.execCommand('copy');

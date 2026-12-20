@@ -34,25 +34,9 @@ Config.Paycheck = {
 }
 
 Config.Transfer = {
-    maxAmount = 1000000,
-    cooldown = 2,                      -- seconds between bank actions per player
+    maxAmount = 1000000,               -- largest single TransferMoney() amount
 }
-
-Config.ATMModels = {
-    `prop_atm_01`, `prop_atm_02`, `prop_atm_03`, `prop_fleeca_atm`,
-}
-
-Config.Banks = {
-    { label = 'Fleeca Bank', coords = vector3(149.9, -1040.5, 29.37) },
-    { label = 'Fleeca Bank', coords = vector3(314.2, -278.6, 54.17) },
-    { label = 'Fleeca Bank', coords = vector3(-350.9, -49.6, 49.04) },
-    { label = 'Fleeca Bank', coords = vector3(-1213.0, -330.9, 37.79) },
-    { label = 'Fleeca Bank', coords = vector3(-2962.6, 482.6, 15.70) },
-    { label = 'Fleeca Bank', coords = vector3(1175.1, 2706.8, 38.09) },
-    { label = 'Pacific Standard', coords = vector3(247.4, 222.9, 106.29) },
-    { label = 'Blaine County Savings', coords = vector3(-112.2, 6469.3, 31.63) },
-}
-Config.BankInteractDistance = 3.0
+-- Banks, ATMs, cards, savings and invoices live in hmrp-banking
 
 -- Status ----------------------------------------------------------------
 Config.Status = {

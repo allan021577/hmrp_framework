@@ -103,7 +103,7 @@ function showTooltip(e, it) {
   const tt = $('#tooltip');
   let md = '';
   const m = it.metadata || {};
-  const labels = { serial: 'Serial', ammo: 'Ammo', name: 'Name', citizenid: 'Citizen ID', dob: 'DOB', gender: 'Sex', number: 'Number' };
+  const labels = { serial: 'Serial', ammo: 'Ammo', name: 'Name', citizenid: 'Citizen ID', dob: 'DOB', gender: 'Sex', number: 'Number', holder: 'Holder' };
   for (const k of Object.keys(m)) md += `<div><span>${esc(labels[k] || k)}:</span> ${esc(m[k])}</div>`;
   tt.innerHTML = `<h4>${esc(def.label || it.name)}</h4>
     ${def.description ? `<p>${esc(def.description)}</p>` : ''}

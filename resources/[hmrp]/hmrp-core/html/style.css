@@ -75,29 +75,6 @@ label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 10p
 #cs-new { width: 100%; }
 .cs-form h2 { margin-bottom: 14px; }
 
-/* Bank */
-#bank { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.35); }
-.bank-window { width: 760px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-.bank-window header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(61,220,151,.08); }
-.bank-window header small { color: var(--muted); }
-.bank-balances { display: flex; gap: 12px; padding: 16px 20px; }
-.bank-balances > div { flex: 1; background: rgba(0,0,0,.25); border-radius: 8px; padding: 12px; }
-.bank-balances span { display: block; font-size: 12px; color: var(--muted); }
-.bank-balances strong { font-size: 22px; }
-.bank-body { display: flex; gap: 20px; padding: 0 20px 20px; }
-.bank-actions { width: 280px; }
-.bank-actions .row { margin-bottom: 12px; }
-.bank-actions hr { border: none; border-top: 1px solid var(--border); margin: 14px 0 8px; }
-#bank-msg { margin-top: 10px; font-size: 13px; min-height: 18px; }
-#bank-msg.ok { color: var(--accent); }
-#bank-msg.err { color: var(--danger); }
-.bank-history { flex: 1; }
-.bank-history h3 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-#bank-tx { list-style: none; max-height: 300px; overflow-y: auto; }
-#bank-tx li { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: 13px; }
-#bank-tx li .r { color: var(--muted); font-size: 11px; }
-#bank-tx .add { color: var(--accent); }
-#bank-tx .remove { color: var(--danger); }
 #clipboard { position: absolute; left: -9999px; }
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }

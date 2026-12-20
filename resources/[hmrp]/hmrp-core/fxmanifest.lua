@@ -27,7 +27,6 @@ client_scripts {
     'client/main.lua',
     'client/spawn.lua',
     'client/hud.lua',
-    'client/bank.lua',
     'client/commands.lua',
 }
 

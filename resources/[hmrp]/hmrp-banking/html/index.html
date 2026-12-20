@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>hmrp-banking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ============ BANK ============ -->
+  <div id="bank" class="hidden">
+    <div class="window">
+      <header>
+        <div class="brand">
+          <div class="logo">F</div>
+          <div><h1 id="b-title">Fleeca Bank</h1><small id="b-user"></small></div>
+        </div>
+        <nav id="tabs">
+          <button data-tab="accounts" class="active">Accounts</button>
+          <button data-tab="invoices">Invoices <span id="inv-badge" class="badge hidden"></span></button>
+          <button data-tab="card">Card</button>
+        </nav>
+        <div class="right">
+          <div class="cash">Cash <strong id="b-cash">$0</strong></div>
+          <button class="icon" id="b-close">✕</button>
+        </div>
+      </header>
+
+      <!-- Accounts -->
+      <section class="tab" id="tab-accounts">
+        <aside>
+          <div id="acc-list"></div>
+          <button class="btn ghost full" id="open-acc-btn">+ Open account</button>
+          <div id="open-acc" class="panel hidden">
+            <label>Type
+              <select id="oa-type"><option value="savings">Savings (earns interest)</option><option value="shared">Shared</option></select>
+            </label>
+            <label>Name<input id="oa-label" maxlength="30" placeholder="Rainy day fund"></label>
+            <p class="muted" id="oa-info"></p>
+            <div class="row"><button class="btn ghost" id="oa-cancel">Cancel</button><button class="btn primary" id="oa-create">Open</button></div>
+          </div>
+        </aside>
+        <main id="acc-detail">
+          <div class="acc-head">
+            <div>
+              <span class="type-badge" id="d-type"></span>
+              <h2 id="d-label"></h2>
+              <small class="mono" id="d-id"></small>
+            </div>
+            <div class="balance"><span>Balance</span><strong id="d-balance">$0</strong></div>
+          </div>
+
+          <div class="grid2">
+            <div class="panel">
+              <h3>Cash</h3>
+              <label>Amount<input type="number" id="f-amount" min="1" placeholder="0"></label>
+              <div class="row">
+                <button class="btn primary" id="f-deposit">Deposit</button>
+                <button class="btn primary" id="f-withdraw">Withdraw</button>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Transfer</h3>
+              <label>To (citizen ID or account no.)
+                <input id="t-to" maxlength="16" placeholder="HMAB12CD / AC12345678" list="own-accounts">
+                <datalist id="own-accounts"></datalist>
+              </label>
+              <div class="row">
+                <label>Amount<input type="number" id="t-amount" min="1" placeholder="0"></label>
+                <label>Note<input id="t-note" maxlength="80" placeholder="optional"></label>
+              </div>
+              <button class="btn primary full" id="t-send">Send</button>
+            </div>
+          </div>
+
+          <div class="panel hidden" id="manage">
+            <h3>Manage account</h3>
+            <div id="manage-owner">
+              <div class="row">
+                <input id="m-label" maxlength="30" placeholder="New name">
+                <button class="btn ghost" id="m-rename">Rename</button>
+                <button class="btn danger" id="m-close">Close account</button>
+              </div>
+            </div>
+            <div id="members" class="hidden">
+              <h4>Members <small class="muted" id="m-owner"></small></h4>
+              <ul id="m-list"></ul>
+              <div class="row" id="m-add-row">
+                <input id="m-add" maxlength="16" placeholder="Citizen ID">
+                <button class="btn ghost" id="m-add-btn">Add member</button>
+              </div>
+              <button class="btn danger hidden" id="m-leave">Leave account</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Transactions</h3>
+            <ul class="tx" id="tx-list"></ul>
+          </div>
+        </main>
+      </section>
+
+      <!-- Invoices -->
+      <section class="tab hidden" id="tab-invoices">
+        <div class="grid2">
+          <div class="panel">
+            <h3>Unpaid invoices</h3>
+            <p class="muted">Paid from your checking account.</p>
+            <ul class="list" id="inv-received"></ul>
+          </div>
+          <div class="panel">
+            <h3>Invoices you sent</h3>
+            <p class="muted">Send with <span class="mono">/bill [id] [amount] [reason]</span></p>
+            <ul class="list" id="inv-sent"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card -->
+      <section class="tab hidden" id="tab-card">
+        <div class="grid2">
+          <div>
+            <div class="debit" id="card-visual">
+              <div class="chip"></div>
+              <div class="num mono" id="c-number">•••• •••• •••• ••••</div>
+              <div class="holder" id="c-holder"></div>
+              <div class="status" id="c-status"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div id="card-none">
+              <h3>Order a debit card</h3>
+              <p class="muted" id="c-fee"></p>
+              <label>Choose a 4-digit PIN<input id="c-newpin" type="password" maxlength="4" inputmode="numeric"></label>
+              <button class="btn primary full" id="c-order">Order card</button>
+            </div>
+            <div id="card-has" class="hidden">
+              <h3>Card settings</h3>
+              <label>New PIN<input id="c-pin" type="password" maxlength="4" inputmode="numeric"></label>
+              <div class="row">
+                <button class="btn ghost" id="c-changepin">Change PIN</button>
+                <button class="btn ghost" id="c-lock">Freeze card</button>
+              </div>
+              <hr>
+              <p class="muted" id="c-replace-info">Lost or stolen? A replacement cancels the old card.</p>
+              <label>PIN for the new card<input id="c-reppin" type="password" maxlength="4" inputmode="numeric"></label>
+              <button class="btn danger full" id="c-replace">Replace card</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast"></div>
+    </div>
+  </div>
+
+  <!-- ============ ATM ============ -->
+  <div id="atm" class="hidden">
+    <div class="atm">
+      <div class="atm-screen">
+        <div class="atm-top"><span>MAZE BANK ATM</span><button class="icon" id="atm-close">✕</button></div>
+
+        <div class="atm-step" id="atm-cards">
+          <h2>Insert card</h2>
+          <div id="atm-card-list"></div>
+        </div>
+
+        <div class="atm-step hidden" id="atm-pin">
+          <h2>Enter PIN</h2>
+          <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>
+          <div class="keypad" id="keypad"></div>
+        </div>
+
+        <div class="atm-step hidden" id="atm-menu">
+          <div class="atm-head">
+            <div><small>Account holder</small><strong id="atm-holder"></strong></div>
+            <div><small>Balance</small><strong id="atm-balance"></strong></div>
+            <div><small>Cash</small><strong id="atm-cash"></strong></div>
+          </div>
+          <div class="fast" id="atm-fast"></div>
+          <div class="row">
+            <input type="number" id="atm-amount" min="1" placeholder="Other amount">
+            <button class="btn primary" id="atm-withdraw">Withdraw</button>
+            <button class="btn ghost" id="atm-deposit">Deposit</button>
+          </div>
+          <p class="muted" id="atm-limit"></p>
+          <ul class="tx small" id="atm-tx"></ul>
+        </div>
+        <p class="atm-msg" id="atm-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
