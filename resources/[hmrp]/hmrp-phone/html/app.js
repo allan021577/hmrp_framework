@@ -473,6 +473,7 @@ async function loadServices() {
 VIEWS.svcform = () => {
   const s = arr(S.services && S.services.services).find((x) => x.job === S.params.job) || { label: 'Service' };
   return appbar(s.label, { center: true }) + `<div class="content">
+    ${arr(s.reasons).length ? `<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">${arr(s.reasons).map((r) => `<button class="btn small" data-reason="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
     <div class="field"><label>What do you need?</label><textarea id="svcmsg" rows="5" maxlength="300" placeholder="Describe the situation"></textarea></div>
     <div class="toggle" data-act="svcloc"><span>Share my location</span><span class="switch ${S.params.share !== false ? 'on' : ''}" id="svclocsw"></span></div>
     <button class="btn primary block" style="margin-top:14px" data-act="svcsend">Send request</button></div>`;
@@ -699,7 +700,7 @@ const actions = {
 };
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-act],[data-app],[data-key],[data-tab],[data-call],[data-msg],[data-thread],[data-contact],[data-loc],[data-pay],[data-svc],[data-gps],[data-respond],[data-delpost],[data-setting],[data-wp],[data-locate],[data-deliver]');
+  const t = e.target.closest('[data-act],[data-app],[data-key],[data-tab],[data-call],[data-msg],[data-thread],[data-contact],[data-loc],[data-pay],[data-svc],[data-gps],[data-respond],[data-delpost],[data-setting],[data-wp],[data-locate],[data-deliver],[data-reason]');
   if (!t) return;
   const d = t.dataset;
   if (d.act) { if (actions[d.act]) actions[d.act](); return; }
@@ -712,6 +713,7 @@ document.addEventListener('click', (e) => {
   if (d.contact) return go('contact', { id: Number(d.contact) });
   if (d.loc) { const [x, y] = d.loc.split(',').map(Number); return post('waypoint', { x, y }); }
   if (d.gps) { const [x, y] = d.gps.split(',').map(Number); return post('waypoint', { x, y }); }
+  if (d.reason) { const m = $('#svcmsg'); if (m) { m.value = `${d.reason}: ${m.value.replace(/^[^:]{1,20}: /, '')}`; m.focus(); } return; }
   if (d.locate) return locateVehicle(d.locate);
   if (d.deliver) return deliverVehicle(d.deliver);
   if (d.pay) return confirmBox('Pay invoice?', '', 'Pay', () => { bankAction('payInvoice', { id: Number(d.pay) }); });

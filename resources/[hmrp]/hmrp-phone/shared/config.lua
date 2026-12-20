@@ -31,7 +31,7 @@ Config.MaxContacts = 200
 Config.Services = {
     { job = 'police',    label = 'Police',    icon = 'shield',  color = '#3b82f6' },
     { job = 'ambulance', label = 'EMS',       icon = 'cross',   color = '#ef4444' },
-    { job = 'mechanic',  label = 'Mechanic',  icon = 'wrench',  color = '#f59e0b' },
+    { job = 'mechanic',  label = 'Mechanic',  icon = 'wrench',  color = '#f59e0b', reasons = { 'Breakdown', 'Tow', 'Out of fuel', 'Flat tyre', 'Locked out', 'Upgrades' } },
     { job = 'taxi',      label = 'Taxi',      icon = 'car',     color = '#eab308' },
 }
 Config.ServiceCooldown = 30         -- seconds between requests per player

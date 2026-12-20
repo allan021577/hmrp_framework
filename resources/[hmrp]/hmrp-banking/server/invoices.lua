@@ -112,11 +112,12 @@ HMRP.Functions.AddCommand('invoices', 'View and pay your invoices', {}, nil, fun
     if src ~= 0 then TriggerClientEvent('hmrp-banking:client:openInvoices', src) end
 end)
 
---- Async export: exports['hmrp-banking']:CreateInvoice(recipientCid, amount, reason, society, senderName, cb)
-exports('CreateInvoice', function(recipientCid, amount, reason, society, senderName, cb)
+--- Async export: exports['hmrp-banking']:CreateInvoice(recipientCid, amount, reason, society, senderName, cb, senderCid)
+--- Pass senderCid (the employee's citizenid) to pay them commission on a society invoice.
+exports('CreateInvoice', function(recipientCid, amount, reason, society, senderName, cb, senderCid)
     CreateThread(function()
         local label = senderName or (society and HMRP.Shared.Jobs[society] and HMRP.Shared.Jobs[society].label) or 'State of San Andreas'
-        local ok, res = CreateInvoice(nil, label, recipientCid, amount, reason, society)
+        local ok, res = CreateInvoice(senderCid, label, recipientCid, amount, reason, society)
         if cb then cb(ok, res) end
     end)
 end)

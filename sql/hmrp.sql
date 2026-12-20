@@ -231,3 +231,11 @@ CREATE TABLE IF NOT EXISTS `hmrp_player_vehicles` (
   UNIQUE KEY `plate` (`plate`),
   KEY `citizenid` (`citizenid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- hmrp-mechanic: part condition per plate
+CREATE TABLE IF NOT EXISTS `hmrp_vehicle_condition` (
+  `plate` VARCHAR(12) NOT NULL,
+  `data` LONGTEXT NOT NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`plate`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -38,9 +38,10 @@ Jobs = {
         type = 'mechanic',
         defaultDuty = true,
         grades = {
-            [0] = { label = 'Apprentice', salary = 100 },
-            [1] = { label = 'Mechanic',   salary = 175 },
-            [2] = { label = 'Owner',      salary = 250, isBoss = true },
+            [0] = { label = 'Apprentice',      salary = 100 },
+            [1] = { label = 'Mechanic',        salary = 175 },
+            [2] = { label = 'Senior Mechanic', salary = 225 },
+            [3] = { label = 'Owner',           salary = 300, isBoss = true },
         },
     },
     taxi = {

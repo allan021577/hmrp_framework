@@ -28,7 +28,20 @@ Items = {
     vehiclekey = { label = 'Vehicle Key', weight = 50, stack = false, close = true, description = 'Keys for one vehicle. Use them nearby to lock or unlock it.' },
     lockpick = { label = 'Lockpick', weight = 150, stack = true, close = true, description = 'Opens things that are not yours.' },
     jerrycan = { label = 'Jerry Can', weight = 4000, stack = true, close = true, description = 'Spare fuel. Use it next to a vehicle.' },
-    repairkit = { label = 'Repair Kit', weight = 2500, stack = true, close = true, description = 'Fixes a vehicle engine.' },
+    repairkit = { label = 'Repair Kit', weight = 2500, stack = true, close = true, description = 'Patches an engine up enough to reach a mechanic.' },
+    advancedrepairkit = { label = 'Advanced Repair Kit', weight = 4000, stack = true, close = true, description = 'Mechanics only: fully repairs engine and bodywork.' },
+    cleaningkit = { label = 'Cleaning Kit', weight = 500, stack = true, close = true, description = 'Washes a vehicle.' },
+
+    -- Vehicle parts (hmrp-mechanic) ------------------------------------------
+    engine_parts = { label = 'Engine Parts', weight = 3000, stack = true, close = true, description = 'Rebuilds a damaged engine.' },
+    body_panel = { label = 'Body Panel', weight = 2000, stack = true, close = true, description = 'Bodywork repairs. Bad damage takes several.' },
+    radiator = { label = 'Radiator', weight = 2500, stack = true, close = true, description = 'Stops an engine overheating.' },
+    transmission_parts = { label = 'Transmission Parts', weight = 3500, stack = true, close = true, description = 'Fixes a slipping gearbox.' },
+    brake_pads = { label = 'Brake Pads', weight = 800, stack = true, close = true, description = 'Brake pads and discs.' },
+    clutch_kit = { label = 'Clutch Kit', weight = 2000, stack = true, close = true, description = 'A new clutch.' },
+    axle_parts = { label = 'Axle Parts', weight = 3000, stack = true, close = true, description = 'Axle and steering components.' },
+    fuel_tank = { label = 'Fuel Tank', weight = 3000, stack = true, close = true, description = 'Replaces a leaking tank.' },
+    tire = { label = 'Tyre', weight = 1500, stack = true, close = true, description = 'One tyre. A full set takes four.' },
 
     -- Ammo -------------------------------------------------------------------
     ammo_pistol = { label = 'Pistol Ammo', weight = 15, stack = true, close = false, type = 'ammo', description = '9mm rounds.' },

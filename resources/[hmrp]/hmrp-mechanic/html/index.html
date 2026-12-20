@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HMRP Mechanic</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Customisation -->
+  <div id="customs" class="hidden">
+    <div id="drag"></div>
+    <aside class="cpanel">
+      <header>
+        <div><div class="shop" id="cshop">Shop</div><h1 id="cveh">Vehicle</h1><span class="plate" id="cplate">PLATE</span></div>
+        <button class="x" data-act="ccancel" title="Cancel (Esc)">✕</button>
+      </header>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="cbody" id="cbody"></div>
+      <footer>
+        <div class="cart" id="cart"></div>
+        <div class="total"><span id="cartcount">No changes</span><b id="carttotal">$0</b></div>
+        <button class="btn primary block" id="cfinish" disabled>Finish</button>
+      </footer>
+    </aside>
+    <div class="hint">Drag to look around · Scroll to zoom</div>
+    <div id="checkout" class="dialog hidden"></div>
+  </div>
+
+  <!-- Tablet -->
+  <div id="tablet" class="hidden">
+    <div class="tab-frame">
+      <header>
+        <div class="tabs" id="ttabs"></div>
+        <button class="x" data-act="close">✕</button>
+      </header>
+      <div class="tbody" id="tbody"></div>
+    </div>
+  </div>
+
+  <!-- List menu -->
+  <div id="menu" class="hidden">
+    <div class="menu-box">
+      <header><div><h1 id="mtitle">Menu</h1><p id="msub"></p></div><button class="x" data-act="close">✕</button></header>
+      <div id="mitems" class="mitems"></div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div id="progress" class="progress hidden"><div class="plabel" id="plabel">Working</div><div class="pbar"><i id="pfill"></i></div><div class="phint">X to cancel</div></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

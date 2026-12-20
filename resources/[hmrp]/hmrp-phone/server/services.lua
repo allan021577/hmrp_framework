@@ -56,7 +56,7 @@ end)
 PhoneCallback('hmrp-phone:server:services', function(src)
     local list = {}
     for _, s in ipairs(Config.Services) do
-        list[#list + 1] = { job = s.job, label = s.label, icon = s.icon, color = s.color, available = #responders(s.job) }
+        list[#list + 1] = { job = s.job, label = s.label, icon = s.icon, color = s.color, reasons = s.reasons, available = #responders(s.job) }
     end
     local p = HMRP.Functions.GetPlayer(src)
     local job = p and p.PlayerData.job

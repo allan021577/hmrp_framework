@@ -29,6 +29,8 @@ function GetVehicleProperties(veh)
         engineHealth = round(GetVehicleEngineHealth(veh)),
         tankHealth = round(GetVehiclePetrolTankHealth(veh)),
         fuel = round(Entity(veh).state.fuel or GetVehicleFuelLevel(veh)),
+        bulletproofTyres = not GetVehicleTyresCanBurst(veh),
+        driftTyres = GetDriftTyresEnabled(veh),
         mods = {}, toggles = {}, extras = {},
     }
     props.neonColor.n = nil
@@ -92,6 +94,8 @@ function SetVehicleProperties(veh, props)
     end
     if props.livery and props.livery >= 0 then SetVehicleLivery(veh, props.livery) end
     if props.roofLivery and props.roofLivery >= 0 then SetVehicleRoofLivery(veh, props.roofLivery) end
+    if props.bulletproofTyres ~= nil then SetVehicleTyresCanBurst(veh, not props.bulletproofTyres) end
+    if props.driftTyres ~= nil then SetDriftTyresEnabled(veh, props.driftTyres and true or false) end
     if props.dirtLevel then SetVehicleDirtLevel(veh, props.dirtLevel + 0.0) end
 
     if props.engineHealth then SetVehicleEngineHealth(veh, props.engineHealth + 0.0) end
