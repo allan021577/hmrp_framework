@@ -1,0 +1,57 @@
+:root {
+  --bg: rgba(14, 17, 23, 0.92);
+  --slot: rgba(255, 255, 255, 0.05);
+  --slot-hover: rgba(255, 255, 255, 0.12);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #e8eaed;
+  --muted: #8b93a1;
+  --accent: #3ddc97;
+  --danger: #ff5d5d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: var(--text); user-select: none; }
+.hidden { display: none !important; }
+
+#inventory { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 24px; background: rgba(0, 0, 0, 0.45); }
+.inv { width: 520px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.inv header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.inv h2 { font-size: 16px; font-weight: 600; }
+.inv .weight { font-size: 12px; color: var(--muted); }
+.weightbar { height: 4px; background: rgba(255,255,255,.08); border-radius: 2px; margin-bottom: 12px; overflow: hidden; }
+.weightbar div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+.weightbar.heavy div { background: var(--danger); }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 560px; overflow-y: auto; padding-right: 4px; }
+
+.slot { position: relative; aspect-ratio: 1; background: var(--slot); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
+.slot:hover { background: var(--slot-hover); }
+.slot.drag-over { border-color: var(--accent); }
+.slot .num { position: absolute; top: 3px; left: 5px; font-size: 10px; color: var(--muted); }
+.slot.hot .num { color: var(--accent); font-weight: 700; }
+.slot .count { position: absolute; top: 3px; right: 6px; font-size: 11px; font-weight: 600; }
+.slot .label { position: absolute; bottom: 0; left: 0; right: 0; font-size: 10px; text-align: center; background: rgba(0,0,0,.45); padding: 2px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot .price { position: absolute; top: 3px; right: 6px; font-size: 11px; font-weight: 700; color: var(--accent); }
+.slot img { width: 64%; height: 64%; object-fit: contain; pointer-events: none; }
+.slot .ph { font-size: 18px; font-weight: 700; color: rgba(255,255,255,.35); pointer-events: none; }
+.slot .ammo { position: absolute; bottom: 18px; right: 5px; font-size: 10px; color: #ffb547; }
+
+.controls { width: 150px; display: flex; flex-direction: column; gap: 10px; }
+.controls label { font-size: 12px; color: var(--muted); }
+.controls input { width: 100%; margin-top: 4px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 14px; text-align: center; outline: none; }
+.drop-btn { background: var(--bg); border: 1px dashed var(--border); border-radius: 8px; text-align: center; padding: 16px 0; font-weight: 600; font-size: 14px; }
+.drop-btn.drag-over { border-color: var(--accent); color: var(--accent); }
+.hint { font-size: 11px; color: var(--muted); line-height: 1.6; text-align: center; }
+
+#hotbar { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; animation: fade .2s; }
+#hotbar .slot { width: 72px; background: var(--bg); }
+#hotbar .slot.active { border-color: var(--accent); }
+@keyframes fade { from { opacity: 0; } }
+
+#tooltip { position: absolute; z-index: 50; max-width: 260px; background: rgba(8,10,14,.97); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 12px; pointer-events: none; }
+#tooltip h4 { font-size: 14px; margin-bottom: 4px; }
+#tooltip p { color: var(--muted); margin-bottom: 6px; }
+#tooltip .md { color: var(--text); line-height: 1.5; }
+#tooltip .md span { color: var(--muted); }
+
+#ghost { position: absolute; z-index: 60; width: 80px; height: 80px; pointer-events: none; opacity: .85; transform: translate(-50%, -50%); }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }

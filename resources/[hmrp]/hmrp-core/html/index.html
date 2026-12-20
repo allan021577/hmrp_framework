@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>hmrp-core</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Notifications -->
+  <div id="notify"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-money">
+      <div class="money cash"><span class="lbl">CASH</span><span id="hud-cash">$0</span></div>
+      <div class="money bank"><span class="lbl">BANK</span><span id="hud-bank">$0</span></div>
+      <div id="money-change"></div>
+      <div class="hud-job"><span id="hud-job"></span> <span id="hud-duty"></span></div>
+      <div class="hud-id">ID <span id="hud-id"></span></div>
+    </div>
+    <div class="hud-status">
+      <div class="stat health"><div class="fill" id="st-health"></div><span>HP</span></div>
+      <div class="stat armor"><div class="fill" id="st-armor"></div><span>AR</span></div>
+      <div class="stat hunger"><div class="fill" id="st-hunger"></div><span>FD</span></div>
+      <div class="stat thirst"><div class="fill" id="st-thirst"></div><span>H2O</span></div>
+    </div>
+  </div>
+
+  <!-- Death -->
+  <div id="death" class="hidden">
+    <h1>YOU ARE UNCONSCIOUS</h1>
+    <p id="death-text"></p>
+  </div>
+
+  <!-- Character selection -->
+  <div id="charselect" class="hidden">
+    <div class="cs-panel">
+      <h1 class="brand">HMRP</h1>
+      <p class="sub">Select a character</p>
+      <div id="cs-list"></div>
+      <button id="cs-new" class="btn primary">+ Create character</button>
+    </div>
+    <div class="cs-panel cs-form hidden" id="cs-form">
+      <h2>New character</h2>
+      <label>First name<input id="f-first" maxlength="30"></label>
+      <label>Last name<input id="f-last" maxlength="30"></label>
+      <label>Date of birth<input id="f-dob" type="date" min="1900-01-01" max="2015-12-31"></label>
+      <label>Nationality<input id="f-nat" maxlength="50" value="American"></label>
+      <label>Gender
+        <select id="f-gender"><option value="0">Male</option><option value="1">Female</option></select>
+      </label>
+      <p class="error" id="f-error"></p>
+      <div class="row">
+        <button class="btn" id="f-cancel">Cancel</button>
+        <button class="btn primary" id="f-create">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bank -->
+  <div id="bank" class="hidden">
+    <div class="bank-window">
+      <header>
+        <div>
+          <h2 id="bank-title">Fleeca Bank</h2>
+          <small id="bank-owner"></small>
+        </div>
+        <button class="btn" id="bank-close">✕</button>
+      </header>
+      <div class="bank-balances">
+        <div><span>Bank</span><strong id="bank-bank">$0</strong></div>
+        <div><span>Cash</span><strong id="bank-cash">$0</strong></div>
+        <div id="bank-society-box" class="hidden"><span id="bank-society-label">Society</span><strong id="bank-society">$0</strong></div>
+      </div>
+      <div class="bank-body">
+        <div class="bank-actions">
+          <label>Amount<input id="bank-amount" type="number" min="1" placeholder="0"></label>
+          <div class="row">
+            <button class="btn primary" data-action="deposit">Deposit</button>
+            <button class="btn primary" data-action="withdraw">Withdraw</button>
+          </div>
+          <label>Transfer to citizen ID<input id="bank-target" maxlength="16" placeholder="HMXXXXXX"></label>
+          <button class="btn" data-action="transfer">Transfer</button>
+          <div id="bank-society-actions" class="hidden">
+            <hr>
+            <p class="muted">Society account (boss only)</p>
+            <div class="row">
+              <button class="btn" data-action="society_deposit">Deposit</button>
+              <button class="btn" data-action="society_withdraw">Withdraw</button>
+            </div>
+          </div>
+          <p id="bank-msg"></p>
+        </div>
+        <div class="bank-history">
+          <h3>Recent transactions</h3>
+          <ul id="bank-tx"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <textarea id="clipboard"></textarea>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+-- HMRP Framework database schema
+-- Safe to run multiple times (uses IF NOT EXISTS).
+
+CREATE TABLE IF NOT EXISTS `hmrp_users` (
+  `license` VARCHAR(60) NOT NULL,
+  `name` VARCHAR(100) NOT NULL DEFAULT '',
+  `discord` VARCHAR(60) DEFAULT NULL,
+  `max_characters` TINYINT UNSIGNED NOT NULL DEFAULT 3,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last_seen` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`license`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hmrp_characters` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `citizenid` VARCHAR(16) NOT NULL,
+  `license` VARCHAR(60) NOT NULL,
+  `slot` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  `firstname` VARCHAR(50) NOT NULL,
+  `lastname` VARCHAR(50) NOT NULL,
+  `dob` VARCHAR(10) NOT NULL,
+  `gender` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `nationality` VARCHAR(50) NOT NULL DEFAULT 'American',
+  `phone` VARCHAR(20) DEFAULT NULL,
+  `accounts` LONGTEXT NOT NULL,
+  `job` VARCHAR(50) NOT NULL DEFAULT 'unemployed',
+  `job_grade` INT NOT NULL DEFAULT 0,
+  `job_duty` TINYINT(1) NOT NULL DEFAULT 1,
+  `position` LONGTEXT DEFAULT NULL,
+  `metadata` LONGTEXT DEFAULT NULL,
+  `inventory` LONGTEXT DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last_played` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `citizenid` (`citizenid`),
+  KEY `license` (`license`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hmrp_transactions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `citizenid` VARCHAR(16) NOT NULL,
+  `account` VARCHAR(30) NOT NULL,
+  `action` ENUM('add','remove','set') NOT NULL,
+  `amount` BIGINT NOT NULL,
+  `balance` BIGINT NOT NULL,
+  `reason` VARCHAR(255) NOT NULL DEFAULT '',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `citizenid` (`citizenid`),
+  KEY `created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hmrp_inventories` (
+  `id` VARCHAR(100) NOT NULL,
+  `items` LONGTEXT NOT NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hmrp_society_accounts` (
+  `job` VARCHAR(50) NOT NULL,
+  `balance` BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`job`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

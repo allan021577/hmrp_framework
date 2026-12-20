@@ -1,0 +1,57 @@
+$engine: 3
+$minFxVersion: 7290
+$onesync: on
+name: HMRP Framework
+version: 1.0.0
+author: HMRP
+description: Custom HMRP roleplay framework - characters, economy (cash/bank/society/paychecks), slot inventory with shops/stashes/trunks/weapons, and third-eye targeting.
+
+variables:
+  dbHost: localhost
+  dbUsername: root
+  dbPassword: ""
+  dbName: null
+
+tasks:
+  # FiveM default resources (chat, sessionmanager, mapmanager, hardcap...)
+  - action: download_github
+    src: https://github.com/citizenfx/cfx-server-data
+    ref: 6eaa3525a6858a83546dc9c4ce621e59eae7085c
+    subpath: resources
+    dest: ./resources/[cfx-default]
+
+  # oxmysql (database driver)
+  - action: download_file
+    url: https://github.com/overextended/oxmysql/releases/download/v2.15.0/oxmysql.zip
+    path: ./tmp/oxmysql.zip
+  - action: unzip
+    src: ./tmp/oxmysql.zip
+    dest: ./resources/[ox]
+
+  # HMRP framework
+  - action: download_github
+    src: https://github.com/allan021577/hmrp_framework
+    # no ref = the repository's default branch; pin a tag/commit for stable deploys
+    dest: ./tmp/hmrp
+  - action: move_path
+    src: ./tmp/hmrp/resources/[hmrp]
+    dest: ./resources/[hmrp]
+  - action: move_path
+    src: ./tmp/hmrp/resources/[custom]
+    dest: ./resources/[custom]
+  - action: move_path
+    src: ./tmp/hmrp/server.cfg
+    dest: ./server.cfg
+
+  # Database
+  - action: connect_database
+  - action: query_database
+    file: ./tmp/hmrp/sql/hmrp.sql
+
+  # Fill in server.cfg ({{svLicense}}, {{dbConnectionString}}, ...)
+  - action: replace_string
+    mode: all_vars
+    file: ./server.cfg
+
+  - action: remove_path
+    path: ./tmp

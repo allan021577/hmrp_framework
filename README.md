@@ -1,0 +1,226 @@
+# HMRP Framework
+
+A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every resource is written from scratch for HMRP; the only third-party dependency is [oxmysql](https://github.com/overextended/oxmysql), which is the database driver.
+
+| Resource | What it does |
+|---|---|
+| `hmrp-core` | Players, multi-character selection, jobs and grades, duty, economy (cash, bank, society accounts, paychecks, transfers, transaction log), banking/ATM UI, hunger and thirst, death and respawn, HUD, notifications, callbacks, admin commands |
+| `hmrp-inventory` | Inventory with slots and weight limits, hotbar (keys 1–5), drag and drop UI, shops, job stashes, personal stashes, vehicle trunks and gloveboxes, ground drops, giving items, searching players, weapons with ammo tracking, usable and consumable items |
+| `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
+| `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
+
+---
+
+## 1. Deploying with txAdmin
+
+1. Start FXServer with txAdmin and open the setup page.
+2. Choose **Popular Recipes → Remote URL Template** and paste:
+   ```
+   https://raw.githubusercontent.com/allan021577/hmrp_framework/main/recipe.yaml
+   ```
+   If the default branch is not `main`, replace it with the branch name. The recipe also downloads this repository's **default branch**.
+3. Fill in your license key and the MySQL/MariaDB details. The deployer creates the database and runs `sql/hmrp.sql`.
+4. Start the server. Your txAdmin admin account is added to `group.admin` automatically.
+
+What the recipe does:
+- downloads the default cfx resources into `resources/[cfx-default]`
+- downloads oxmysql into `resources/[ox]`
+- copies `resources/[hmrp]`, `resources/[custom]` and `server.cfg`
+- creates the tables
+- fills in the `{{variables}}` in `server.cfg`
+
+### Manual install (without the recipe)
+1. Copy `resources/[hmrp]` and `resources/[custom]` into your server's `resources` folder, and install `oxmysql`.
+2. Run `sql/hmrp.sql` on your database.
+3. Use `server.cfg` as a template and replace the `{{...}}` placeholders yourself.
+
+> **Do not** `ensure spawnmanager` or `basic-gamemode`. `hmrp-core` handles spawning and character selection.
+
+---
+
+## 2. Player controls
+
+| Key / command | Action |
+|---|---|
+| `TAB` | Inventory (opens the glovebox when you're in a vehicle) |
+| `1`–`5` | Use hotbar slots |
+| `Z` | Show the hotbar |
+| Hold `Left ALT` | Target eye. Left click to choose an option |
+| `X` | Hands up (other players can search you) |
+| `E` (when dead) | Respawn at the hospital once the timer ends |
+| `/logout` | Back to character selection |
+| `/duty` `/job` `/cid` `/balance` | Job and character info |
+| `/pay [id] [amount]` | Give cash to a nearby player |
+| `/togglehud` | Hide or show the HUD |
+
+Every key can be rebound in **Settings → Key Bindings → FiveM**.
+
+### Admin commands (need the `hmrp.admin` ACE)
+`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`
+
+```cfg
+add_ace group.admin hmrp.admin allow
+add_principal identifier.fivem:123456 group.admin
+```
+
+---
+
+## 3. Configuration
+
+| File | Contents |
+|---|---|
+| `hmrp-core/shared/config.lua` | Spawn, character limit, accounts, paychecks, banks/ATMs, hunger and thirst, death |
+| `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
+| `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
+| `hmrp-inventory/shared/items.lua` | Every item definition |
+| `hmrp-target/client/config.lua` | Key, distances, debug zones |
+
+**Item images:** place `<itemname>.png` in `hmrp-inventory/html/images/`. A placeholder made from the label is shown until you do.
+
+**Extra money accounts:** add an entry to `Config.Accounts` (for example `crypto = { label = 'Crypto', default = 0 }`). It is saved and synced, and works with `AddMoney`/`RemoveMoney` automatically.
+
+---
+
+## 4. Writing custom scripts
+
+Copy `resources/[custom]/hmrp-example`, rename it, and it starts automatically through `ensure [custom]`.
+
+```lua
+-- fxmanifest.lua
+shared_script '@hmrp-core/import.lua'   -- gives you the global HMRP table
+dependencies { 'hmrp-core' }
+```
+
+### Server
+
+```lua
+local Player = HMRP.Functions.GetPlayer(source)        -- nil if not logged in
+Player.PlayerData.citizenid
+Player.PlayerData.charinfo.firstname
+Player.PlayerData.job          -- { name, label, grade, gradeLabel, salary, isBoss, onDuty, type }
+Player.PlayerData.metadata     -- { hunger, thirst, stress, isDead, ... }
+
+Player.Functions.GetMoney('cash')
+Player.Functions.AddMoney('bank', 500, 'Reason for log')     -- true/false
+Player.Functions.RemoveMoney('cash', 50, 'Bought a thing')   -- false if not enough
+Player.Functions.SetMoney('bank', 0, 'Reset')
+Player.Functions.SetJob('police', 2)
+Player.Functions.SetDuty(true)
+Player.Functions.SetMetadata('stress', 20)
+Player.Functions.AddStatus('hunger', 25)
+Player.Functions.GetData()     -- live PlayerData (the field above is a snapshot when used across resources)
+
+HMRP.Functions.GetPlayerByCitizenId('HMABC123')
+HMRP.Functions.GetPlayers()                       -- list of sources
+HMRP.Functions.GetPlayersByJob('police', true)    -- on duty only
+HMRP.Functions.HasPermission(source, 'admin')     -- ACE hmrp.admin
+HMRP.Functions.Notify(source, 'Hello', 'success') -- info|success|error|warning
+HMRP.Functions.CreateCallback('my:cb', function(source, cb, arg1) cb('result') end)
+HMRP.Functions.AddCommand('hello', 'Say hi', {}, nil, function(source, args) end)
+HMRP.Functions.Revive(source)
+
+HMRP.Functions.GetSocietyBalance('police')
+HMRP.Functions.AddSocietyMoney('police', 1000, 'Fine payment')
+HMRP.Functions.RemoveSocietyMoney('police', 1000, 'Equipment')
+exports['hmrp-core']:TransferMoney(source, 'HMABC123', 500, 'bank', function(ok, msgOrName) end)
+```
+
+> Callbacks you register from another resource must not `Wait`/`await` before calling `cb`. If you need to, wrap the body in `CreateThread(function() ... cb(x) end)`.
+
+### Client
+
+```lua
+local pd = HMRP.Functions.GetPlayerData()
+local result = HMRP.Functions.AwaitCallback('my:cb', 'arg1')   -- blocking (needs import.lua)
+HMRP.Functions.TriggerCallback('my:cb', function(result) end, 'arg1')
+HMRP.Functions.Notify('Hi', 'info')
+exports['hmrp-core']:HasJob('police', 0, true)          -- job, minGrade, requireDuty
+exports['hmrp-core']:HasJob({ police = 0, ambulance = 1 })
+exports['hmrp-core']:IsLoggedIn()
+exports['hmrp-core']:IsDead()
+```
+
+### Events
+
+| Side | Event | Args |
+|---|---|---|
+| server | `hmrp:server:playerLoaded` | Player |
+| server | `hmrp:server:playerUnloaded` | source, citizenid |
+| server | `hmrp:server:moneyChanged` | source, account, amount, action, balance, reason |
+| server | `hmrp:server:jobChanged` | source, job, oldJob |
+| server | `hmrp:server:dutyChanged` | source, onDuty |
+| server | `hmrp:server:playerDied` / `playerRevived` | source |
+| server | `hmrp:server:characterCreated` / `characterDeleted` | source, citizenid |
+| client | `hmrp:client:playerLoaded` | PlayerData |
+| client | `hmrp:client:onLogout` | |
+| client | `hmrp:client:onPlayerDataUpdate` | PlayerData |
+| client | `hmrp:client:jobChanged` | job, oldJob |
+| client | `hmrp:client:moneyChanged` | account, amount, action, balance |
+| client | `hmrp:client:onDeath` / `onRevive` | |
+| client | `hmrp-inventory:client:updated` | inventory payload |
+
+State bags (readable everywhere): `Player(src).state.citizenid`, `.job` (`{ name, grade, type, onDuty }`), `.isDead`, `.handsUp`.
+
+### Inventory (server)
+
+`inv` is a player server id **or** an inventory id such as `'stash:police_evidence'` or `'trunk:ABC123'`.
+
+```lua
+local Inv = exports['hmrp-inventory']
+Inv:AddItem(inv, 'water', 2, metadata, slot)    -- true | false, reason ('too_heavy','no_space',...)
+Inv:RemoveItem(inv, 'water', 1, metadata, slot)
+Inv:GetItemCount(inv, 'water')
+Inv:HasItem(inv, 'lockpick', 1)
+Inv:CanCarryItem(inv, 'water', 5)
+Inv:GetSlot(inv, slot)  /  Inv:SetMetadata(inv, slot, metadata)
+Inv:ClearInventory(inv, { 'id_card' })            -- keep list
+Inv:GetInventoryItems(inv)
+Inv:RegisterUsableItem('lockpick', function(source, itemName, item) end)
+Inv:RegisterStash('gang_stash', 'Gang Stash', 50, 200000, vector3(...), { ballas = 0 }, false)
+Inv:OpenInventory(source, 'stash', 'gang_stash')  -- also 'shop', 'trunk', 'player', 'drop'
+Inv:DropItemAt(source, 'water', 1)
+```
+
+Items with `consume = {...}` in `items.lua` work without any code. Weapons equip and holster from the inventory, and ammo is stored on the weapon's metadata. Use an ammo item to reload.
+
+### Inventory (client)
+`exports['hmrp-inventory']:HasItem('lockpick')`, `HasItem({ lockpick = 1, screwdriver = 1 })`, `GetItemCount(name)`, `GetPlayerItems()`, `OpenInventory(type, data)`, `CloseInventory()`, `IsOpen()`
+
+### Target (client)
+
+```lua
+local option = {
+    name = 'unique_name',
+    label = 'Do the thing',
+    icon = 'fas fa-hand',             -- Font Awesome 6 class
+    distance = 2.0,
+    job = { police = 0 },             -- or 'police'
+    items = 'lockpick',               -- or { lockpick = 1 }
+    canInteract = function(entity, distance, coords, name) return true end,
+    onSelect = function(data) end,    -- data = { entity, coords, distance, zone, name, netId }
+    -- or: event = 'client:event', serverEvent = 'server:event', command = 'cmd'
+}
+exports['hmrp-target']:AddGlobalPed({ option })      -- AddGlobalVehicle / AddGlobalObject / AddGlobalPlayer
+exports['hmrp-target']:AddModel({ `prop_atm_01` }, { option })
+exports['hmrp-target']:AddEntity(netId, { option })   -- networked entity
+exports['hmrp-target']:AddLocalEntity(handle, { option })
+local id = exports['hmrp-target']:AddSphereZone({ name = 'x', coords = vec3(...), radius = 1.5, options = { option } })
+local id = exports['hmrp-target']:AddBoxZone({ name = 'y', coords = vec3(...), size = vec3(2, 2, 2), rotation = 45.0, options = { option } })
+exports['hmrp-target']:RemoveZone(id or 'name')
+exports['hmrp-target']:RemoveGlobalPed('unique_name')  -- and RemoveModel / RemoveEntity / RemoveLocalEntity
+exports['hmrp-target']:DisableTargeting(true)
+```
+
+When a resource stops, every option it registered is removed automatically.
+
+---
+
+## 5. Database
+
+| Table | Contents |
+|---|---|
+| `hmrp_users` | One row per Rockstar license (`max_characters` can be raised per user) |
+| `hmrp_characters` | Characters, accounts (JSON), job, position, metadata, inventory |
+| `hmrp_transactions` | Every money change (turn off with `Config.LogTransactions`) |
+| `hmrp_inventories` | Stashes, trunks and gloveboxes (empty ones are deleted) |
+| `hmrp_society_accounts` | Job (society) bank balances |

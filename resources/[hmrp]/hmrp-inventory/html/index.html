@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>hmrp-inventory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="inventory" class="hidden">
+    <section class="inv" id="inv-player">
+      <header><h2 class="title"></h2><span class="weight"></span></header>
+      <div class="weightbar"><div></div></div>
+      <div class="grid"></div>
+    </section>
+
+    <section class="controls">
+      <label>Amount<input id="amount" type="number" min="0" value="0"></label>
+      <div class="drop-btn" id="btn-use">Use</div>
+      <div class="drop-btn" id="btn-give">Give</div>
+      <div class="hint">Drag items to move<br>Right-click to quick move<br>Double-click to use<br>Amount 0 = whole stack</div>
+    </section>
+
+    <section class="inv" id="inv-secondary">
+      <header><h2 class="title"></h2><span class="weight"></span></header>
+      <div class="weightbar"><div></div></div>
+      <div class="grid"></div>
+    </section>
+  </div>
+
+  <div id="hotbar" class="hidden"></div>
+  <div id="tooltip" class="hidden"></div>
+  <div id="ghost" class="hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
