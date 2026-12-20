@@ -210,3 +210,24 @@ CREATE TABLE IF NOT EXISTS `hmrp_vehicle_mileage` (
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`plate`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- hmrp-dealership (owned vehicles; a garage can use this table too)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `hmrp_player_vehicles` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `citizenid` VARCHAR(50) NOT NULL,
+  `plate` VARCHAR(8) NOT NULL,
+  `model` VARCHAR(50) NOT NULL,
+  `props` LONGTEXT NULL,
+  `state` VARCHAR(16) NOT NULL DEFAULT 'out',
+  `garage` VARCHAR(50) NULL,
+  `fuel` FLOAT NOT NULL DEFAULT 100,
+  `engine` FLOAT NOT NULL DEFAULT 1000,
+  `body` FLOAT NOT NULL DEFAULT 1000,
+  `price` INT NOT NULL DEFAULT 0,
+  `purchased_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `plate` (`plate`),
+  KEY `citizenid` (`citizenid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

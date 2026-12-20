@@ -12,6 +12,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-radio` | Handheld radio on pma-voice: channels 1–500 with decimals, job-locked channels for police and EMS, presets, volume, mic clicks, talking animation |
 | `hmrp-hud` | HUD: money, job, status rings beside the minimap (health, armour, hunger, thirst, stress, oxygen, voice range), radio channel, compass with street and area, and a vehicle panel with speed, gear, RPM, fuel, engine damage, mileage (odometer saved per plate), seatbelt and lights. Replaces the basic HUD in hmrp-core |
 | `hmrp-fuel` | Fuel use while driving (based on RPM and vehicle class), engine cuts out when empty, refuelling at every gas station pump (cash or bank), jerry cans, `/setfuel` for admins |
+| `hmrp-dealership` | Premium Deluxe Motorsport: showroom cars, a catalog of about 80 vehicles with a live 3D preview, stats and colours, timed test drives, buying with cash or bank (the car is delivered outside with a unique plate and a full tank), owned vehicles saved to the database, `/givecar` for admins |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -67,6 +68,7 @@ What the recipe does:
 | `/invoices` | View and pay your invoices from anywhere |
 | `/togglehud` | Hide or show the HUD |
 | `/hud` | HUD settings: mph or km/h, compass on/off, minimap on foot, size |
+| Dealership salesperson or showroom car (target or `E`) | Open the vehicle catalog: drag to turn the car, pick a colour, test drive it, or buy it |
 | Gas pump (target or `E`) | Refuel the closest vehicle: pick an amount, pay cash or bank, and stay next to it while it fills. You can also buy a jerry can there |
 | `B` (in a vehicle) | Seatbelt. Unbelted occupants can go through the windscreen in a crash above 45 mph; you can't get out while buckled |
 | Clothing store (target or `E`) | Browse clothes, or open **My outfits** to save, wear and delete outfits (free) |
@@ -78,7 +80,7 @@ On the character selection screen, click a character to preview their look. A ne
 Every key can be rebound in **Settings → Key Bindings → FiveM**.
 
 ### Admin commands (need the `hmrp.admin` ACE)
-`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/skin [id]` (opens the full creator for free on yourself or a player)
+`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/skin [id]` (opens the full creator for free on yourself or a player)
 
 ```cfg
 add_ace group.admin hmrp.admin allow
@@ -97,6 +99,8 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-radio/shared/config.lua` | Max channel, job-locked channel ranges, default volume, number of presets, optional keybinds |
 | `hmrp-hud/shared/config.lua` | Default units and layout, starting mileage range, engine warning level, seatbelt key and eject speed |
 | `hmrp-fuel/shared/config.lua` | Price per %, refuel speed, how fast fuel is used (overall and per vehicle class), starting fuel, station locations, jerry can price and amount |
+| `hmrp-dealership/shared/vehicles.lua` | Vehicles for sale: model, name, price, category |
+| `hmrp-dealership/shared/config.lua` | Dealership positions (salesperson, preview, delivery, test drive), showroom cars, test drive length, payment methods, colours, plate pattern |
 | `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
 | `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
@@ -317,6 +321,21 @@ exports['hmrp-fuel']:SetFuel(vehicle, 100)
 
 To give spawned vehicles a full tank (e.g. from a garage or job script), call `SetFuel` after spawning.
 
+### Dealership
+
+Bought vehicles go into `hmrp_player_vehicles` (citizenid, plate, model, props JSON with colours, state, garage, fuel, engine, body, price). A garage script can read this table to store and take out vehicles. Spawned owned vehicles carry `Entity(vehicle).state.owner = citizenid`.
+
+```lua
+-- server
+exports['hmrp-dealership']:GetVehicles(citizenid, function(rows) end)
+local plate = exports['hmrp-dealership']:GeneratePlate()             -- unused 8-character plate
+local plate = exports['hmrp-dealership']:GiveVehicle(citizenid, 'sultan', 0)   -- saves it, does not spawn it
+```
+
+To add a vehicle for sale, add a line to `shared/vehicles.lua`. Add-on vehicles work too, as long as the model is streamed on the server.
+
+**Check the positions in-game.** The salesperson, preview, delivery and test drive spots in `shared/config.lua` are set for the Pillbox Hill showroom but have not been checked on a live server. Stand on each spot and use `/coords` to correct them.
+
 ### Target (client)
 
 ```lua
@@ -365,6 +384,7 @@ When a resource stops, every option it registered is removed automatically.
 | `hmrp_phone_posts` | Pulse feed posts |
 | `hmrp_phone_settings` | Phone settings per character |
 | `hmrp_vehicle_mileage` | Odometer reading per number plate (km) |
+| `hmrp_player_vehicles` | Owned vehicles (from the dealership or `/givecar`) |
 | `hmrp_outfits` | Saved outfits (clothes and props only) |
 
 The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`, and for the phone tables and `ensure hmrp-phone`, and for the mileage table and `ensure hmrp-hud`.

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HMRP Dealership</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="shop" class="hidden">
+    <div id="drag" title="Drag to turn the vehicle"></div>
+
+    <aside class="list">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-6a2 2 0 0 1 2-1.5h10A2 2 0 0 1 19 7l2 6v4a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg>
+          <div><h1 id="title">Dealership</h1><p>Choose a vehicle</p></div>
+        </div>
+        <button class="x" id="close" title="Close (Esc)">✕</button>
+      </header>
+      <input id="search" type="text" placeholder="Search vehicles…" autocomplete="off">
+      <div id="cats" class="cats"></div>
+      <div id="vehicles" class="vehicles"></div>
+    </aside>
+
+    <section class="detail">
+      <div class="cat" id="dcat">Category</div>
+      <h2 id="dname">Vehicle</h2>
+      <div class="price" id="dprice">$0</div>
+
+      <div class="stats">
+        <div class="stat"><span>Top speed</span><div class="bar"><i id="sspeed"></i></div><b id="vspeed">0 mph</b></div>
+        <div class="stat"><span>Acceleration</span><div class="bar"><i id="saccel"></i></div><b id="vaccel">0</b></div>
+        <div class="stat"><span>Braking</span><div class="bar"><i id="sbrake"></i></div><b id="vbrake">0</b></div>
+        <div class="stat"><span>Handling</span><div class="bar"><i id="sgrip"></i></div><b id="vgrip">0</b></div>
+        <div class="seats" id="seats">0 seats</div>
+      </div>
+
+      <div class="colors-head"><span>Colour</span><b id="cname">Black</b></div>
+      <div id="colors" class="colors"></div>
+
+      <div class="wallet">
+        <div><span>Cash</span><b id="cash">$0</b></div>
+        <div><span>Bank</span><b id="bank">$0</b></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" id="test">Test drive</button>
+        <button class="btn cash" id="buycash">Pay cash</button>
+        <button class="btn bank" id="buybank">Pay by bank</button>
+      </div>
+      <div class="error" id="error"></div>
+    </section>
+
+    <div id="confirm" class="confirm hidden">
+      <div class="box">
+        <h3>Confirm purchase</h3>
+        <p id="ctext">Buy this vehicle?</p>
+        <div class="row">
+          <button class="btn ghost" id="cno">Cancel</button>
+          <button class="btn bank" id="cyes">Buy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="timer" class="timer hidden">
+    <div class="tlabel">Test drive</div>
+    <div class="tval" id="tval">0:00</div>
+    <div class="tbar"><i id="tbar"></i></div>
+    <div class="tgrace hidden" id="tgrace">Get back in the vehicle: 0s</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
