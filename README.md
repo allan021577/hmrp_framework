@@ -11,6 +11,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-phone` | Smartphone: calls (voice via pma-voice), text messages with location sharing, contacts, mobile banking, a Services app for requesting police/EMS/mechanic/taxi, the *Pulse* social feed, and settings (wallpaper, silent mode, hidden caller ID) |
 | `hmrp-radio` | Handheld radio on pma-voice: channels 1–500 with decimals, job-locked channels for police and EMS, presets, volume, mic clicks, talking animation |
 | `hmrp-hud` | HUD: money, job, status rings beside the minimap (health, armour, hunger, thirst, stress, oxygen, voice range), radio channel, compass with street and area, and a vehicle panel with speed, gear, RPM, fuel, engine damage, mileage (odometer saved per plate), seatbelt and lights. Replaces the basic HUD in hmrp-core |
+| `hmrp-fuel` | Fuel use while driving (based on RPM and vehicle class), engine cuts out when empty, refuelling at every gas station pump (cash or bank), jerry cans, `/setfuel` for admins |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -66,6 +67,7 @@ What the recipe does:
 | `/invoices` | View and pay your invoices from anywhere |
 | `/togglehud` | Hide or show the HUD |
 | `/hud` | HUD settings: mph or km/h, compass on/off, minimap on foot, size |
+| Gas pump (target or `E`) | Refuel the closest vehicle: pick an amount, pay cash or bank, and stay next to it while it fills. You can also buy a jerry can there |
 | `B` (in a vehicle) | Seatbelt. Unbelted occupants can go through the windscreen in a crash above 45 mph; you can't get out while buckled |
 | Clothing store (target or `E`) | Browse clothes, or open **My outfits** to save, wear and delete outfits (free) |
 | Barber (target or `E`) | Hair, beard, eyebrows, makeup and eye colour |
@@ -76,7 +78,7 @@ On the character selection screen, click a character to preview their look. A ne
 Every key can be rebound in **Settings → Key Bindings → FiveM**.
 
 ### Admin commands (need the `hmrp.admin` ACE)
-`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/skin [id]` (opens the full creator for free on yourself or a player)
+`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/skin [id]` (opens the full creator for free on yourself or a player)
 
 ```cfg
 add_ace group.admin hmrp.admin allow
@@ -94,6 +96,7 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-phone/shared/config.lua` | Open key, item requirement, ring time, voice resource, message limits, Services jobs, feed name and limits, wallpapers |
 | `hmrp-radio/shared/config.lua` | Max channel, job-locked channel ranges, default volume, number of presets, optional keybinds |
 | `hmrp-hud/shared/config.lua` | Default units and layout, starting mileage range, engine warning level, seatbelt key and eject speed |
+| `hmrp-fuel/shared/config.lua` | Price per %, refuel speed, how fast fuel is used (overall and per vehicle class), starting fuel, station locations, jerry can price and amount |
 | `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
 | `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
@@ -284,7 +287,7 @@ exports['hmrp-radio']:GetChannel()
 
 ### HUD
 
-- **Fuel:** the HUD reads `Entity(vehicle).state.fuel` (used by ox_fuel and most newer fuel scripts), then LegacyFuel's `GetFuel` export, then the game's own fuel level. The framework has no fuel script yet, so fuel doesn't go down until you add one.
+- **Fuel:** the HUD reads `Entity(vehicle).state.fuel`, which hmrp-fuel keeps up to date (ox_fuel uses the same state, and LegacyFuel's export is also supported).
 - **Mileage:** the driver's game measures distance and reports it to the server every 10 seconds. The server caps each report at a realistic speed and stores the total per number plate. A vehicle seen for the first time gets a random starting reading (`Config.Mileage.startMin` / `startMax`; set both to 0 for new cars). Everyone in the vehicle sees the same odometer.
 - **Engine:** shows engine health as a percentage. The gauge turns orange and the ENGINE light flashes at 40% or below.
 - When `hmrp-hud` is stopped, the basic HUD in hmrp-core comes back automatically.
@@ -298,6 +301,21 @@ exports['hmrp-hud']:IsVisible()
 exports['hmrp-hud']:SetVisible(false)    -- e.g. for cutscenes
 exports['hmrp-hud']:IsBelted()
 ```
+
+### Fuel
+
+Fuel is 0–100 (% of the tank) and lives in `Entity(vehicle).state.fuel`, so every player sees the same level. The driver's game uses it up: more at high RPM, nothing with the engine off, and nothing for bicycles. At 0 the engine cuts out. A vehicle driven for the first time starts with 25–80%.
+
+```lua
+-- server (vehicle entity)
+exports['hmrp-fuel']:GetFuel(vehicle)
+exports['hmrp-fuel']:SetFuel(vehicle, 100)
+-- client (same names as LegacyFuel, so most scripts work unchanged)
+exports['hmrp-fuel']:GetFuel(vehicle)
+exports['hmrp-fuel']:SetFuel(vehicle, 100)
+```
+
+To give spawned vehicles a full tank (e.g. from a garage or job script), call `SetFuel` after spawning.
 
 ### Target (client)
 

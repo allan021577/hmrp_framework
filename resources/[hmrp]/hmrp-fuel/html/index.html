@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HMRP Fuel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="pump" class="pump hidden">
+    <div class="head">
+      <div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17M2 22h13M14 10h2a2 2 0 0 1 2 2v4a2 2 0 0 0 4 0V8l-3-3M6 8h5"/></svg></div>
+      <div><h1>Fuel Pump</h1><p id="vname">Vehicle</p></div>
+      <button class="x" id="close">✕</button>
+    </div>
+
+    <div class="tank">
+      <div class="tank-bar"><div id="cur"></div><div id="add"></div></div>
+      <div class="tank-labels"><span>E</span><span id="pct">0%</span><span>F</span></div>
+    </div>
+
+    <div id="choose">
+      <div class="row between"><label>Amount</label><span><b id="units">0</b>%</span></div>
+      <input type="range" id="slider" min="1" max="100" value="100">
+      <div class="quick">
+        <button data-q="10">+10%</button><button data-q="25">+25%</button><button data-q="50">+50%</button><button data-q="full">Fill up</button>
+      </div>
+      <div class="price"><span>Total</span><b id="total">$0</b><small id="per">$2 / %</small></div>
+      <div id="warn" class="warn hidden"></div>
+      <div class="pay">
+        <button class="btn cash" data-method="cash">Pay cash<small id="cashv">$0</small></button>
+        <button class="btn bank" data-method="bank">Pay bank<small id="bankv">$0</small></button>
+      </div>
+      <button class="link" id="buycan">Buy a jerry can (<span id="canprice">$150</span>, cash)</button>
+    </div>
+
+    <div id="filling" class="hidden">
+      <div class="meter"><span id="fillunits">0</span>% · <span id="fillcost">$0</span></div>
+      <div class="hint">Refuelling… stay next to the vehicle</div>
+      <button class="btn stop" id="stop">Stop</button>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
