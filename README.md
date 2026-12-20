@@ -9,6 +9,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-banking` | Bank branches and ATMs: savings accounts with interest, shared accounts with members, transfers, statements, debit cards with PINs (stealable!), ATM daily limits, society management for bosses, invoices/billing |
 | `hmrp-appearance` | Character creator (heritage, face, hair, makeup, clothes) that opens for every new character, the look saved per character and shown on the selection screen, clothing stores, barbers and saved outfits |
 | `hmrp-phone` | Smartphone: calls (voice via pma-voice), text messages with location sharing, contacts, mobile banking, a Services app for requesting police/EMS/mechanic/taxi, the *Pulse* social feed, and settings (wallpaper, silent mode, hidden caller ID) |
+| `hmrp-radio` | Handheld radio on pma-voice: channels 1–500 with decimals, job-locked channels for police and EMS, presets, volume, mic clicks, talking animation |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -53,6 +54,8 @@ What the recipe does:
 | Hold `Left ALT` | Target eye. Left click to choose an option |
 | Push to talk | Voice chat uses the game's own push-to-talk key (GTA settings → Voice Chat, `N` by default) |
 | `F11` | Change how far your voice carries (whisper / normal / shout) |
+| Hold `CAPS LOCK` | Talk on the radio (radio must be on and on a channel) |
+| `/radio` | Open the radio (or use the radio item). `/radio 101.5` turns it on and joins; `/radio off` turns it off |
 | `X` | Hands up (other players can search you) |
 | `E` (when dead) | Respawn at the hospital once the timer ends |
 | `/logout` | Back to character selection |
@@ -86,6 +89,7 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-core/shared/config.lua` | Spawn, character limit, accounts, paychecks, hunger and thirst, death |
 | `hmrp-appearance/shared/config.lua` | Clothing store and barber locations, prices, blips, max saved outfits |
 | `hmrp-phone/shared/config.lua` | Open key, item requirement, ring time, voice resource, message limits, Services jobs, feed name and limits, wallpapers |
+| `hmrp-radio/shared/config.lua` | Max channel, job-locked channel ranges, default volume, number of presets, optional keybinds |
 | `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
 | `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
@@ -256,9 +260,23 @@ exports['hmrp-phone']:Notify('Garage', 'Your car is ready')                     
 
 **Voice in calls** uses pma-voice, which the recipe installs and `server.cfg` starts. Players on a call hear each other anywhere on the map. Without pma-voice, calls still connect and ring but have no audio. Any voice resource with `addPlayerToCall` / `removePlayerFromCall` exports works; set `Config.Calls.voiceResource`.
 
-pma-voice's radios are turned off in `server.cfg` (`voice_enableRadios 0`) until you add a radio script. Their default key, Left ALT, is the target-eye key, so `server.cfg` also moves it to Caps Lock (`voice_defaultRadio CAPITAL`).
+The radio talk key is set to Caps Lock in `server.cfg` (`voice_defaultRadio CAPITAL`), because pma-voice's default, Left ALT, is the target-eye key.
 
 The phone number is the character's number (`hmrp_characters.phone`). The phone item is only needed to open the phone, so a stolen phone doesn't carry the owner's messages.
+
+### Radio
+
+Channels 1–10 are job-locked by default (1–5 police, 6–8 EMS, 9–10 joint), and the player must be on duty. The checks are registered with pma-voice itself, so a modded client can't join a locked channel by calling pma-voice directly. Players are dropped from the channel when they lose the radio item, go off duty or change job. Presets, volume and mic clicks are saved on the player's PC.
+
+```lua
+-- server
+exports['hmrp-radio']:SetChannel(source, 101.5)   -- 0 removes them from the radio
+exports['hmrp-radio']:GetChannel(source)
+-- client
+exports['hmrp-radio']:Open()
+exports['hmrp-radio']:IsOn()
+exports['hmrp-radio']:GetChannel()
+```
 
 ### Target (client)
 

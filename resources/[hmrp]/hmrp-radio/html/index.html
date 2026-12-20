@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HMRP Radio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="radio" class="radio hidden">
+    <div class="antenna"></div>
+    <div class="knob" title="Volume"></div>
+    <div class="body">
+      <div class="brand">HMRP <span>TX-500</span></div>
+      <div class="lcd" id="lcd">
+        <div class="lcd-top"><span id="lcd-status">OFF</span><span id="lcd-count"></span></div>
+        <div class="lcd-ch" id="lcd-ch">---.-</div>
+        <div class="lcd-sub" id="lcd-sub"></div>
+        <div class="lcd-vol"><span>VOL</span><div class="bar"><div id="lcd-volbar"></div></div></div>
+      </div>
+
+      <div class="entry">
+        <input id="chan" type="text" inputmode="decimal" maxlength="5" placeholder="Channel" autocomplete="off">
+        <button class="key go" id="join">JOIN</button>
+      </div>
+
+      <div class="grid">
+        <button class="key" data-step="-1">CH ▼</button>
+        <button class="key" data-step="1">CH ▲</button>
+        <button class="key" data-vol="-1">VOL −</button>
+        <button class="key" data-vol="1">VOL +</button>
+      </div>
+
+      <div class="presets" id="presets"></div>
+      <div class="hint">Click a preset to join · Right-click to save the current channel</div>
+
+      <div class="grid">
+        <button class="key" id="leave">LEAVE</button>
+        <button class="key" id="clicks">CLICKS</button>
+        <button class="key power" id="power">POWER</button>
+        <button class="key" id="close">CLOSE</button>
+      </div>
+      <div class="hint talk">Hold <b>CAPS LOCK</b> to talk</div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
