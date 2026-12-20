@@ -10,6 +10,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-appearance` | Character creator (heritage, face, hair, makeup, clothes) that opens for every new character, the look saved per character and shown on the selection screen, clothing stores, barbers and saved outfits |
 | `hmrp-phone` | Smartphone: calls (voice via pma-voice), text messages with location sharing, contacts, mobile banking, a Services app for requesting police/EMS/mechanic/taxi, the *Pulse* social feed, and settings (wallpaper, silent mode, hidden caller ID) |
 | `hmrp-radio` | Handheld radio on pma-voice: channels 1–500 with decimals, job-locked channels for police and EMS, presets, volume, mic clicks, talking animation |
+| `hmrp-hud` | HUD: money, job, status rings beside the minimap (health, armour, hunger, thirst, stress, oxygen, voice range), radio channel, compass with street and area, and a vehicle panel with speed, gear, RPM, fuel, engine damage, mileage (odometer saved per plate), seatbelt and lights. Replaces the basic HUD in hmrp-core |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -64,6 +65,8 @@ What the recipe does:
 | `/bill [id] [amount] [reason]` | Send an invoice (paid to your job's society if you're on duty in a billing job) |
 | `/invoices` | View and pay your invoices from anywhere |
 | `/togglehud` | Hide or show the HUD |
+| `/hud` | HUD settings: mph or km/h, compass on/off, minimap on foot, size |
+| `B` (in a vehicle) | Seatbelt. Unbelted occupants can go through the windscreen in a crash above 45 mph; you can't get out while buckled |
 | Clothing store (target or `E`) | Browse clothes, or open **My outfits** to save, wear and delete outfits (free) |
 | Barber (target or `E`) | Hair, beard, eyebrows, makeup and eye colour |
 | `A` / `D` in the creator | Rotate your character. `Esc` cancels (not allowed while creating a new character) |
@@ -90,6 +93,7 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-appearance/shared/config.lua` | Clothing store and barber locations, prices, blips, max saved outfits |
 | `hmrp-phone/shared/config.lua` | Open key, item requirement, ring time, voice resource, message limits, Services jobs, feed name and limits, wallpapers |
 | `hmrp-radio/shared/config.lua` | Max channel, job-locked channel ranges, default volume, number of presets, optional keybinds |
+| `hmrp-hud/shared/config.lua` | Default units and layout, starting mileage range, engine warning level, seatbelt key and eject speed |
 | `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
 | `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
@@ -278,6 +282,23 @@ exports['hmrp-radio']:IsOn()
 exports['hmrp-radio']:GetChannel()
 ```
 
+### HUD
+
+- **Fuel:** the HUD reads `Entity(vehicle).state.fuel` (used by ox_fuel and most newer fuel scripts), then LegacyFuel's `GetFuel` export, then the game's own fuel level. The framework has no fuel script yet, so fuel doesn't go down until you add one.
+- **Mileage:** the driver's game measures distance and reports it to the server every 10 seconds. The server caps each report at a realistic speed and stores the total per number plate. A vehicle seen for the first time gets a random starting reading (`Config.Mileage.startMin` / `startMax`; set both to 0 for new cars). Everyone in the vehicle sees the same odometer.
+- **Engine:** shows engine health as a percentage. The gauge turns orange and the ENGINE light flashes at 40% or below.
+- When `hmrp-hud` is stopped, the basic HUD in hmrp-core comes back automatically.
+
+```lua
+-- server
+exports['hmrp-hud']:GetMileage(plate, function(km) end)
+exports['hmrp-hud']:SetMileage(plate, km)
+-- client
+exports['hmrp-hud']:IsVisible()
+exports['hmrp-hud']:SetVisible(false)    -- e.g. for cutscenes
+exports['hmrp-hud']:IsBelted()
+```
+
 ### Target (client)
 
 ```lua
@@ -325,6 +346,7 @@ When a resource stops, every option it registered is removed automatically.
 | `hmrp_phone_calls` | Call history |
 | `hmrp_phone_posts` | Pulse feed posts |
 | `hmrp_phone_settings` | Phone settings per character |
+| `hmrp_vehicle_mileage` | Odometer reading per number plate (km) |
 | `hmrp_outfits` | Saved outfits (clothes and props only) |
 
-The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`, and for the phone tables and `ensure hmrp-phone`.
+The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`, and for the phone tables and `ensure hmrp-phone`, and for the mileage table and `ensure hmrp-hud`.

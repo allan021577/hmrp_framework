@@ -1,12 +1,15 @@
 local hudVisible = false
 
+-- hmrp-hud replaces this HUD while it is running
+local function externalHud() return GetResourceState('hmrp-hud') == 'started' end
+
 local function pushHud()
     local pd = HMRP.PlayerData
     if not pd or not pd.accounts then return end
     local ped = PlayerPedId()
     SendNUIMessage({
         action = 'hud',
-        show = hudVisible and not IsPauseMenuActive(),
+        show = hudVisible and not IsPauseMenuActive() and not externalHud(),
         data = {
             cash = pd.accounts.cash,
             bank = pd.accounts.bank,
@@ -34,7 +37,7 @@ end)
 AddEventHandler('hmrp:client:onPlayerDataUpdate', pushHud)
 
 RegisterNetEvent('hmrp:client:moneyChanged', function(account, amount, action)
-    if action == 'set' then return end
+    if action == 'set' or externalHud() then return end
     SendNUIMessage({ action = 'moneyChange', account = account, amount = amount, add = action == 'add' })
 end)
 
@@ -71,6 +74,7 @@ CreateThread(function()
 end)
 
 RegisterCommand('togglehud', function()
+    if externalHud() then return TriggerEvent('hmrp-hud:client:toggle') end
     hudVisible = not hudVisible
     pushHud()
 end, false)

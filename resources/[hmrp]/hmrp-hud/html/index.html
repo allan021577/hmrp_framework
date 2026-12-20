@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HMRP HUD</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="hud" class="hidden">
+    <!-- Money, job, ID -->
+    <div id="info" class="info">
+      <div class="money"><span class="tag cash">$</span><span id="cash">0</span></div>
+      <div class="money"><span class="tag bank">BANK</span><span id="bank">0</span></div>
+      <div id="changes" class="changes"></div>
+      <div class="job"><span id="duty" class="duty"></span><span id="job"></span></div>
+      <div class="pid">ID <span id="pid">0</span></div>
+    </div>
+
+    <!-- Compass, street, area -->
+    <div id="compass" class="compass hidden">
+      <div class="tape-window"><div id="tape" class="tape"></div><div class="needle"></div></div>
+      <div class="street"><b id="dir">N</b><span id="street"></span><span id="cross" class="cross"></span></div>
+      <div id="zone" class="zone"></div>
+    </div>
+
+    <!-- Status rings beside the minimap -->
+    <div id="status" class="status"></div>
+
+    <!-- Vehicle -->
+    <div id="vehicle" class="vehicle hidden">
+      <div class="speedrow">
+        <div class="gear" id="gear">N</div>
+        <div class="speed"><span id="speed">0</span><small id="sunit">MPH</small></div>
+        <div class="icons">
+          <span id="ic-belt" class="vicon">BELT</span>
+          <span id="ic-lights" class="vicon">LIGHTS</span>
+          <span id="ic-engine" class="vicon">ENGINE</span>
+        </div>
+      </div>
+      <div class="rpm" id="rpm"></div>
+      <div class="gauge"><span class="gl">FUEL</span><div class="gbar"><div id="fuel"></div></div><span class="gv" id="fuelv">100%</span></div>
+      <div class="gauge"><span class="gl">ENGINE</span><div class="gbar"><div id="engine"></div></div><span class="gv" id="enginev">100%</span></div>
+      <div class="odo"><span>ODO</span><b id="odo">------</b><span id="alt" class="alt"></span></div>
+    </div>
+  </div>
+
+  <!-- /hud settings -->
+  <div id="settings" class="settings hidden">
+    <div class="box">
+      <h2>HUD settings</h2>
+      <label class="opt"><span>Speed &amp; distance</span>
+        <select id="s-units"><option value="mph">MPH · miles</option><option value="kmh">KM/H · km</option></select></label>
+      <label class="opt"><span>Compass &amp; street</span><input type="checkbox" id="s-compass"></label>
+      <label class="opt"><span>Minimap on foot</span><input type="checkbox" id="s-minimap"></label>
+      <label class="opt"><span>Size <b id="s-scalev">100%</b></span><input type="range" id="s-scale" min="80" max="120" step="5"></label>
+      <button id="s-close">Done</button>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

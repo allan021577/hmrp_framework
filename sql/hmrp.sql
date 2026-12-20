@@ -200,3 +200,13 @@ CREATE TABLE IF NOT EXISTS `hmrp_phone_settings` (
   `settings` LONGTEXT NOT NULL,
   PRIMARY KEY (`citizenid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- hmrp-hud
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `hmrp_vehicle_mileage` (
+  `plate` VARCHAR(12) NOT NULL,
+  `km` DOUBLE NOT NULL DEFAULT 0,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`plate`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
