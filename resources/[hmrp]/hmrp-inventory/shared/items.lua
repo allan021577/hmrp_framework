@@ -25,6 +25,7 @@ Items = {
     radio = { label = 'Radio', weight = 400, stack = false, close = true, description = 'Handheld radio.' },
     bank_card = { label = 'Bank Card', weight = 10, stack = false, close = true, description = 'Debit card for ATMs. Keep your PIN secret.' },
     id_card = { label = 'ID Card', weight = 10, stack = false, close = true, description = 'State issued identification.' },
+    vehiclekey = { label = 'Vehicle Key', weight = 50, stack = false, close = true, description = 'Keys for one vehicle. Use them nearby to lock or unlock it.' },
     lockpick = { label = 'Lockpick', weight = 150, stack = true, close = true, description = 'Opens things that are not yours.' },
     jerrycan = { label = 'Jerry Can', weight = 4000, stack = true, close = true, description = 'Spare fuel. Use it next to a vehicle.' },
     repairkit = { label = 'Repair Kit', weight = 2500, stack = true, close = true, description = 'Fixes a vehicle engine.' },

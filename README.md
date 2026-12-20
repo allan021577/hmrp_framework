@@ -14,6 +14,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-fuel` | Fuel use while driving (based on RPM and vehicle class), engine cuts out when empty, refuelling at every gas station pump (cash or bank), jerry cans, `/setfuel` for admins |
 | `hmrp-dealership` | Premium Deluxe Motorsport: showroom cars, a catalog of about 80 vehicles with a live 3D preview, stats and colours, timed test drives, buying with cash or bank (the car is delivered outside with a unique plate and a full tank), owned vehicles saved to the database, `/givecar` for admins |
 | `hmrp-garage` | Public garages (Legion Square, Pink Cage, Sandy Shores, Paleto) that keep mods, colours, fuel and damage, an impound lot for lost vehicles, and a **Garage** phone app to locate your vehicles (GPS) or have a valet drop one off near you for a fee. `/impound` for admins |
+| `hmrp-vehiclekeys` | Vehicle keys as a **Vehicle Key** inventory item (the plate is in its metadata, so keys can be handed over like any item). Keys are given when you buy a car, take it out of a garage or have it delivered, and taken back when you park it. Lock/unlock with `L`, the engine won't start without keys, hotwiring, lockpicks, temporary keys for test drives and carjacking |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -74,6 +75,10 @@ What the recipe does:
 | `E` while driving in a garage area, or target a vehicle | Store the vehicle (only your own) |
 | Impound lot attendant | Pay the release fee (cash or bank) to get a lost vehicle back |
 | Phone → Garage | Every vehicle you own and where it is. **Locate** sets a GPS waypoint, **Deliver** has a valet drop it off near you (fee, plus the impound fee if it was impounded) |
+| `L` | Lock or unlock the nearest vehicle you have keys for (or the one you're in) |
+| Use a **Vehicle Key** in the inventory | Lock or unlock that key's vehicle if it's within 25 m |
+| `H` (driver seat, no keys) | Hotwire the vehicle (8 s, 40% chance) |
+| Use a **Lockpick** next to a locked vehicle | Try to open the doors (50% chance; the pick can break) |
 | Gas pump (target or `E`) | Refuel the closest vehicle: pick an amount, pay cash or bank, and stay next to it while it fills. You can also buy a jerry can there |
 | `B` (in a vehicle) | Seatbelt. Unbelted occupants can go through the windscreen in a crash above 45 mph; you can't get out while buckled |
 | Clothing store (target or `E`) | Browse clothes, or open **My outfits** to save, wear and delete outfits (free) |
@@ -85,7 +90,7 @@ On the character selection screen, click a character to preview their look. A ne
 Every key can be rebound in **Settings → Key Bindings → FiveM**.
 
 ### Admin commands (need the `hmrp.admin` ACE)
-`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/impound` (sends the vehicle you're in or next to to the impound), `/skin [id]` (opens the full creator for free on yourself or a player)
+`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/impound` (sends the vehicle you're in or next to to the impound), `/givekeys [id]` (key item for the vehicle you're in; `/car` vehicles come with temporary keys), `/skin [id]` (opens the full creator for free on yourself or a player)
 
 ```cfg
 add_ace group.admin hmrp.admin allow
@@ -107,6 +112,7 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-dealership/shared/vehicles.lua` | Vehicles for sale: model, name, price, category |
 | `hmrp-dealership/shared/config.lua` | Dealership positions (salesperson, preview, delivery, test drive), showroom cars, test drive length, payment methods, colours, plate pattern |
 | `hmrp-garage/shared/config.lua` | Garage locations (attendant, parking area, bays), impound location and fee, valet fee, delay, drop-off distance and cooldown, locate on/off |
+| `hmrp-vehiclekeys/shared/config.lua` | Lock key and range, whether the engine needs keys, carjack keys, hotwire time/chance, lockpick time/chance/break chance |
 | `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
 | `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
@@ -359,6 +365,35 @@ exports['hmrp-garage']:SetVehicleProperties(vehicle, props)
 ```
 
 **Check the positions in-game** the same way as the dealership: the garage attendants, parking areas, bays and the impound lot are set for well-known car parks but haven't been checked on a live server.
+
+### Vehicle keys
+
+A key is the `vehiclekey` item with metadata `{ plate = '42KTR381', vehicle = 'Karin Sultan' }`. Having keys means holding that item, or having temporary keys (kept by the server, cleared when you log out). Bicycles and hotwired vehicles don't need keys.
+
+When keys change hands automatically:
+
+| Event | Keys |
+| --- | --- |
+| Buy a vehicle at the dealership, or `/givecar` | Key item given |
+| Test drive | Temporary keys, taken back when it ends |
+| Take a vehicle out of a garage or the impound | Key item given (unless you already have one) |
+| Store a vehicle in a garage | Every key for that plate is taken from the player storing it |
+| Valet delivery from the phone | Key item given when it's dropped off |
+| Pull an NPC out of their car | Temporary keys |
+
+If your pockets are full, you get temporary keys instead and are told to make room. Copies you've given to someone else stay with them when you park.
+
+```lua
+-- server
+exports['hmrp-vehiclekeys']:GiveKeys(source, plate, 'Karin Sultan')  -- key item
+exports['hmrp-vehiclekeys']:RemoveKeys(source, plate)                -- all key items + temporary keys for the plate
+exports['hmrp-vehiclekeys']:HasKeys(source, plate)
+exports['hmrp-vehiclekeys']:GiveTempKeys(source, plate)              -- e.g. job vehicles
+exports['hmrp-vehiclekeys']:RemoveTempKeys(source, plate)
+exports['hmrp-vehiclekeys']:SetLocked(vehicle, true)
+-- client
+exports['hmrp-vehiclekeys']:HasKeys(vehicleOrPlate)
+```
 
 ### Target (client)
 

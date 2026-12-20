@@ -29,6 +29,13 @@ end)
 
 function Notify(src, msg, t) HMRP.Functions.Notify(src, msg, t or 'info') end
 
+--- Soft link to hmrp-vehiclekeys (does nothing if it isn't running)
+function Keys(fn, ...)
+    if GetResourceState('hmrp-vehiclekeys') ~= 'started' then return end
+    local args = table.pack(...)
+    pcall(function() exports['hmrp-vehiclekeys'][fn](nil, table.unpack(args, 1, args.n)) end)
+end
+
 --- Like CreateCallback, but runs in its own thread once the table exists
 function GarageCallback(name, fn)
     HMRP.Functions.CreateCallback(name, function(src, cb, ...)
@@ -284,6 +291,7 @@ GarageCallback('hmrp-garage:server:takeOut', function(src, id, plate, method)
         if fee > 0 then p.Functions.AddMoney(method, fee, 'impound-refund') end
         return false, 'The vehicle could not be brought out'
     end
+    Keys('GiveKeys', src, row.plate, VehicleLabel(row.model))
     WarpInto(src, veh)
     return true, ('%s brought out'):format(VehicleLabel(row.model))
 end)
@@ -321,6 +329,7 @@ GarageCallback('hmrp-garage:server:store', function(src, id, netId, props)
     MySQL.update.await("UPDATE hmrp_player_vehicles SET state = 'garaged', garage = ?, props = ?, fuel = ?, engine = ?, body = ? WHERE id = ?",
         { id, json.encode(props), fuel, engine, body, row.id })
     DeleteEntity(veh)
+    Keys('RemoveKeys', src, row.plate)
     return true, ('%s stored at %s'):format(VehicleLabel(row.model), g.label)
 end)
 

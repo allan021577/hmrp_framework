@@ -14,6 +14,12 @@ RegisterNetEvent('hmrp:client:spawnVehicle', function(model)
     SetVehicleEngineOn(veh, true, true, false)
     SetVehRadioStation(veh, 'OFF')
     TaskWarpPedIntoVehicle(ped, veh, -1)
+    -- admins get temporary keys to what they spawn (the server checks permission)
+    if GetResourceState('hmrp-vehiclekeys') == 'started' then
+        local t = GetGameTimer() + 2000
+        while not NetworkGetEntityIsNetworked(veh) and GetGameTimer() < t do Wait(50) end
+        TriggerServerEvent('hmrp-vehiclekeys:server:adminSpawned', NetworkGetNetworkIdFromEntity(veh))
+    end
 end)
 
 RegisterNetEvent('hmrp:client:deleteVehicle', function()

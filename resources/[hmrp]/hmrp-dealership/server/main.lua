@@ -30,6 +30,13 @@ end)
 
 local function notify(src, msg, t) HMRP.Functions.Notify(src, msg, t or 'info') end
 
+--- Soft link to hmrp-vehiclekeys (does nothing if it isn't running)
+local function keys(fn, ...)
+    if GetResourceState('hmrp-vehiclekeys') ~= 'started' then return end
+    local args = table.pack(...)
+    pcall(function() exports['hmrp-vehiclekeys'][fn](nil, table.unpack(args, 1, args.n)) end)
+end
+
 --- Like CreateCallback, but runs in its own thread once the table exists
 local function callback(name, fn)
     HMRP.Functions.CreateCallback(name, function(src, cb, ...)
@@ -131,6 +138,8 @@ local function giveVehicle(citizenid, model, price, color, src)
         end
         Entity(veh).state:set('owner', citizenid, true)
         Entity(veh).state:set('mileage', 0.0, true)
+        local info = VehiclesByModel[model]
+        keys('GiveKeys', src, plate, info and info.label or model)
         warpInto(src, veh)
         TriggerClientEvent('hmrp-dealership:client:delivered', src, NetworkGetNetworkIdFromEntity(veh), plate)
     end
@@ -204,6 +213,7 @@ local function endTestDrive(src, reason)
     if not t then return end
     testDrives[src] = nil
     if DoesEntityExist(t.veh) then DeleteEntity(t.veh) end
+    keys('RemoveTempKeys', src, 'TESTDRVE')
     local ped = GetPlayerPed(src)
     if ped and ped ~= 0 then
         local back = Config.Dealership.ped.coords
@@ -225,6 +235,7 @@ callback('hmrp-dealership:server:testDrive', function(src, model, color)
     if not veh then return false, 'The vehicle could not be brought out' end
     Entity(veh).state:set('testDrive', src, true)
     testDrives[src] = { veh = veh, ends = os.time() + Config.TestDrive.time }
+    keys('GiveTempKeys', src, 'TESTDRVE')
     warpInto(src, veh)
     return true, NetworkGetNetworkIdFromEntity(veh), Config.TestDrive.time
 end)
@@ -288,6 +299,7 @@ HMRP.Functions.AddCommand('givecar', 'Give a player an owned vehicle (admin)',
                     error('invalid model ' .. model, 0)
                 end
                 Entity(veh).state:set('owner', p.PlayerData.citizenid, true)
+                keys('GiveKeys', target, plate, (VehiclesByModel[model] or {}).label or model)
                 warpInto(target, veh)
                 return plate
             end)

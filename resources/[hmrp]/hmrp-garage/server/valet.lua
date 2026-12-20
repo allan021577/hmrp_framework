@@ -146,6 +146,7 @@ RegisterNetEvent('hmrp-garage:server:valetSpot', function(spot)
                 return phoneNotify(src, 'Valet', 'The delivery failed, you were refunded. Your vehicle is at the impound.', 'error')
             end
             SetVehicleDoorsLocked(veh, 1)
+            Keys('GiveKeys', src, row.plate, label)
             phoneNotify(src, 'Valet', ('Your %s has been dropped off nearby'):format(label), 'success')
             TriggerClientEvent('hmrp-garage:client:valetArrived', src, NetworkGetNetworkIdFromEntity(veh), { x = pos.x, y = pos.y, z = pos.z }, row.plate)
         end)
