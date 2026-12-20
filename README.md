@@ -8,11 +8,12 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-inventory` | Inventory with slots and weight limits, hotbar (keys 1–5), drag and drop UI, shops, job stashes, personal stashes, vehicle trunks and gloveboxes, ground drops, giving items, searching players, weapons with ammo tracking, usable and consumable items |
 | `hmrp-banking` | Bank branches and ATMs: savings accounts with interest, shared accounts with members, transfers, statements, debit cards with PINs (stealable!), ATM daily limits, society management for bosses, invoices/billing |
 | `hmrp-appearance` | Character creator (heritage, face, hair, makeup, clothes) that opens for every new character, the look saved per character and shown on the selection screen, clothing stores, barbers and saved outfits |
-| `hmrp-phone` | Smartphone: calls (voice via pma-voice), text messages with location sharing, contacts, mobile banking, a Services app for requesting police/EMS/mechanic/taxi, the *Pulse* social feed, and settings (wallpaper, silent mode, hidden caller ID) |
+| `hmrp-phone` | Smartphone: calls (voice via pma-voice), text messages with location sharing, contacts, mobile banking, a Garage app (locate and valet, with hmrp-garage), a Services app for requesting police/EMS/mechanic/taxi, the *Pulse* social feed, and settings (wallpaper, silent mode, hidden caller ID) |
 | `hmrp-radio` | Handheld radio on pma-voice: channels 1–500 with decimals, job-locked channels for police and EMS, presets, volume, mic clicks, talking animation |
 | `hmrp-hud` | HUD: money, job, status rings beside the minimap (health, armour, hunger, thirst, stress, oxygen, voice range), radio channel, compass with street and area, and a vehicle panel with speed, gear, RPM, fuel, engine damage, mileage (odometer saved per plate), seatbelt and lights. Replaces the basic HUD in hmrp-core |
 | `hmrp-fuel` | Fuel use while driving (based on RPM and vehicle class), engine cuts out when empty, refuelling at every gas station pump (cash or bank), jerry cans, `/setfuel` for admins |
 | `hmrp-dealership` | Premium Deluxe Motorsport: showroom cars, a catalog of about 80 vehicles with a live 3D preview, stats and colours, timed test drives, buying with cash or bank (the car is delivered outside with a unique plate and a full tank), owned vehicles saved to the database, `/givecar` for admins |
+| `hmrp-garage` | Public garages (Legion Square, Pink Cage, Sandy Shores, Paleto) that keep mods, colours, fuel and damage, an impound lot for lost vehicles, and a **Garage** phone app to locate your vehicles (GPS) or have a valet drop one off near you for a fee. `/impound` for admins |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -69,6 +70,10 @@ What the recipe does:
 | `/togglehud` | Hide or show the HUD |
 | `/hud` | HUD settings: mph or km/h, compass on/off, minimap on foot, size |
 | Dealership salesperson or showroom car (target or `E`) | Open the vehicle catalog: drag to turn the car, pick a colour, test drive it, or buy it |
+| Garage attendant (target or `E`) | See your vehicles and take out the ones parked there |
+| `E` while driving in a garage area, or target a vehicle | Store the vehicle (only your own) |
+| Impound lot attendant | Pay the release fee (cash or bank) to get a lost vehicle back |
+| Phone → Garage | Every vehicle you own and where it is. **Locate** sets a GPS waypoint, **Deliver** has a valet drop it off near you (fee, plus the impound fee if it was impounded) |
 | Gas pump (target or `E`) | Refuel the closest vehicle: pick an amount, pay cash or bank, and stay next to it while it fills. You can also buy a jerry can there |
 | `B` (in a vehicle) | Seatbelt. Unbelted occupants can go through the windscreen in a crash above 45 mph; you can't get out while buckled |
 | Clothing store (target or `E`) | Browse clothes, or open **My outfits** to save, wear and delete outfits (free) |
@@ -80,7 +85,7 @@ On the character selection screen, click a character to preview their look. A ne
 Every key can be rebound in **Settings → Key Bindings → FiveM**.
 
 ### Admin commands (need the `hmrp.admin` ACE)
-`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/skin [id]` (opens the full creator for free on yourself or a player)
+`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/impound` (sends the vehicle you're in or next to to the impound), `/skin [id]` (opens the full creator for free on yourself or a player)
 
 ```cfg
 add_ace group.admin hmrp.admin allow
@@ -101,6 +106,7 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-fuel/shared/config.lua` | Price per %, refuel speed, how fast fuel is used (overall and per vehicle class), starting fuel, station locations, jerry can price and amount |
 | `hmrp-dealership/shared/vehicles.lua` | Vehicles for sale: model, name, price, category |
 | `hmrp-dealership/shared/config.lua` | Dealership positions (salesperson, preview, delivery, test drive), showroom cars, test drive length, payment methods, colours, plate pattern |
+| `hmrp-garage/shared/config.lua` | Garage locations (attendant, parking area, bays), impound location and fee, valet fee, delay, drop-off distance and cooldown, locate on/off |
 | `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
 | `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
@@ -323,7 +329,7 @@ To give spawned vehicles a full tank (e.g. from a garage or job script), call `S
 
 ### Dealership
 
-Bought vehicles go into `hmrp_player_vehicles` (citizenid, plate, model, props JSON with colours, state, garage, fuel, engine, body, price). A garage script can read this table to store and take out vehicles. Spawned owned vehicles carry `Entity(vehicle).state.owner = citizenid`.
+Bought vehicles go into `hmrp_player_vehicles` (citizenid, plate, model, props JSON with colours, state, garage, fuel, engine, body, price). hmrp-garage stores and takes out vehicles from this table. Spawned owned vehicles carry `Entity(vehicle).state.owner = citizenid`.
 
 ```lua
 -- server
@@ -335,6 +341,24 @@ local plate = exports['hmrp-dealership']:GiveVehicle(citizenid, 'sultan', 0)   -
 To add a vehicle for sale, add a line to `shared/vehicles.lua`. Add-on vehicles work too, as long as the model is streamed on the server.
 
 **Check the positions in-game.** The salesperson, preview, delivery and test drive spots in `shared/config.lua` are set for the Pillbox Hill showroom but have not been checked on a live server. Stand on each spot and use `/coords` to correct them.
+
+### Garage
+
+A vehicle is always in one of three states: `garaged` (with the garage id), `out` (in the world), or `impound`. A vehicle marked `out` that isn't in the world any more (left out at a server restart, deleted, or despawned) goes to the impound the next time its owner looks for it. Storing a vehicle saves its mods, colours, extras, fuel, engine and body health; taking it out puts them back.
+
+The phone app talks to the garage server, so it appears only while hmrp-garage is running (`Config.Garage` in hmrp-phone's config turns it off). Valet delivery picks a road spot 25–70 m from the player, charges on drop-off, and refunds if the vehicle can't be spawned. A vehicle somebody is sitting in can't be delivered.
+
+```lua
+-- server
+exports['hmrp-garage']:GetVehicles(citizenid, function(list) end)     -- plate, label, state, location, fuel, engine, body
+exports['hmrp-garage']:FindVehicle(plate)                             -- entity in the world, or nil
+exports['hmrp-garage']:SetVehicleState(plate, 'impound')              -- or ('garaged', 'legion') / 'out'
+-- client
+local props = exports['hmrp-garage']:GetVehicleProperties(vehicle)
+exports['hmrp-garage']:SetVehicleProperties(vehicle, props)
+```
+
+**Check the positions in-game** the same way as the dealership: the garage attendants, parking areas, bays and the impound lot are set for well-known car parks but haven't been checked on a live server.
 
 ### Target (client)
 
@@ -384,7 +408,7 @@ When a resource stops, every option it registered is removed automatically.
 | `hmrp_phone_posts` | Pulse feed posts |
 | `hmrp_phone_settings` | Phone settings per character |
 | `hmrp_vehicle_mileage` | Odometer reading per number plate (km) |
-| `hmrp_player_vehicles` | Owned vehicles (from the dealership or `/givecar`) |
+| `hmrp_player_vehicles` | Owned vehicles (from the dealership or `/givecar`): saved properties, fuel, damage, and whether each is garaged, out or impounded |
 | `hmrp_outfits` | Saved outfits (clothes and props only) |
 
 The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`, and for the phone tables and `ensure hmrp-phone`, and for the mileage table and `ensure hmrp-hud`.

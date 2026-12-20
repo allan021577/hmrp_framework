@@ -89,7 +89,7 @@ local function spawnDisplays()
                 if GetResourceState('hmrp-target') == 'started' then
                     exports['hmrp-target']:AddLocalEntity(veh, {
                         {
-                            name = 'dealer:display', icon = 'car', distance = 3.0,
+                            name = 'dealer:display', icon = 'fas fa-car', distance = 3.0,
                             label = info and ('View %s'):format(info.label) or 'View in catalog',
                             onSelect = function() openCatalog(d.model) end,
                         },
@@ -117,7 +117,7 @@ local function spawnPed()
     TaskStartScenarioInPlace(shopPed, 'WORLD_HUMAN_CLIPBOARD', 0, true)
     if GetResourceState('hmrp-target') == 'started' then
         exports['hmrp-target']:AddLocalEntity(shopPed, {
-            { name = 'dealer:browse', icon = 'car', label = 'Browse vehicles', distance = 2.5, onSelect = function() openCatalog() end },
+            { name = 'dealer:browse', icon = 'fas fa-car', label = 'Browse vehicles', distance = 2.5, onSelect = function() openCatalog() end },
         })
     end
 end

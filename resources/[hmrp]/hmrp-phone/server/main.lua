@@ -191,6 +191,7 @@ PhoneCallback('hmrp-phone:server:init', function(src)
         apps = {
             banking = Config.Banking and GetResourceState('hmrp-banking') == 'started',
             feed = Config.Feed.enabled,
+            garage = Config.Garage and GetResourceState('hmrp-garage') == 'started',
         },
         limits = { message = Config.Messages.maxLength, post = Config.Feed.maxLength },
     }

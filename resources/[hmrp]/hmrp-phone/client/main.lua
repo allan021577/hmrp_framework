@@ -145,7 +145,7 @@ end)
 -- NUI bridge
 ---------------------------------------------------------------------------
 -- Generic request: the NUI asks for a server callback by name. Only our own
--- callbacks and hmrp-banking's mobile ones are allowed.
+-- callbacks, hmrp-banking's mobile ones and hmrp-garage's phone ones are allowed.
 local ALLOWED = {
     ['hmrp-banking:server:mobile'] = true,
     ['hmrp-banking:server:mobileAction'] = true,
@@ -153,7 +153,7 @@ local ALLOWED = {
 
 RegisterNUICallback('request', function(data, cb)
     local name = data and data.name
-    if type(name) ~= 'string' or not (name:find('^hmrp%-phone:server:') or ALLOWED[name]) then return cb({ false, 'Not allowed' }) end
+    if type(name) ~= 'string' or not (name:find('^hmrp%-phone:server:') or name:find('^hmrp%-garage:server:phone') or ALLOWED[name]) then return cb({ false, 'Not allowed' }) end
     CreateThread(function()
         local res = table.pack(HMRP.Functions.AwaitCallback(name, table.unpack(data.args or {})))
         local out = {}

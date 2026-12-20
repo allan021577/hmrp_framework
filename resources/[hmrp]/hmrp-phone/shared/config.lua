@@ -49,6 +49,9 @@ Config.Feed = {
 -- Banking app (needs hmrp-banking): checking balance, transfers, invoices ----
 Config.Banking = true
 
+-- Garage app (needs hmrp-garage): see your vehicles, locate them, valet delivery
+Config.Garage = true
+
 -- Wallpapers players can choose in Settings (CSS backgrounds)
 Config.Wallpapers = {
     'linear-gradient(160deg, #0f2027, #203a43 50%, #2c5364)',

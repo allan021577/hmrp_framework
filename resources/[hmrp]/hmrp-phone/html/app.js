@@ -58,6 +58,7 @@ const APPS = {
   messages: { label: 'Messages', icon: 'message', color: 'linear-gradient(135deg,#60a5fa,#2563eb)' },
   contacts: { label: 'Contacts', icon: 'user', color: 'linear-gradient(135deg,#9ca3af,#4b5563)' },
   bank: { label: 'Bank', icon: 'card', color: 'linear-gradient(135deg,#2dd4bf,#0f766e)' },
+  garage: { label: 'Garage', icon: 'car', color: 'linear-gradient(135deg,#fb923c,#c2410c)' },
   services: { label: 'Services', icon: 'siren', color: 'linear-gradient(135deg,#f87171,#b91c1c)' },
   feed: { label: 'Pulse', icon: 'pulse', color: 'linear-gradient(135deg,#c084fc,#7c3aed)' },
   settings: { label: 'Settings', icon: 'settings', color: 'linear-gradient(135deg,#6b7280,#1f2937)' },
@@ -102,7 +103,7 @@ const S = {
   time: '12:00',
   view: 'home', params: {}, stack: [],
   // per-app data
-  conv: null, thread: null, recents: null, feed: null, services: null, alerts: [], bank: null,
+  conv: null, thread: null, recents: null, feed: null, services: null, alerts: [], bank: null, garage: null,
   phoneTab: 'keypad', dial: '', contactSearch: '',
   call: null, callHidden: false,
 };
@@ -226,7 +227,7 @@ VIEWS.home = () => {
     return `<div class="app" data-app="${id}"><div class="icon" style="background:${a.color}">${icon(a.icon)}</div><label>${esc(label)}</label>
       ${badges[id] ? `<span class="badge">${badges[id] > 99 ? '99+' : badges[id]}</span>` : ''}</div>`;
   };
-  const grid = ['bank', 'services', 'feed', 'settings'].filter((id) => (id !== 'bank' || S.apps.banking) && (id !== 'feed' || S.apps.feed));
+  const grid = ['bank', 'garage', 'services', 'feed', 'settings'].filter((id) => (id !== 'bank' || S.apps.banking) && (id !== 'feed' || S.apps.feed) && (id !== 'garage' || S.apps.garage));
   return `<div class="view home" style="background:${S.wallpapers[S.settings.wallpaper - 1] || S.wallpapers[0] || '#111'};position:relative">
     <div class="bigclock">${esc(S.time)}</div><div class="date">${esc(day)}</div>
     <div class="apps">${grid.map(appEl).join('')}</div>
@@ -589,6 +590,65 @@ function render(scrollTop) {
   renderCall();
 }
 
+// Garage -----------------------------------------------------------------------
+const GSTATE = { garaged: ['Parked', '#34d399'], out: ['Out', '#60a5fa'], impound: ['Impounded', '#f59e0b'] };
+
+VIEWS.garage = () => {
+  const bar = appbar('Garage', { right: `<button class="iconbtn" data-act="garagerefresh">↻</button>` });
+  if (!S.garage) { loadGarage(); return bar + '<div class="empty">Loading…</div>'; }
+  if (S.garage.error) return bar + `<div class="empty">${esc(S.garage.error)}</div>`;
+  const g = S.garage;
+  const list = arr(g.vehicles);
+  const info = g.valet
+    ? `<div class="card" style="font-size:12px;color:var(--muted);line-height:1.5">Valet drops a vehicle off near you in about ${g.delay}s for ${money(g.valetFee)}${g.impoundFee ? ` (plus the ${money(g.impoundFee)} impound fee if it was impounded)` : ''}.</div>`
+    : '';
+  const cards = list.map((v) => {
+    const [st, col] = GSTATE[v.state] || ['Unknown', '#9ca3af'];
+    const where = v.state === 'garaged' ? v.location : v.state === 'impound' ? 'Impound Lot' : (v.occupied ? 'In use' : 'Parked on the street');
+    const canDeliver = g.valet && !v.delivering && !v.occupied;
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div><div style="font-weight:700">${esc(v.label)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;font-family:monospace;letter-spacing:.06em">${esc(v.plate)}</div></div>
+        <span style="font-size:11px;font-weight:700;color:${col};background:${col}22;padding:3px 8px;border-radius:999px">${v.delivering ? 'On its way' : st}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin:8px 0">${esc(where)} · Fuel ${v.fuel}% · Engine ${v.engine}%</div>
+      <div class="row">
+        ${g.locate ? `<button class="btn small" data-locate="${esc(v.plate)}">${icon('pin').replace('<svg', '<svg style="width:13px;height:13px;vertical-align:-2px"')} Locate</button>` : ''}
+        ${g.valet ? `<button class="btn primary small" data-deliver="${esc(v.plate)}" ${canDeliver ? '' : 'disabled'}>Deliver · ${money(v.fee)}</button>` : ''}
+      </div></div>`;
+  }).join('');
+  return bar + `<div class="content">${info}${cards || '<div class="empty">You don\'t own any vehicles yet</div>'}</div>`;
+};
+
+async function loadGarage() {
+  const [data, err] = await request('hmrp-garage:server:phoneList');
+  S.garage = data || { error: err || 'Garage unavailable' };
+  if (S.view === 'garage') render();
+}
+
+async function locateVehicle(plate) {
+  const [ok, res] = await request('hmrp-garage:server:phoneLocate', plate);
+  if (!ok) return notify('garage', 'Garage', res || 'Could not locate it');
+  post('waypoint', { x: res.x, y: res.y });
+  notify('garage', plate, `${res.label} · GPS set`);
+}
+
+function deliverVehicle(plate) {
+  const g = S.garage; if (!g) return;
+  const v = arr(g.vehicles).find((x) => x.plate === plate); if (!v) return;
+  const pay = async (method) => {
+    const [ok, msg] = await request('hmrp-garage:server:phoneDeliver', plate, method);
+    notify('garage', ok ? 'Valet' : 'Not sent', msg || '');
+    if (ok) { S.garage = null; setTimeout(() => { if (S.view === 'garage') { S.garage = null; render(); } }, 1500); }
+  };
+  modal('Valet delivery', `Bring your ${v.label} (${v.plate}) to you for ${money(v.fee)}?`, [
+    { label: 'Cancel' },
+    { label: `Cash (${money(g.cash)})`, cls: 'primary', onClick: () => pay('cash') },
+    { label: `Bank (${money(g.bank)})`, cls: 'primary', onClick: () => pay('bank') },
+  ]);
+}
+
 const actions = {
   back, home,
   backspace: () => { S.dial = S.dial.slice(0, -1); render(); },
@@ -610,6 +670,7 @@ const actions = {
   }),
   share: () => { post('shareNumber'); },
   bankrefresh: () => { S.bank = null; render(); },
+  garagerefresh: () => { S.garage = null; render(); },
   transfer: () => {
     const to = $('#tto').value.trim(); const amount = Math.floor(Number($('#tamount').value));
     if (!to || !(amount > 0)) return notify('bank', 'Bank', 'Enter a recipient and amount');
@@ -638,7 +699,7 @@ const actions = {
 };
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-act],[data-app],[data-key],[data-tab],[data-call],[data-msg],[data-thread],[data-contact],[data-loc],[data-pay],[data-svc],[data-gps],[data-respond],[data-delpost],[data-setting],[data-wp]');
+  const t = e.target.closest('[data-act],[data-app],[data-key],[data-tab],[data-call],[data-msg],[data-thread],[data-contact],[data-loc],[data-pay],[data-svc],[data-gps],[data-respond],[data-delpost],[data-setting],[data-wp],[data-locate],[data-deliver]');
   if (!t) return;
   const d = t.dataset;
   if (d.act) { if (actions[d.act]) actions[d.act](); return; }
@@ -651,6 +712,8 @@ document.addEventListener('click', (e) => {
   if (d.contact) return go('contact', { id: Number(d.contact) });
   if (d.loc) { const [x, y] = d.loc.split(',').map(Number); return post('waypoint', { x, y }); }
   if (d.gps) { const [x, y] = d.gps.split(',').map(Number); return post('waypoint', { x, y }); }
+  if (d.locate) return locateVehicle(d.locate);
+  if (d.deliver) return deliverVehicle(d.deliver);
   if (d.pay) return confirmBox('Pay invoice?', '', 'Pay', () => { bankAction('payInvoice', { id: Number(d.pay) }); });
   if (d.svc) {
     const s = arr(S.services && S.services.services).find((x) => x.job === d.svc);
@@ -747,7 +810,7 @@ const handlers = {
     handlers.close();
     stopTone();
     setCall(null);
-    Object.assign(S, { ready: false, contacts: [], conv: null, thread: null, recents: null, feed: null, services: null, alerts: [], bank: null,
+    Object.assign(S, { ready: false, contacts: [], conv: null, thread: null, recents: null, feed: null, services: null, alerts: [], bank: null, garage: null,
       unread: 0, missed: 0, feedBadge: 0, alertBadge: 0, view: 'home', params: {}, stack: [], dial: '' });
   },
   time(t) {
