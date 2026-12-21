@@ -27,6 +27,7 @@ Items = {
     id_card = { label = 'ID Card', weight = 10, stack = false, close = true, description = 'State issued identification.' },
     vehiclekey = { label = 'Vehicle Key', weight = 50, stack = false, close = true, description = 'Keys for one vehicle. Use them nearby to lock or unlock it.' },
     lockpick = { label = 'Lockpick', weight = 150, stack = true, close = true, description = 'Opens things that are not yours.' },
+    police_keycard = { label = 'Police Keycard', weight = 20, stack = false, close = true, description = 'Opens secure doors at police stations.' },
     jerrycan = { label = 'Jerry Can', weight = 4000, stack = true, close = true, description = 'Spare fuel. Use it next to a vehicle.' },
     repairkit = { label = 'Repair Kit', weight = 2500, stack = true, close = true, description = 'Patches an engine up enough to reach a mechanic.' },
     advancedrepairkit = { label = 'Advanced Repair Kit', weight = 4000, stack = true, close = true, description = 'Mechanics only: fully repairs engine and bodywork.' },

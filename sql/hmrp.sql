@@ -278,3 +278,12 @@ CREATE TABLE IF NOT EXISTS `hmrp_mechanic_history` (
   PRIMARY KEY (`id`),
   KEY `plate` (`plate`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Doors made in game with /doorlock (hmrp-doorlock). Doors from its config file are not stored here.
+CREATE TABLE IF NOT EXISTS `hmrp_doors` (
+  `id` VARCHAR(64) NOT NULL,
+  `data` LONGTEXT NOT NULL,
+  `locked` TINYINT(1) NOT NULL DEFAULT 1,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
