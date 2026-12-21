@@ -306,3 +306,32 @@ RegisterCommand('laptop', function()
     if not IsMechanic() then return Notify('You need to be an on-duty mechanic', 'error') end
     OpenLaptop()
 end, false)
+
+---------------------------------------------------------------------------
+-- Radial menu (hmrp-ui): a Mechanic menu while on duty
+---------------------------------------------------------------------------
+local function addRadial()
+    if GetResourceState('hmrp-ui') ~= 'started' then return end
+    local ui = exports['hmrp-ui']
+    local function nearVeh() return ClosestVehicle(4.0) end
+    ui:RegisterRadial({ id = 'hmrp_mechanic', title = 'Mechanic', items = {
+        { id = 'diagnose', label = 'Diagnose', icon = 'fas fa-stethoscope', onSelect = function()
+            local veh = nearVeh()
+            if veh then OpenDiagnostics(veh) else Notify('No vehicle nearby', 'error') end
+        end },
+        { id = 'laptop', label = 'Tuning laptop', icon = 'fas fa-laptop-code', onSelect = function() OpenLaptop() end },
+        { id = 'bookin', label = 'Book in', icon = 'fas fa-clipboard-list', onSelect = function()
+            local veh = nearVeh()
+            if veh and InBay(GetEntityCoords(veh)) then BookIn(veh) else Notify('Bring the vehicle into a bay', 'error') end
+        end },
+        { id = 'customs', label = 'Customise', icon = 'fas fa-paintbrush', onSelect = function()
+            local veh = nearVeh()
+            if veh and InBay(GetEntityCoords(veh)) then OpenCustoms(veh) else Notify('Bring the vehicle into a bay', 'error') end
+        end },
+    } })
+    ui:AddRadialItem({ id = 'hmrp_mechanic', label = 'Mechanic', icon = 'fas fa-wrench', iconColor = '#f08a24', menu = 'hmrp_mechanic',
+        canShow = function() return IsMechanic() end })
+end
+
+CreateThread(function() Wait(1000) addRadial() end)
+AddEventHandler('onResourceStart', function(res) if res == 'hmrp-ui' then Wait(500) addRadial() end end)

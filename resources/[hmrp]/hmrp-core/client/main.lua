@@ -46,7 +46,12 @@ end)
 ---------------------------------------------------------------------------
 -- Notifications
 ---------------------------------------------------------------------------
+--- Notify('Text', 'success', 5000), or a table for hmrp-ui: { title, description, type, icon, duration }
 function HMRP.Functions.Notify(text, nType, duration)
+    if GetResourceState('hmrp-ui') == 'started' then
+        return exports['hmrp-ui']:Notify(text, nType or 'info', duration)
+    end
+    if type(text) == 'table' then text = text.description or text.title or '' end
     SendNUIMessage({ action = 'notify', text = tostring(text), type = nType or 'info', duration = duration or 5000 })
 end
 

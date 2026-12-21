@@ -92,11 +92,29 @@ local ANIMS = {
     laptop = { scenario = 'WORLD_HUMAN_STAND_MOBILE' },
 }
 
+--- hmrp-ui progress bar (blocks this thread). Returns true if it finished.
+local function uiProgress(label, time, a)
+    local p = promise.new()
+    exports['hmrp-ui']:StartProgress({
+        label = label, duration = time, canCancel = true, icon = 'fas fa-wrench',
+        anim = a.scenario and { scenario = a.scenario } or { dict = a.dict, clip = a.clip, flag = a.flag },
+        disable = { move = true, car = true, combat = true },
+    }, function(ok) p:resolve(ok) end)
+    return Citizen.Await(p)
+end
+
 function Progress(label, time, anim, veh)
     local ped = PlayerPedId()
     local a = ANIMS[anim or 'kit'] or ANIMS.kit
     if veh then TaskTurnPedToFaceEntity(ped, veh, 600) Wait(600) end
     if a.door and veh then SetVehicleDoorOpen(veh, a.door, false, false) end
+    if GetResourceState('hmrp-ui') == 'started' then
+        local done = uiProgress(label, time, a)
+        ClearPedTasks(ped)
+        if a.door and veh and DoesEntityExist(veh) then SetVehicleDoorShut(veh, a.door, false) end
+        if not done then Notify('Cancelled', 'error') end
+        return done
+    end
     if a.scenario then
         TaskStartScenarioInPlace(ped, a.scenario, 0, true)
     else

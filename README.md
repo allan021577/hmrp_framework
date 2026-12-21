@@ -16,6 +16,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-garage` | Public garages (Legion Square, Pink Cage, Sandy Shores, Paleto) that keep mods, colours, fuel and damage, an impound lot for lost vehicles, and a **Garage** phone app to locate your vehicles (GPS) or have a valet drop one off near you for a fee. `/impound` for admins |
 | `hmrp-vehiclekeys` | Vehicle keys as a **Vehicle Key** inventory item (the plate is in its metadata, so keys can be handed over like any item). Keys are given when you buy a car, take it out of a garage or have it delivered, and taken back when you park it. Lock/unlock with `L`, the engine won't start without keys, hotwiring, lockpicks, temporary keys for test drives and carjacking |
 | `hmrp-mechanic` | Mechanic job at Benny's and LS Customs Burton: parts that wear out as you drive (radiator, transmission, brakes, clutch, axle, fuel tank, tyres) with symptoms you can feel, a diagnostic tablet, part-by-part repairs using parts ordered on the shop computer, a full customisation menu (performance, paint including **78 chameleon paints** and custom RGB, body kits, wheels, xenons, neons, tint, plates, liveries, extras) with a live camera, invoices with commission, job vehicles, staff management for the owner, repair kits, and self-service stations when no mechanic is on duty. Advanced work: **nitrous** (fitted kits, refill bottles, HUD gauge, exhaust flames), **engine swaps** with new sounds, a **tuning laptop** (ECU, gearing, brake and grip balance, suspension, anti-roll, launch control), **stance** (camber, track width, ride height), a **dyno** with power/torque sheets, **car lifts**, **work orders** (vehicles stored at the shop until the owner collects them), **flatbed towing** to the impound, and a **service history** per plate |
+| `hmrp-ui` | UI library for every script: notifications, progress bars and circles (with animations, props and control locks), a radial menu (with a built-in Vehicle menu), context menus, alert and input dialogs, text UI prompts and skill checks. Hides the game's own notification feed, help box and HUD text. The framework's notifications and progress bars use it |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
 
@@ -62,7 +63,8 @@ What the recipe does:
 | `F11` | Change how far your voice carries (whisper / normal / shout) |
 | Hold `CAPS LOCK` | Talk on the radio (radio must be on and on a channel) |
 | `/radio` | Open the radio (or use the radio item). `/radio 101.5` turns it on and joins; `/radio off` turns it off |
-| `X` | Hands up (other players can search you) |
+| `X` | Hands up (other players can search you). While a progress bar is showing, `X` cancels it instead |
+| `F3` | Radial menu. Click an item, `Backspace` or right click goes back, `Esc` closes. In a vehicle it has engine, doors, windows and seats; on-duty mechanics get a Mechanic menu |
 | `E` (when dead) | Respawn at the hospital once the timer ends |
 | `/logout` | Back to character selection |
 | `/duty` `/job` `/cid` `/balance` | Job and character info |
@@ -136,6 +138,7 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
 | `hmrp-inventory/shared/items.lua` | Every item definition |
+| `hmrp-ui/shared/config.lua` | Accent colour, corner rounding and font; notification position, duration and sounds; progress position and cancel key; radial key and hold mode; text UI position; which native GTA notifications and HUD text to hide |
 | `hmrp-target/client/config.lua` | Key, distances, debug zones |
 
 **Item images:** place `<itemname>.png` in `hmrp-inventory/html/images/`. A placeholder made from the label is shown until you do.
@@ -461,6 +464,58 @@ State bags: `Entity(veh).state.tuning` (swap, tune, stance, nitrous), `state.nit
 Set `Config.Logs.webhook` to a Discord webhook to log engine swaps, nitrous, work orders, impounds and admin changes.
 
 Chameleon paints need game build 2944 or newer (the recipe sets `sv_enforceGameBuild 3258`). Some vehicle models don't show them.
+
+### UI (hmrp-ui)
+
+Add `shared_script '@hmrp-ui/import.lua'` to your fxmanifest and use the global `UI`. The functions that wait for the player (`Progress`, `Alert`, `Input`, `SkillCheck`) pause your own thread until they finish, so call them from a thread or event handler. `HMRP.Functions.Notify` already goes through hmrp-ui.
+
+```lua
+-- notifications (client), and from the server with UI.Notify(source, ...)
+UI.Notify('Saved', 'success')
+UI.Notify({ title = 'Bank', description = 'You paid $50', type = 'info', icon = 'fas fa-building-columns', duration = 6000 })
+
+-- progress bar / circle: true if it finished, false if cancelled
+if UI.Progress({
+    label = 'Drinking water', duration = 4000, canCancel = true, icon = 'fas fa-bottle-water',
+    anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+    prop = { model = 'prop_ld_flow_bottle', bone = 18905, pos = vec3(0.12, 0.008, 0.03), rot = vec3(240.0, -60.0, 0.0) },
+    disable = { move = false, car = true, combat = true },
+}) then print('done') end
+UI.ProgressCircle({ label = 'Searching', duration = 3000 })
+
+-- radial menu
+UI.RegisterRadial({ id = 'police', title = 'Police', items = {
+    { id = 'cuff', label = 'Cuff', icon = 'fas fa-handcuffs', onSelect = function() end },
+} })
+UI.AddRadialItem({ id = 'police', label = 'Police', icon = 'fas fa-shield-halved', menu = 'police',
+    canShow = function() return HMRP.Functions.GetPlayerData().job.name == 'police' end })
+
+-- context menu
+UI.RegisterContext({ id = 'shop', title = 'Shop', options = {
+    { title = 'Water', description = '$5', icon = 'fas fa-bottle-water', onSelect = function() end, metadata = { { label = 'Weight', value = '0.5 kg' } } },
+    { title = 'More', icon = 'fas fa-list', menu = 'shop_more' },
+} })
+UI.ShowContext('shop')
+
+-- dialogs
+if UI.Alert({ header = 'Sell vehicle?', content = 'You get **$18,500**', cancel = true }) == 'confirm' then end
+local v = UI.Input('Invoice', {
+    { type = 'input', label = 'Reason', required = true },
+    { type = 'number', label = 'Amount', min = 1, required = true },
+    { type = 'select', label = 'Pay from', options = { { value = 'cash', label = 'Cash' }, { value = 'bank', label = 'Bank' } } },
+    { type = 'checkbox', label = 'Send a receipt' },
+})  -- v = { 'Brake job', 1200, 'bank', true } or nil
+-- row types: input, number, textarea, select, multi-select, checkbox, slider, color, date, time
+
+-- text UI and skill checks
+UI.ShowTextUI('Open the shop', { key = 'E', icon = 'fas fa-store' })
+UI.HideTextUI()
+local ok = UI.SkillCheck({ 'easy', 'medium', 'hard' }, { 'e', 'w' })
+```
+
+Without the import you can call the exports directly: `exports['hmrp-ui']:Notify(...)`, `ShowTextUI`, `AddRadialItem`, `RegisterContext`, `ShowContext`, and, for the waiting ones, `StartProgress(data, cb)`, `Alert(data, cb)`, `Input(heading, rows, options, cb)`, `SkillCheck(difficulty, keys, cb)`.
+
+Icons are [Font Awesome 6](https://fontawesome.com/icons) classes, loaded from a CDN by the players' game.
 
 ### Target (client)
 

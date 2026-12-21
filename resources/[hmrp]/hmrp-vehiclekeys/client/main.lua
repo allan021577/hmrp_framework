@@ -100,6 +100,30 @@ end)
 ---------------------------------------------------------------------------
 local hotwiring = false
 
+-- Prompts and timers: hmrp-ui when it's running, the game's help box otherwise
+local function hasUi() return GetResourceState('hmrp-ui') == 'started' end
+local shownHelp = nil
+local function help(text, key)
+    if hasUi() then
+        if shownHelp ~= text then shownHelp = text exports['hmrp-ui']:ShowTextUI(text, { key = key, icon = 'fas fa-key' }) end
+        return
+    end
+    BeginTextCommandDisplayHelp('STRING')
+    AddTextComponentSubstringPlayerName(key and ('%s (press %s)'):format(text, key) or text)
+    EndTextCommandDisplayHelp(0, false, false, -1)
+end
+local function helpOff()
+    if not shownHelp then return end
+    shownHelp = nil
+    if hasUi() then exports['hmrp-ui']:HideTextUI() end
+end
+local function timerBar(label, time, circle)
+    if not hasUi() then return false end
+    exports['hmrp-ui']:StartProgress({ label = label, duration = time, type = circle and 'circle' or 'bar', icon = 'fas fa-key' }, function() end)
+    return true
+end
+local function timerStop() if hasUi() then exports['hmrp-ui']:CancelProgress() end end
+
 local function hotwire(veh)
     if hotwiring then return end
     hotwiring = true
@@ -109,14 +133,14 @@ local function hotwire(veh)
         TaskPlayAnim(ped, 'veh@std@ds@base', 'hotwire', 8.0, -8.0, -1, 17, 0, false, false, false)
         local ends = GetGameTimer() + Config.Hotwire.time
         local cancelled = false
+        helpOff()
+        local bar = timerBar('Hotwiring', Config.Hotwire.time)
         while GetGameTimer() < ends do
             Wait(0)
-            local left = math.ceil((ends - GetGameTimer()) / 1000)
-            BeginTextCommandDisplayHelp('STRING')
-            AddTextComponentSubstringPlayerName(('Hotwiring… %ds'):format(left))
-            EndTextCommandDisplayHelp(0, false, false, -1)
+            if not bar then help(('Hotwiring… %ds'):format(math.ceil((ends - GetGameTimer()) / 1000))) end
             if GetVehiclePedIsIn(ped, false) ~= veh or exports['hmrp-core']:IsDead() then cancelled = true break end
         end
+        if cancelled and bar then timerStop() end
         StopAnimTask(ped, 'veh@std@ds@base', 'hotwire', 1.0)
         if not cancelled then TriggerServerEvent('hmrp-vehiclekeys:server:hotwire', NetworkGetNetworkIdFromEntity(veh)) end
         Wait(Config.Hotwire.cooldown * 1000)
@@ -139,13 +163,12 @@ CreateThread(function()
                 sleep = 0
                 SetVehicleEngineOn(veh, false, true, true)
                 if not hotwiring then
-                    BeginTextCommandDisplayHelp('STRING')
-                    AddTextComponentSubstringPlayerName(Config.Hotwire.enabled
-                        and ('You have no keys. Press %s to hotwire'):format(Config.Hotwire.key)
-                        or 'You have no keys for this vehicle')
-                    EndTextCommandDisplayHelp(0, false, false, -1)
+                    if Config.Hotwire.enabled then help('Hotwire the vehicle (no keys)', Config.Hotwire.key)
+                    else help('You have no keys for this vehicle') end
                 end
-            end
+            elseif not hotwiring then helpOff() end
+        elseif not hotwiring then
+            helpOff()
         end
         Wait(sleep)
     end
@@ -210,13 +233,12 @@ RegisterNetEvent('hmrp-vehiclekeys:client:lockpick', function()
         Wait(800)
         local ends = GetGameTimer() + Config.Lockpick.time
         local cancelled = false
+        local bar = timerBar('Picking the lock', Config.Lockpick.time, true)
         while GetGameTimer() < ends do
             if not IsEntityPlayingAnim(ped, 'veh@break_in@0h@p_m_one@', 'low_force_entry_ds', 3) then
                 TaskPlayAnim(ped, 'veh@break_in@0h@p_m_one@', 'low_force_entry_ds', 8.0, -8.0, -1, 1, 0, false, false, false)
             end
-            BeginTextCommandDisplayHelp('STRING')
-            AddTextComponentSubstringPlayerName(('Picking the lock… %ds'):format(math.ceil((ends - GetGameTimer()) / 1000)))
-            EndTextCommandDisplayHelp(0, false, false, -1)
+            if not bar then help(('Picking the lock… %ds'):format(math.ceil((ends - GetGameTimer()) / 1000))) end
             if #(GetEntityCoords(ped) - GetEntityCoords(veh)) > Config.Lockpick.distance + 1.0 or exports['hmrp-core']:IsDead() then
                 cancelled = true
                 break
@@ -224,6 +246,8 @@ RegisterNetEvent('hmrp-vehiclekeys:client:lockpick', function()
             Wait(0)
         end
         StopAnimTask(ped, 'veh@break_in@0h@p_m_one@', 'low_force_entry_ds', 1.0)
+        if bar and cancelled then timerStop() end
+        helpOff()
         if cancelled then notify('Lockpicking stopped', 'error')
         else TriggerServerEvent('hmrp-vehiclekeys:server:lockpickFinish', netId) end
         picking = false

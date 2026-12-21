@@ -208,6 +208,8 @@ end)
 local handsUp = false
 RegisterCommand('handsup', function()
     if not Core:IsLoggedIn() or Core:IsDead() then return end
+    -- X also cancels hmrp-ui progress bars
+    if GetResourceState('hmrp-ui') == 'started' and exports['hmrp-ui']:ProgressActive() then return end
     local ped = PlayerPedId()
     handsUp = not handsUp
     LocalPlayer.state:set('handsUp', handsUp, true)
