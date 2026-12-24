@@ -30,6 +30,7 @@ GarageCallback('hmrp-garage:server:phoneList', function(src)
         local r = PublicRow(row)
         r.fee = deliveryFee(row)
         r.delivering = ValetBusy[row.plate] or false
+        r.noValet = KindOf(row) ~= 'car'      -- boats and aircraft can only be located
         list[#list + 1] = r
     end
     return {
@@ -87,6 +88,7 @@ GarageCallback('hmrp-garage:server:phoneDeliver', function(src, plate, method)
     if not row then return false, 'That is not your vehicle' end
     if ValetBusy[row.plate] then return false, 'That vehicle is already on its way' end
     if row.state == 'workshop' then return false, 'That vehicle is booked in at a mechanic' end
+    if KindOf(row) ~= 'car' then return false, 'Valet only delivers cars' end
     if row.state == 'out' and row.entity and VehicleOccupied(row.entity) then
         return false, 'Someone is in that vehicle'
     end

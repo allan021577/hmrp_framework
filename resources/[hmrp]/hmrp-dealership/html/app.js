@@ -5,6 +5,20 @@ const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
 const post = (name, data) => fetch(`https://${RES}/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(data ?? {}) }).then((r) => r.json()).catch(() => null);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const LOGO = {
+  car: svg('<path d="M5 17h14M3 13l2-6a2 2 0 0 1 2-1.5h10A2 2 0 0 1 19 7l2 6v4a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/>'),
+  boat: svg('<path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0M4 16l-1-4h18l-2 4M6 12V8h8l3 4M10 8V4"/>'),
+  air: svg('<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'),
+};
+const WORDS = {
+  car: { test: 'Test drive', where: 'It will be waiting outside.', back: 'Get back in the vehicle' },
+  boat: { test: 'Test drive', where: 'It will be waiting on the water by the dock.', back: 'Get back in the boat' },
+  air: { test: 'Test flight', where: 'It will be waiting on the apron.', back: 'Get back in the aircraft' },
+};
+let kind = 'car';      // kept after the catalog closes, for the test drive timer
+const words = () => WORDS[kind] || WORDS.car;
+
 let S = null;          // data from the server
 let cat = 'All';
 let sel = null;        // selected vehicle
@@ -50,7 +64,7 @@ function renderWallet() {
   $('buybank').classList.toggle('hidden', !S.payment.bank);
   $('test').classList.toggle('hidden', !S.testDrive);
   $('test').disabled = busy || !sel;
-  if (S.testDrive) $('test').textContent = `Test drive (${S.testDrive}s)`;
+  if (S.testDrive) $('test').textContent = `${words().test} (${S.testDrive}s)`;
 }
 
 function setStats(st) {
@@ -83,6 +97,9 @@ function open(data, selected) {
   busy = false;
   color = S.colors[0] ? S.colors[0].id : null;
   $('title').textContent = S.label;
+  kind = S.kind || 'car';
+  $('logo').innerHTML = LOGO[kind] || LOGO.car;
+  $('tlabel').textContent = words().test;
   $('search').value = '';
   $('confirm').classList.add('hidden');
   renderCats();
@@ -109,7 +126,7 @@ function askBuy(method) {
   if (!sel || busy) return;
   pending = method;
   const c = S.colors.find((x) => x.id === color);
-  $('ctext').innerHTML = `Buy the <b>${esc(sel.label)}</b>${c ? ` in ${esc(c.name)}` : ''} for <b>${money(sel.price)}</b> ${method === 'cash' ? 'in cash' : 'from your bank'}?<br>It will be waiting outside.`;
+  $('ctext').innerHTML = `Buy the <b>${esc(sel.label)}</b>${c ? ` in ${esc(c.name)}` : ''} for <b>${money(sel.price)}</b> ${method === 'cash' ? 'in cash' : 'from your bank'}?<br>${words().where}`;
   $('cyes').className = `btn ${method}`;
   $('confirm').classList.remove('hidden');
 }
@@ -141,7 +158,7 @@ function timer(d) {
   $('timer').classList.toggle('low', d.left <= 10);
   const g = d.grace !== null && d.grace !== undefined;
   $('tgrace').classList.toggle('hidden', !g);
-  if (g) $('tgrace').textContent = `Get back in the vehicle: ${d.grace}s`;
+  if (g) $('tgrace').textContent = `${words().back}: ${d.grace}s`;
 }
 
 // Events --------------------------------------------------------------------

@@ -66,16 +66,20 @@ end)
 ---------------------------------------------------------------------------
 -- Storing
 ---------------------------------------------------------------------------
---- The garage whose parking area holds these coords
-local function garageAt(pos)
+--- 'car', 'boat' or 'air' for a vehicle in the world
+local CLASS_KIND = { [14] = 'boat', [15] = 'air', [16] = 'air' }
+local function kindOf(veh) return CLASS_KIND[GetVehicleClass(veh)] or 'car' end
+
+--- The garage for this kind of vehicle whose parking area holds these coords
+local function garageAt(pos, kind)
     for id, g in pairs(Config.Garages) do
-        if #(pos - g.coords) <= g.radius then return id, g end
+        if (g.kind or 'car') == (kind or 'car') and #(pos - g.coords) <= g.radius then return id, g end
     end
     return nil
 end
 
 local function storeVehicle(veh)
-    local id = garageAt(GetEntityCoords(veh))
+    local id = garageAt(GetEntityCoords(veh), kindOf(veh))
     if not id then return notify('Park inside a garage area first', 'error') end
     if not NetworkGetEntityIsNetworked(veh) then return notify('This vehicle cannot be stored', 'error') end
     local ped = PlayerPedId()
@@ -97,7 +101,7 @@ CreateThread(function()
         local veh = GetVehiclePedIsIn(ped, false)
         if veh ~= 0 and GetPedInVehicleSeat(veh, -1) == ped then
             local pos = GetEntityCoords(veh)
-            if garageAt(pos) then
+            if garageAt(pos, kindOf(veh)) then
                 sleep = 0
                 HMRP.Functions.DrawText3D(pos + vector3(0, 0, 1.2), '[E] Store vehicle')
                 if IsControlJustReleased(0, 38) and GetEntitySpeed(veh) < 2.0 then
@@ -146,7 +150,9 @@ local function removePed(id)
 end
 
 CreateThread(function()
-    for id, g in pairs(Config.Garages) do makeBlip(g.coords, Config.Blips.garage, g.label) end
+    for _, g in pairs(Config.Garages) do
+        makeBlip(g.coords, Config.Blips[g.kind or 'garage'] or Config.Blips.garage, g.label)
+    end
     makeBlip(Config.Impound.ped, Config.Blips.impound, Config.Impound.label)
 end)
 
@@ -176,7 +182,7 @@ HMRP.Functions.WhenTargetReady(function(target)
     target:AddGlobalVehicle({
         {
             name = 'garage:store', icon = 'fas fa-square-parking', label = 'Store in garage', distance = 3.0,
-            canInteract = function(entity) return garageAt(GetEntityCoords(entity)) ~= nil end,
+            canInteract = function(entity) return garageAt(GetEntityCoords(entity), kindOf(entity)) ~= nil end,
             onSelect = function(data) CreateThread(function() storeVehicle(data.entity) end) end,
         },
     })

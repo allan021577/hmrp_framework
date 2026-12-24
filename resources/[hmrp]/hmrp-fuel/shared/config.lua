@@ -85,6 +85,17 @@ Config.Stations = {
     vector3(1784.32, 3330.55, 41.25),
 }
 
+-- Fuel docks for boats and aircraft (no pump props there): stop inside the radius, stay in the
+-- driver's or pilot's seat and press E. The engine is shut off. Jerry cans can be bought here too.
+Config.FuelDocks = {
+    { label = 'La Puerta Marina fuel dock',  coords = vector3(-797.00, -1503.00, 0.10),  radius = 30.0, kinds = { boat = true } },
+    { label = 'Paleto Cove fuel dock',       coords = vector3(-289.20, 6637.96, 1.00),   radius = 25.0, kinds = { boat = true } },
+    { label = 'LSIA fuel',                   coords = vector3(-990.00, -3000.00, 13.95), radius = 45.0, kinds = { air = true } },
+    { label = 'Sandy Shores Airfield fuel',  coords = vector3(1745.00, 3283.00, 41.10),  radius = 40.0, kinds = { air = true } },
+    { label = 'Puerto del Sol Marine',       coords = vector3(-727.87, -1353.10, 0.00),  radius = 30.0, kinds = { boat = true } },
+}
+Config.DockVehicleDistance = 25.0   -- big aircraft: how far the player may be from the vehicle's centre
+
 -- Jerry can ---------------------------------------------------------------------
 Config.JerryCan = {
     item = 'jerrycan',

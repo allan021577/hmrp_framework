@@ -16,9 +16,10 @@ function card(v) {
   const away = !v.here;
   let buttons = '';
   if (!away) {
-    buttons = S.impound
-      ? `<div class="btns"><button class="btn cash" data-p="${esc(v.plate)}" data-m="cash" ${busy || S.cash < S.fee ? 'disabled' : ''}>Pay ${money(S.fee)} cash</button>
-         <button class="btn" data-p="${esc(v.plate)}" data-m="bank" ${busy || S.bank < S.fee ? 'disabled' : ''}>Pay ${money(S.fee)} bank</button></div>`
+    const fee = Number(v.fee) || 0;
+    buttons = fee > 0
+      ? `<div class="btns"><button class="btn cash" data-p="${esc(v.plate)}" data-m="cash" ${busy || S.cash < fee ? 'disabled' : ''}>Pay ${money(fee)} cash</button>
+         <button class="btn" data-p="${esc(v.plate)}" data-m="bank" ${busy || S.bank < fee ? 'disabled' : ''}>Pay ${money(fee)} bank</button></div>`
       : `<div class="btns"><button class="btn" data-p="${esc(v.plate)}" ${busy ? 'disabled' : ''}>Take out</button></div>`;
   }
   const where = v.state === 'out' ? 'Out' : v.location;
@@ -34,13 +35,17 @@ function render() {
   const here = all.filter((v) => v.here);
   const away = all.filter((v) => !v.here);
   $('title').textContent = S.label;
-  $('sub').textContent = S.impound ? 'Impounded vehicles' : 'Parked vehicles';
+  const NOUN = { boat: 'boats', air: 'aircraft', car: 'vehicles' };
+  const noun = NOUN[S.kind] || 'vehicles';
+  $('sub').textContent = S.impound ? 'Impounded vehicles' : `Parked ${noun}`;
   $('logo').textContent = S.impound ? '!' : 'P';
   $('logo').classList.toggle('imp', !!S.impound);
-  $('fee').classList.toggle('hidden', !S.impound);
+  const recovering = !S.impound && here.some((v) => v.fee > 0);
+  $('fee').classList.toggle('hidden', !S.impound && !recovering);
+  if (recovering) $('fee').innerHTML = `Lost ${noun} are recovered here for <b>${money(here.find((v) => v.fee > 0).fee)}</b> each · Cash ${money(S.cash)} · Bank ${money(S.bank)}`;
   if (S.impound) $('fee').innerHTML = `Release fee <b>${money(S.fee)}</b> per vehicle · Cash ${money(S.cash)} · Bank ${money(S.bank)}<br>Vehicles left out at a restart, wrecked or towed end up here.`;
   $('list').innerHTML =
-    (here.length ? here.map(card).join('') : `<div class="empty">${S.impound ? 'None of your vehicles are impounded.' : 'You have no vehicles parked here.'}</div>`) +
+    (here.length ? here.map(card).join('') : `<div class="empty">${S.impound ? 'None of your vehicles are impounded.' : `You have no ${noun} parked here.`}</div>`) +
     (away.length ? `<div class="sect">Elsewhere</div>${away.map(card).join('')}` : '');
 }
 

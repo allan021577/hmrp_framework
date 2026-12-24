@@ -5,6 +5,8 @@ Config = {}
 --   ped     where the attendant stands (target or E opens the garage)
 --   coords  centre of the parking area; you can store a vehicle within `radius`
 --   spawns  where vehicles are brought out (the first free one is used)
+--   kind    'car' (the default), 'boat' or 'air': a garage only takes that kind of vehicle.
+--           Boats and aircraft that are lost are recovered at any marina or hangar for the impound fee.
 Config.Garages = {
     legion = {
         label = 'Legion Square Parking',
@@ -47,6 +49,46 @@ Config.Garages = {
             vector4(120.26, 6597.39, 31.86, 265.0),
         },
     },
+
+    -- Marinas (boats)
+    lamarina = {
+        label = 'La Puerta Marina', kind = 'boat',
+        ped = vector4(-794.66, -1510.83, 1.59, 110.0),
+        coords = vector3(-797.00, -1503.00, 0.10), radius = 30.0,
+        spawns = {
+            vector4(-793.58, -1501.40, 0.10, 111.5),
+            vector4(-799.00, -1491.00, 0.10, 111.5),
+        },
+    },
+    paletomarina = {
+        label = 'Paleto Cove Marina', kind = 'boat',
+        ped = vector4(-277.46, 6637.20, 7.48, 45.0),
+        coords = vector3(-289.20, 6637.96, 1.00), radius = 25.0,
+        spawns = {
+            vector4(-289.20, 6637.96, 0.30, 45.5),
+            vector4(-296.00, 6645.00, 0.30, 45.5),
+        },
+    },
+
+    -- Hangars (helicopters and planes)
+    lsiahangar = {
+        label = 'LSIA Hangar', kind = 'air',
+        ped = vector4(-1025.34, -3017.00, 13.95, 330.0),
+        coords = vector3(-990.00, -3000.00, 13.95), radius = 45.0,
+        spawns = {
+            vector4(-979.20, -2995.51, 13.95, 52.2),
+            vector4(-1001.50, -2983.00, 13.95, 52.2),
+        },
+    },
+    sandyhangar = {
+        label = 'Sandy Shores Airfield', kind = 'air',
+        ped = vector4(1757.74, 3296.13, 41.15, 145.0),
+        coords = vector3(1745.00, 3283.00, 41.10), radius = 40.0,
+        spawns = {
+            vector4(1740.88, 3278.99, 41.09, 189.5),
+            vector4(1722.00, 3283.00, 41.09, 189.5),
+        },
+    },
 }
 
 -- Where vehicles end up when they are lost (left out at a restart, destroyed,
@@ -64,12 +106,14 @@ Config.Impound = {
 
 Config.Blips = {
     garage = { sprite = 357, colour = 3, scale = 0.65 },
+    boat = { sprite = 356, colour = 3, scale = 0.65 },
+    air = { sprite = 359, colour = 3, scale = 0.65 },
     impound = { sprite = 68, colour = 47, scale = 0.7 },
 }
 
 Config.AttendantModel = `s_m_y_valet_01`
 
--- Valet (phone app): a driver drops your vehicle off near you
+-- Valet (phone app): a driver drops your vehicle off near you (cars only)
 Config.Valet = {
     enabled = true,
     fee = 250,              -- delivery from a garage, or a vehicle that is out

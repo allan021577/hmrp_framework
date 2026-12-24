@@ -86,6 +86,21 @@ local function spawnType(row, props)
     return info and categoryType[info.category] or 'automobile'
 end
 
+local KIND = { boat = 'boat', submarine = 'boat', heli = 'air', plane = 'air', blimp = 'air' }
+
+--- 'car', 'boat' or 'air'
+function KindOf(row)
+    local ok, props = pcall(json.decode, row.props or '')
+    return KIND[spawnType(row, ok and type(props) == 'table' and props or nil)] or 'car'
+end
+
+function GarageKind(id)
+    local g = Config.Garages[id]
+    return g and (g.kind or 'car') or 'car'
+end
+
+local KIND_PLACE = { boat = 'a marina', air = 'a hangar', car = 'a garage' }
+
 ---------------------------------------------------------------------------
 -- Finding vehicles in the world
 ---------------------------------------------------------------------------
@@ -161,6 +176,8 @@ function LocationLabel(row)
         local g = Config.Garages[row.garage]
         return g and g.label or 'Garage'
     elseif row.state == 'impound' then
+        local kind = KindOf(row)
+        if kind ~= 'car' then return ('Impounded (recover at %s)'):format(KIND_PLACE[kind]) end
         return Config.Impound.label
     elseif row.state == 'workshop' then
         local shop = GetResourceState('hmrp-mechanic') == 'started' and exports['hmrp-mechanic']:GetShop(row.garage)
@@ -246,15 +263,21 @@ GarageCallback('hmrp-garage:server:open', function(src, id)
     local cid, p = CitizenId(src)
     if not cid then return nil end
     if not atGarage(src, id) then return nil, 'You are not at this garage' end
+    local isImpound = id == 'impound'
+    local kind = isImpound and 'car' or GarageKind(id)
     local list = {}
     for _, row in ipairs(GetOwnedVehicles(cid)) do
         local r = PublicRow(row)
-        r.here = (id == 'impound' and row.state == 'impound') or (row.state == 'garaged' and row.garage == id)
+        local rk = KindOf(row)
+        local impounded = row.state == 'impound' and rk == kind and (isImpound or kind ~= 'car')
+        r.here = impounded or (not isImpound and row.state == 'garaged' and row.garage == id)
+        r.fee = impounded and Config.Impound.fee or 0
+        r.kind = rk
         list[#list + 1] = r
     end
-    local isImpound = id == 'impound'
     return {
         id = id,
+        kind = kind,
         label = isImpound and Config.Impound.label or Config.Garages[id].label,
         impound = isImpound,
         fee = isImpound and Config.Impound.fee or 0,
@@ -272,8 +295,16 @@ GarageCallback('hmrp-garage:server:takeOut', function(src, id, plate, method)
     if not row then return false, 'That is not your vehicle' end
 
     local isImpound = id == 'impound'
-    if isImpound then
+    local kind = isImpound and 'car' or GarageKind(id)
+    local recover = false   -- a lost boat or aircraft, recovered at a marina or hangar
+    local rk = KindOf(row)
+    if rk ~= kind then
+        local where = (rk == 'car' and row.state == 'impound') and ('the ' .. Config.Impound.label) or KIND_PLACE[rk]
+        return false, ('Collect that at %s'):format(where)
+    elseif isImpound then
         if row.state ~= 'impound' then return false, 'That vehicle is not in the impound' end
+    elseif row.state == 'impound' and kind ~= 'car' then
+        recover = true
     elseif row.state ~= 'garaged' or row.garage ~= id then
         return false, 'That vehicle is not stored here'
     end
@@ -283,7 +314,7 @@ GarageCallback('hmrp-garage:server:takeOut', function(src, id, plate, method)
     local spot = FreeSpot(spots)
     if not spot then return false, 'All the bays are blocked, move a vehicle first' end
 
-    local fee = isImpound and Config.Impound.fee or 0
+    local fee = (isImpound or recover) and Config.Impound.fee or 0
     if fee > 0 then
         if method ~= 'cash' and method ~= 'bank' then return false, 'Choose how to pay' end
         if not p.Functions.RemoveMoney(method, fee, 'impound-fee') then return false, 'You cannot afford the fee' end
@@ -314,6 +345,8 @@ GarageCallback('hmrp-garage:server:store', function(src, id, netId, props)
     local row = plate and GetOwnedVehicle(cid, plate)
     if not row then return false, 'You do not own this vehicle' end
     if joaat(row.model) ~= GetEntityModel(veh) then return false, 'This vehicle does not match its papers' end
+    local vkind = KIND[GetVehicleType(veh)] or 'car'
+    if vkind ~= (g.kind or 'car') then return false, ('Store this at %s'):format(KIND_PLACE[vkind]) end
     for seat = 0, 6 do
         local ped = GetPedInVehicleSeat(veh, seat)
         if ped and ped ~= 0 then return false, 'Everyone needs to get out first' end

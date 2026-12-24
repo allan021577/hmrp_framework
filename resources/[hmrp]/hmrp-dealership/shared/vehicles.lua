@@ -1,14 +1,17 @@
 -- Vehicles for sale. model = spawn name, category must be one of Categories.
 -- Every car, motorcycle and bicycle in the game up to build 3095 (The Chop Shop), except emergency, military,
 -- armoured, weaponised, ramp, Arena War and other novelty vehicles, job vehicles (buses, taxis, tow trucks,
--- construction), aircraft, boats and trailers. Prices are a starting point: change any of them.
+-- construction) and trailers. Prices are a starting point: change any of them.
+-- Boats and aircraft are civilian ones only (no armed, military, police or cargo models) and are sold at
+-- the marina and the hangar, not at Premium Deluxe: each dealership in config.lua lists its categories.
 Categories = {
     'Compacts', 'Sedans', 'SUVs', 'Coupes', 'Muscle', 'Sports Classics', 'Sports',
     'Super', 'Motorcycles', 'Off-road', 'Vans', 'Cycles', 'Commercial', 'Utility',
+    'Boats', 'Helicopters', 'Planes',
 }
 
--- Spawn type for the server (motorcycles and bicycles are 'bike', the rest 'automobile')
-CategoryType = { Motorcycles = 'bike', Cycles = 'bike' }
+-- Spawn type for the server (anything not listed is 'automobile')
+CategoryType = { Motorcycles = 'bike', Cycles = 'bike', Boats = 'boat', Helicopters = 'heli', Planes = 'plane' }
 
 Vehicles = {
     -- Compacts
@@ -512,6 +515,42 @@ Vehicles = {
     { model = 'tractor2',       label = 'Stanley Fieldmaster',                 price = 13000,    category = 'Utility' },
     { model = 'sadler',         label = 'Vapid Sadler',                        price = 28000,    category = 'Utility' },
     { model = 'slamtruck',      label = 'Vapid Slamtruck',                     price = 45000,    category = 'Utility' },
+    -- Boats
+    { model = 'seashark',       label = 'Speedophile Seashark',                price = 18000,    category = 'Boats' },
+    { model = 'dinghy',         label = 'Nagasaki Dinghy',                     price = 45000,    category = 'Boats' },
+    { model = 'suntrap',        label = 'Shitzu Suntrap',                      price = 55000,    category = 'Boats' },
+    { model = 'squalo',         label = 'Shitzu Squalo',                       price = 70000,    category = 'Boats' },
+    { model = 'tropic',         label = 'Shitzu Tropic',                       price = 85000,    category = 'Boats' },
+    { model = 'jetmax',         label = 'Shitzu Jetmax',                       price = 120000,   category = 'Boats' },
+    { model = 'speeder',        label = 'Pegassi Speeder',                     price = 150000,   category = 'Boats' },
+    { model = 'toro',           label = 'Lampadati Toro',                      price = 210000,   category = 'Boats' },
+    { model = 'longfin',        label = 'Shitzu Longfin',                      price = 260000,   category = 'Boats' },
+    { model = 'marquis',        label = 'Dinka Marquis',                       price = 300000,   category = 'Boats' },
+    -- Helicopters
+    { model = 'maverick',       label = 'Maverick',                            price = 650000,   category = 'Helicopters' },
+    { model = 'frogger',        label = 'Frogger',                             price = 700000,   category = 'Helicopters' },
+    { model = 'conada',         label = 'Buckingham Conada',                   price = 800000,   category = 'Helicopters' },
+    { model = 'swift',          label = 'Buckingham Swift',                    price = 850000,   category = 'Helicopters' },
+    { model = 'supervolito',    label = 'Buckingham SuperVolito',              price = 950000,   category = 'Helicopters' },
+    { model = 'supervolito2',   label = 'Buckingham SuperVolito Carbon',       price = 1050000,  category = 'Helicopters' },
+    { model = 'swift2',         label = 'Buckingham Swift Deluxe',             price = 1100000,  category = 'Helicopters' },
+    { model = 'volatus',        label = 'Buckingham Volatus',                  price = 1250000,  category = 'Helicopters' },
+    -- Planes
+    { model = 'duster',         label = 'Duster',                              price = 150000,   category = 'Planes' },
+    { model = 'cuban800',       label = 'Cuban 800',                           price = 180000,   category = 'Planes' },
+    { model = 'mammatus',       label = 'Mammatus',                            price = 220000,   category = 'Planes' },
+    { model = 'stunt',          label = 'Mallard',                             price = 260000,   category = 'Planes' },
+    { model = 'velum',          label = 'Velum',                               price = 300000,   category = 'Planes' },
+    { model = 'velum2',         label = 'Velum 5-Seater',                      price = 340000,   category = 'Planes' },
+    { model = 'dodo',           label = 'Mammoth Dodo',                        price = 380000,   category = 'Planes' },
+    { model = 'howard',         label = 'Buckingham Howard NX-25',             price = 600000,   category = 'Planes' },
+    { model = 'alphaz1',        label = 'Buckingham Alpha-Z1',                 price = 650000,   category = 'Planes' },
+    { model = 'vestra',         label = 'Buckingham Vestra',                   price = 950000,   category = 'Planes' },
+    { model = 'shamal',         label = 'Buckingham Shamal',                   price = 1400000,  category = 'Planes' },
+    { model = 'luxor',          label = 'Buckingham Luxor',                    price = 1800000,  category = 'Planes' },
+    { model = 'nimbus',         label = 'Buckingham Nimbus',                   price = 2000000,  category = 'Planes' },
+    { model = 'miljet',         label = 'Buckingham Miljet',                   price = 2400000,  category = 'Planes' },
+    { model = 'luxor2',         label = 'Buckingham Luxor Deluxe',             price = 3000000,  category = 'Planes' },
 }
 
 VehiclesByModel = {}

@@ -118,10 +118,11 @@ local function closeUi()
     SendNUIMessage({ action = 'close' })
 end
 
-local function openPump()
+--- At a pump (veh = nil: the closest vehicle), or seated in a boat or aircraft at a fuel dock
+local function openPump(dockVeh)
     local ped = PlayerPedId()
-    if IsPedInAnyVehicle(ped, false) then return notify('Get out of the vehicle first', 'error') end
-    local veh = closestVehicle()
+    if not dockVeh and IsPedInAnyVehicle(ped, false) then return notify('Get out of the vehicle first', 'error') end
+    local veh = dockVeh or closestVehicle()
     if not veh then return notify('Park a vehicle next to the pump', 'error') end
     if (Config.ClassUsage[GetVehicleClass(veh)] or 1.0) <= 0 then return notify('This vehicle does not use fuel', 'error') end
     if not NetworkGetEntityIsNetworked(veh) then return notify('You cannot refuel this vehicle', 'error') end
@@ -140,7 +141,10 @@ local function openPump()
             name = GetLabelText(GetDisplayNameFromVehicleModel(GetEntityModel(veh))),
         },
     })
-    pumping = { veh = veh, netId = NetworkGetNetworkIdFromEntity(veh) }
+    pumping = {
+        veh = veh, netId = NetworkGetNetworkIdFromEntity(veh), dock = dockVeh ~= nil,
+        maxDist = dockVeh and Config.DockVehicleDistance or Config.VehicleDistance + 1.0,
+    }
 end
 
 local function finishPumping(units)
@@ -165,8 +169,9 @@ RegisterNUICallback('start', function(d, cb)
     pumping.method = d.method == 'bank' and 'bank' or 'cash'
     pumping.target = math.max(1, math.floor(tonumber(d.units) or 0))
     pumping.start = GetGameTimer()
+    local atDock = pumping.dock
     CreateThread(function()
-        playFillAnim(veh)
+        if not atDock then playFillAnim(veh) end
         local startFuel = getFuel(veh)
         local done = 0
         while pumping and pumping.start do
@@ -175,7 +180,7 @@ RegisterNUICallback('start', function(d, cb)
             local elapsed = (GetGameTimer() - pumping.start) / 1000
             done = math.min(pumping.target, math.floor(elapsed * Config.RefuelRate))
             SendNUIMessage({ action = 'progress', data = { units = done, fuel = startFuel + done } })
-            local far = not DoesEntityExist(veh) or #(GetEntityCoords(PlayerPedId()) - GetEntityCoords(veh)) > Config.VehicleDistance + 1.0
+            local far = not DoesEntityExist(veh) or #(GetEntityCoords(PlayerPedId()) - GetEntityCoords(veh)) > pumping.maxDist
             if far or GetIsVehicleEngineRunning(veh) or exports['hmrp-core']:IsDead() then
                 notify('Refuelling stopped', 'error')
                 break
@@ -235,6 +240,35 @@ CreateThread(function()
                     sleep = 0
                     HMRP.Functions.DrawText3D(GetEntityCoords(obj) + vector3(0, 0, 1.2), '[E] Refuel vehicle')
                     if IsControlJustPressed(0, 38) then CreateThread(openPump) end
+                    break
+                end
+            end
+        end
+        Wait(sleep)
+    end
+end)
+
+-- Fuel docks: seated in a stopped boat or aircraft, press E (the engine is shut off)
+local DOCK_KIND = { [14] = 'boat', [15] = 'air', [16] = 'air' }
+CreateThread(function()
+    while true do
+        local sleep = 1000
+        local ped = PlayerPedId()
+        local veh = GetVehiclePedIsIn(ped, false)
+        local kind = veh ~= 0 and DOCK_KIND[GetVehicleClass(veh)]
+        if kind and pumping == nil and GetPedInVehicleSeat(veh, -1) == ped then
+            local pos = GetEntityCoords(veh)
+            for _, d in ipairs(Config.FuelDocks or {}) do
+                if d.kinds[kind] and #(pos - d.coords) <= d.radius then
+                    sleep = 0
+                    if GetEntitySpeed(veh) < 1.0 then
+                        HMRP.Functions.DrawText3D(pos + vector3(0, 0, 1.5), '[E] Refuel (' .. d.label .. ')')
+                        if IsControlJustPressed(0, 38) then
+                            SetVehicleEngineOn(veh, false, true, true)     -- refuelling shuts the engine down
+                            CreateThread(function() openPump(veh) end)
+                            Wait(500)
+                        end
+                    end
                     break
                 end
             end

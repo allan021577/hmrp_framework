@@ -1,4 +1,4 @@
--- Dealership: catalog, purchases and test drives.
+-- Dealerships (cars, boats, aircraft): catalog, purchases and test drives.
 -- Bought vehicles are stored in hmrp_player_vehicles, which a garage can read.
 
 local DBReady = false
@@ -53,9 +53,31 @@ local function callback(name, fn)
     end)
 end
 
-local function nearShop(src, extra)
+--- The dealership with this id, if the player is at it
+local function shopAt(src, id)
+    local shop = Config.Dealerships[id]
+    if not shop then return nil end
     local c = GetEntityCoords(GetPlayerPed(src))
-    return #(c - Config.Dealership.blip.coords) <= (extra or 40.0)
+    local pc = shop.ped.coords
+    if #(c - shop.blip.coords) <= 40.0 or #(c - vector3(pc.x, pc.y, pc.z)) <= 40.0 then return shop end
+    return nil
+end
+
+--- The vehicle, if this dealership sells it
+local function forSale(shop, model)
+    local info = VehiclesByModel[model]
+    return info and shop.sells[info.category] and info or nil
+end
+
+local function dealershipOf(model)
+    local info = VehiclesByModel[model]
+    return Config.Dealerships[info and Config.ShopOfCategory[info.category] or 'pdm'] or Config.Dealerships.pdm
+end
+
+local function hasLicence(src, shop)
+    if not shop.licence or GetResourceState('hmrp-inventory') ~= 'started' then return true end
+    local ok, has = pcall(function() return exports['hmrp-inventory']:HasItem(src, shop.licence) end)
+    return not ok or has
 end
 
 local validColor = {}
@@ -130,7 +152,7 @@ local function giveVehicle(citizenid, model, price, color, src)
     end
 
     if src then
-        local veh = spawnVehicle(model, Config.Dealership.delivery, plate, color)
+        local veh = spawnVehicle(model, dealershipOf(model).delivery, plate, color)
         if not veh then
             -- nothing to hand over: undo the record so the buyer is refunded
             MySQL.query.await('DELETE FROM hmrp_player_vehicles WHERE plate = ?', { plate })
@@ -149,31 +171,50 @@ end
 ---------------------------------------------------------------------------
 -- Catalog
 ---------------------------------------------------------------------------
-callback('hmrp-dealership:server:open', function(src)
+--- Each dealership's list, built once
+local stock = {}
+for id, shop in pairs(Config.Dealerships) do
+    local list = {}
+    for _, v in ipairs(Vehicles) do
+        if shop.sells[v.category] then list[#list + 1] = v end
+    end
+    stock[id] = list
+end
+
+local function testDriveTime(shop)
+    return Config.TestDrive.enabled and shop.seconds or false
+end
+
+callback('hmrp-dealership:server:open', function(src, id)
     local p = HMRP.Functions.GetPlayer(src)
     if not p then return nil end
-    if not nearShop(src) then return nil, 'You are not at the dealership' end
+    local shop = shopAt(src, id)
+    if not shop then return nil, 'You are not at the dealership' end
     return {
-        label = Config.Dealership.label,
-        categories = Categories,
-        vehicles = Vehicles,
+        id = id,
+        label = shop.label,
+        kind = shop.sells.Boats and 'boat' or (shop.sells.Planes or shop.sells.Helicopters) and 'air' or 'car',
+        categories = shop.categories,
+        vehicles = stock[id],
         colors = Config.Colors,
         cash = p.Functions.GetMoney('cash'),
         bank = p.Functions.GetMoney('bank'),
         payment = Config.Payment,
-        testDrive = Config.TestDrive.enabled and Config.TestDrive.time or false,
+        testDrive = testDriveTime(shop),
     }
 end)
 
-callback('hmrp-dealership:server:buy', function(src, model, color, method)
+callback('hmrp-dealership:server:buy', function(src, id, model, color, method)
     local p = HMRP.Functions.GetPlayer(src)
     if not p then return false, 'No character' end
     if busy[src] then return false, 'Please wait' end
     if testDrives[src] then return false, 'Finish your test drive first' end
-    if not nearShop(src) then return false, 'You are not at the dealership' end
+    local shop = shopAt(src, id)
+    if not shop then return false, 'You are not at the dealership' end
 
-    local info = VehiclesByModel[model]
-    if not info then return false, 'That vehicle is not for sale' end
+    local info = forSale(shop, model)
+    if not info then return false, 'That vehicle is not for sale here' end
+    if not hasLicence(src, shop) then return false, 'You need a licence to buy this' end
     if not validColor[tonumber(color)] then color = Config.Colors[1].id end
     color = tonumber(color)
     if not (method == 'cash' or method == 'bank') or not Config.Payment[method] then
@@ -216,28 +257,30 @@ local function endTestDrive(src, reason)
     keys('RemoveTempKeys', src, 'TESTDRVE')
     local ped = GetPlayerPed(src)
     if ped and ped ~= 0 then
-        local back = Config.Dealership.ped.coords
+        local back = Config.Dealerships[t.shop].ped.coords
         SetEntityCoords(ped, back.x - 1.5, back.y, back.z, false, false, false, false)
     end
     TriggerClientEvent('hmrp-dealership:client:testDriveEnded', src, reason)
 end
 
-callback('hmrp-dealership:server:testDrive', function(src, model, color)
-    if not Config.TestDrive.enabled then return false, 'Test drives are disabled' end
+callback('hmrp-dealership:server:testDrive', function(src, id, model, color)
     if not HMRP.Functions.GetPlayer(src) then return false end
     if testDrives[src] then return false, 'You are already on a test drive' end
-    if not nearShop(src) then return false, 'You are not at the dealership' end
-    local info = VehiclesByModel[model]
-    if not info then return false, 'That vehicle is not for sale' end
+    local shop = shopAt(src, id)
+    if not shop then return false, 'You are not at the dealership' end
+    local seconds = testDriveTime(shop)
+    if not seconds then return false, 'Test drives are not offered here' end
+    if not forSale(shop, model) then return false, 'That vehicle is not for sale here' end
+    if not hasLicence(src, shop) then return false, 'You need a licence to try this' end
     color = validColor[tonumber(color)] and tonumber(color) or nil
 
-    local veh = spawnVehicle(model, Config.Dealership.testDrive, 'TESTDRVE', color)
+    local veh = spawnVehicle(model, shop.testDrive, 'TESTDRVE', color)
     if not veh then return false, 'The vehicle could not be brought out' end
     Entity(veh).state:set('testDrive', src, true)
-    testDrives[src] = { veh = veh, ends = os.time() + Config.TestDrive.time }
+    testDrives[src] = { veh = veh, ends = os.time() + seconds, shop = id }
     keys('GiveTempKeys', src, 'TESTDRVE')
     warpInto(src, veh)
-    return true, NetworkGetNetworkIdFromEntity(veh), Config.TestDrive.time
+    return true, NetworkGetNetworkIdFromEntity(veh), seconds
 end)
 
 RegisterNetEvent('hmrp-dealership:server:endTestDrive', function()

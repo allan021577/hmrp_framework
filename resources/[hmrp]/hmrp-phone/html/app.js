@@ -605,8 +605,8 @@ VIEWS.garage = () => {
     : '';
   const cards = list.map((v) => {
     const [st, col] = GSTATE[v.state] || ['Unknown', '#9ca3af'];
-    const where = v.state === 'garaged' || v.state === 'workshop' ? v.location : v.state === 'impound' ? 'Impound Lot' : (v.occupied ? 'In use' : 'Parked on the street');
-    const canDeliver = g.valet && !v.delivering && !v.occupied && v.state !== 'workshop';
+    const where = v.state === 'garaged' || v.state === 'workshop' || v.state === 'impound' ? v.location : (v.occupied ? 'In use' : v.noValet ? 'Out' : 'Parked on the street');
+    const canDeliver = g.valet && !v.noValet && !v.delivering && !v.occupied && v.state !== 'workshop';
     return `<div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div><div style="font-weight:700">${esc(v.label)}</div>
@@ -616,7 +616,7 @@ VIEWS.garage = () => {
       <div style="font-size:12px;color:var(--muted);margin:8px 0">${esc(where)} · Fuel ${v.fuel}% · Engine ${v.engine}%</div>
       <div class="row">
         ${g.locate ? `<button class="btn small" data-locate="${esc(v.plate)}">${icon('pin').replace('<svg', '<svg style="width:13px;height:13px;vertical-align:-2px"')} Locate</button>` : ''}
-        ${g.valet ? `<button class="btn primary small" data-deliver="${esc(v.plate)}" ${canDeliver ? '' : 'disabled'}>Deliver · ${money(v.fee)}</button>` : ''}
+        ${g.valet && !v.noValet ? `<button class="btn primary small" data-deliver="${esc(v.plate)}" ${canDeliver ? '' : 'disabled'}>Deliver · ${money(v.fee)}</button>` : ''}
       </div></div>`;
   }).join('');
   return bar + `<div class="content">${info}${cards || '<div class="empty">You don\'t own any vehicles yet</div>'}</div>`;

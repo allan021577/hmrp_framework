@@ -1,12 +1,14 @@
--- Dealership client: showroom, catalog with a live preview, test drives.
+-- Dealership client: showrooms, catalog with a live preview, test drives.
+-- Every dealership in Config.Dealerships works the same way (cars, boats, aircraft).
 
-local D = Config.Dealership
 local function notify(msg, t) HMRP.Functions.Notify(msg, t or 'info') end
 
-local shopPed = nil
-local displays = {}         -- [i] = vehicle entity
-local catalog = nil         -- open catalog state
+local shopPeds = {}         -- [shop id] = ped
+local displays = {}         -- [shop id] = { [i] = vehicle entity }
+local catalog = nil         -- open catalog state (catalog.shop = id)
 local testDrive = nil       -- { veh, ends }
+
+local function shopOf(id) return Config.Dealerships[id] end
 
 ---------------------------------------------------------------------------
 -- Helpers
@@ -23,7 +25,7 @@ local function spawnLocalVehicle(model, coords)
     local veh = CreateVehicle(hash, coords.x, coords.y, coords.z, coords.w, false, false)
     SetModelAsNoLongerNeeded(hash)
     SetEntityAsMissionEntity(veh, true, true)
-    SetVehicleOnGroundProperly(veh)
+    if not IsThisModelABoat(hash) then SetVehicleOnGroundProperly(veh) end
     SetVehicleDoorsLocked(veh, 2)
     SetVehicleDirtLevel(veh, 0.0)
     SetVehicleNumberPlateText(veh, 'PDM')
@@ -58,107 +60,127 @@ local function modelStats(model)
     }
 end
 
+local ICON = { car = 'fas fa-car', boat = 'fas fa-ship', air = 'fas fa-plane' }
+local function shopIcon(shop)
+    if shop.sells.Boats then return ICON.boat end
+    if shop.sells.Planes or shop.sells.Helicopters then return ICON.air end
+    return ICON.car
+end
+
 ---------------------------------------------------------------------------
 -- Showroom vehicles (local, only while you are nearby)
 ---------------------------------------------------------------------------
-local function clearDisplays()
-    for i, veh in pairs(displays) do
+local function clearDisplays(id)
+    for i, veh in pairs(displays[id] or {}) do
         if GetResourceState('hmrp-target') == 'started' then
             pcall(function() exports['hmrp-target']:RemoveLocalEntity(veh) end)
         end
         deleteLocal(veh)
-        displays[i] = nil
+        displays[id][i] = nil
     end
 end
 
-local function setDisplaysVisible(visible)
-    for _, veh in pairs(displays) do
+local function setDisplaysVisible(id, visible)
+    for _, veh in pairs(displays[id] or {}) do
         if DoesEntityExist(veh) then SetEntityVisible(veh, visible, false) SetEntityCollision(veh, visible, visible) end
     end
 end
 
 local openCatalog -- forward
 
-local function spawnDisplays()
-    for i, d in ipairs(Config.Display) do
-        if not displays[i] or not DoesEntityExist(displays[i]) then
+local function spawnDisplays(id)
+    local shop = shopOf(id)
+    displays[id] = displays[id] or {}
+    for i, d in ipairs(shop.display or {}) do
+        local list = displays[id]
+        if not list[i] or not DoesEntityExist(list[i]) then
             local veh = spawnLocalVehicle(d.model, d.coords)
             if veh then
-                displays[i] = veh
+                list[i] = veh
                 local info = VehiclesByModel[d.model]
                 if GetResourceState('hmrp-target') == 'started' then
                     exports['hmrp-target']:AddLocalEntity(veh, {
                         {
-                            name = 'dealer:display', icon = 'fas fa-car', distance = 3.0,
+                            name = 'dealer:display', icon = shopIcon(shop), distance = 3.0,
                             label = info and ('View %s'):format(info.label) or 'View in catalog',
-                            onSelect = function() openCatalog(d.model) end,
+                            onSelect = function() openCatalog(id, d.model) end,
                         },
                     })
                 end
             end
         end
     end
-    if catalog then setDisplaysVisible(false) end
+    if catalog and catalog.shop == id then setDisplaysVisible(id, false) end
 end
 
 ---------------------------------------------------------------------------
--- Salesperson
+-- Salespeople and blips
 ---------------------------------------------------------------------------
-local function spawnPed()
-    if shopPed and DoesEntityExist(shopPed) then return end
-    local hash = loadModel(D.ped.model)
+local function spawnPed(id)
+    if shopPeds[id] and DoesEntityExist(shopPeds[id]) then return end
+    local shop = shopOf(id)
+    local hash = loadModel(shop.ped.model)
     if not hash then return end
-    local c = D.ped.coords
-    shopPed = CreatePed(4, hash, c.x, c.y, c.z - 1.0, c.w, false, true)
+    local c = shop.ped.coords
+    local ped = CreatePed(4, hash, c.x, c.y, c.z - 1.0, c.w, false, true)
     SetModelAsNoLongerNeeded(hash)
-    FreezeEntityPosition(shopPed, true)
-    SetEntityInvincible(shopPed, true)
-    SetBlockingOfNonTemporaryEvents(shopPed, true)
-    TaskStartScenarioInPlace(shopPed, 'WORLD_HUMAN_CLIPBOARD', 0, true)
+    FreezeEntityPosition(ped, true)
+    SetEntityInvincible(ped, true)
+    SetBlockingOfNonTemporaryEvents(ped, true)
+    TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_CLIPBOARD', 0, true)
+    shopPeds[id] = ped
     if GetResourceState('hmrp-target') == 'started' then
-        exports['hmrp-target']:AddLocalEntity(shopPed, {
-            { name = 'dealer:browse', icon = 'fas fa-car', label = 'Browse vehicles', distance = 2.5, onSelect = function() openCatalog() end },
+        exports['hmrp-target']:AddLocalEntity(ped, {
+            { name = 'dealer:browse', icon = shopIcon(shop), label = 'Browse ' .. shop.label, distance = 2.5, onSelect = function() openCatalog(id) end },
         })
     end
 end
 
-local function removePed()
-    if shopPed and DoesEntityExist(shopPed) then
+local function removePed(id)
+    local ped = shopPeds[id]
+    if ped and DoesEntityExist(ped) then
         if GetResourceState('hmrp-target') == 'started' then
-            pcall(function() exports['hmrp-target']:RemoveLocalEntity(shopPed) end)
+            pcall(function() exports['hmrp-target']:RemoveLocalEntity(ped) end)
         end
-        DeleteEntity(shopPed)
+        DeleteEntity(ped)
     end
-    shopPed = nil
+    shopPeds[id] = nil
 end
 
 CreateThread(function()
-    local b = D.blip
-    local blip = AddBlipForCoord(b.coords.x, b.coords.y, b.coords.z)
-    SetBlipSprite(blip, b.sprite)
-    SetBlipColour(blip, b.colour)
-    SetBlipScale(blip, b.scale)
-    SetBlipAsShortRange(blip, true)
-    BeginTextCommandSetBlipName('STRING')
-    AddTextComponentString(D.label)
-    EndTextCommandSetBlipName(blip)
+    for _, shop in pairs(Config.Dealerships) do
+        local b = shop.blip
+        local blip = AddBlipForCoord(b.coords.x, b.coords.y, b.coords.z)
+        SetBlipSprite(blip, b.sprite)
+        SetBlipColour(blip, b.colour)
+        SetBlipScale(blip, b.scale)
+        SetBlipAsShortRange(blip, true)
+        BeginTextCommandSetBlipName('STRING')
+        AddTextComponentString(shop.label)
+        EndTextCommandSetBlipName(blip)
+    end
 end)
 
--- Spawn the showroom when nearby, clear it when far away
+-- Spawn each showroom when nearby, clear it when far away
 CreateThread(function()
-    local near = false
+    local near = {}
     while true do
-        local dist = #(GetEntityCoords(PlayerPedId()) - D.blip.coords)
-        if dist < Config.DisplayDistance and not near then
-            near = true
-            spawnPed()
-            spawnDisplays()
-        elseif dist > Config.DisplayDistance + 10.0 and near and not catalog then
-            near = false
-            removePed()
-            clearDisplays()
+        local pos = GetEntityCoords(PlayerPedId())
+        local any = false
+        for id, shop in pairs(Config.Dealerships) do
+            local dist = #(pos - shop.blip.coords)
+            if dist < Config.DisplayDistance and not near[id] then
+                near[id] = true
+                spawnPed(id)
+                spawnDisplays(id)
+            elseif dist > Config.DisplayDistance + 10.0 and near[id] and not (catalog and catalog.shop == id) then
+                near[id] = nil
+                removePed(id)
+                clearDisplays(id)
+            end
+            any = any or near[id] or false
         end
-        Wait(near and 1000 or 2500)
+        Wait(any and 1000 or 2500)
     end
 end)
 
@@ -168,11 +190,14 @@ CreateThread(function()
         local sleep = 1000
         if GetResourceState('hmrp-target') ~= 'started' and not catalog and not testDrive then
             local pos = GetEntityCoords(PlayerPedId())
-            local pc = vector3(D.ped.coords.x, D.ped.coords.y, D.ped.coords.z)
-            if #(pos - pc) < 2.5 then
-                sleep = 0
-                HMRP.Functions.DrawText3D(pc + vector3(0, 0, 1.0), '[E] Browse vehicles')
-                if IsControlJustReleased(0, 38) then openCatalog() end
+            for id, shop in pairs(Config.Dealerships) do
+                local pc = vector3(shop.ped.coords.x, shop.ped.coords.y, shop.ped.coords.z)
+                if #(pos - pc) < 2.5 then
+                    sleep = 0
+                    HMRP.Functions.DrawText3D(pc + vector3(0, 0, 1.0), '[E] Browse ' .. shop.label)
+                    if IsControlJustReleased(0, 38) then openCatalog(id) end
+                    break
+                end
             end
         end
         Wait(sleep)
@@ -190,20 +215,33 @@ local function destroyCamera()
     end
 end
 
-local function pointCamera()
+--- Camera distance for a model: the configured one, or further back for big vehicles
+local function cameraFor(cam, model)
+    local dist, height = cam.distance, cam.height
+    if model then
+        local mn, mx = GetModelDimensions(joaat(model))
+        local size = math.max(mx.x - mn.x, mx.y - mn.y)
+        dist = math.max(dist, size * 1.15)
+        height = math.max(height, (mx.z - mn.z) * 0.9)
+    end
+    return dist, height
+end
+
+local function pointCamera(model)
     if not catalog then return end
-    local p = D.preview
-    local cam = D.camera
+    local shop = shopOf(catalog.shop)
+    local p = shop.preview
+    local distance, height = cameraFor(shop.camera, model)
     local h = math.rad(p.w + 140.0)
-    local pos = vector3(p.x + math.sin(-h) * cam.distance, p.y + math.cos(-h) * cam.distance, p.z + cam.height)
+    local pos = vector3(p.x + math.sin(-h) * distance, p.y + math.cos(-h) * distance, p.z + height)
     if not catalog.cam then
-        catalog.cam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', pos.x, pos.y, pos.z, 0.0, 0.0, 0.0, cam.fov, false, 0)
+        catalog.cam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', pos.x, pos.y, pos.z, 0.0, 0.0, 0.0, shop.camera.fov, false, 0)
         SetCamActive(catalog.cam, true)
         RenderScriptCams(true, true, 600, true, true)
     else
         SetCamCoord(catalog.cam, pos.x, pos.y, pos.z)
     end
-    PointCamAtCoord(catalog.cam, p.x, p.y, p.z + 0.5)
+    PointCamAtCoord(catalog.cam, p.x, p.y, p.z + math.max(0.5, height * 0.3))
 end
 
 local function showPreview(model, color)
@@ -212,17 +250,23 @@ local function showPreview(model, color)
     catalog.token = token
     deleteLocal(catalog.preview)
     catalog.preview = nil
-    local veh = spawnLocalVehicle(model, D.preview)
+    local p = shopOf(catalog.shop).preview
+    local veh = spawnLocalVehicle(model, p)
     if not catalog or catalog.token ~= token then deleteLocal(veh) return end
     if veh then
         FreezeEntityPosition(veh, false)
         SetEntityCollision(veh, false, false)
-        SetEntityCoordsNoOffset(veh, D.preview.x, D.preview.y, D.preview.z + 0.5, false, false, false)
-        SetVehicleOnGroundProperly(veh)
+        if IsThisModelABoat(GetEntityModel(veh)) then
+            SetEntityCoordsNoOffset(veh, p.x, p.y, p.z, false, false, false)
+        else
+            SetEntityCoordsNoOffset(veh, p.x, p.y, p.z + 0.5, false, false, false)
+            SetVehicleOnGroundProperly(veh)
+        end
         FreezeEntityPosition(veh, true)
         if color then SetVehicleColours(veh, color, color) end
         catalog.preview = veh
-        catalog.heading = D.preview.w
+        catalog.heading = p.w
+        pointCamera(model)
     end
 end
 
@@ -232,24 +276,25 @@ local function closeCatalog()
     SendNUIMessage({ action = 'close' })
     deleteLocal(catalog.preview)
     destroyCamera()
+    local id = catalog.shop
     catalog = nil
-    setDisplaysVisible(true)
+    setDisplaysVisible(id, true)
 end
 
-openCatalog = function(model)
-    if catalog or testDrive then return end
+openCatalog = function(id, model)
+    if catalog or testDrive or not shopOf(id) then return end
     if exports['hmrp-core']:IsDead() then return end
-    catalog = { opening = true }
+    catalog = { opening = true, shop = id }
     CreateThread(function()
-        local data, err = HMRP.Functions.AwaitCallback('hmrp-dealership:server:open')
+        local data, err = HMRP.Functions.AwaitCallback('hmrp-dealership:server:open', id)
         if not data then
             catalog = nil
             return notify(err or 'The dealership is closed', 'error')
         end
         catalog.opening = nil
         catalog.data = data
-        setDisplaysVisible(false)
-        pointCamera()
+        setDisplaysVisible(id, false)
+        pointCamera(model)
         SetNuiFocus(true, true)
         SendNUIMessage({ action = 'open', data = data, selected = model })
     end)
@@ -270,7 +315,8 @@ end)
 
 RegisterNUICallback('select', function(d, cb)
     local model = tostring(d.model or '')
-    if not catalog or not VehiclesByModel[model] then return cb({}) end
+    local info = VehiclesByModel[model]
+    if not catalog or not info or not shopOf(catalog.shop).sells[info.category] then return cb({}) end
     catalog.model = model
     CreateThread(function() showPreview(model, tonumber(d.color)) end)
     cb(modelStats(model))
@@ -295,7 +341,7 @@ RegisterNUICallback('close', function(_, cb) closeCatalog() cb('ok') end)
 RegisterNUICallback('buy', function(d, cb)
     CreateThread(function()
         if not catalog then return cb({ ok = false }) end
-        local ok, res = HMRP.Functions.AwaitCallback('hmrp-dealership:server:buy', tostring(d.model or ''), tonumber(d.color), d.method)
+        local ok, res = HMRP.Functions.AwaitCallback('hmrp-dealership:server:buy', catalog.shop, tostring(d.model or ''), tonumber(d.color), d.method)
         if ok then
             closeCatalog()
             cb({ ok = true, plate = res })
@@ -318,9 +364,9 @@ end
 RegisterNUICallback('testDrive', function(d, cb)
     CreateThread(function()
         if not catalog then return cb({ ok = false }) end
-        local model, color = tostring(d.model or ''), tonumber(d.color)
+        local model, color, id = tostring(d.model or ''), tonumber(d.color), catalog.shop
         closeCatalog()
-        local ok, netId, seconds = HMRP.Functions.AwaitCallback('hmrp-dealership:server:testDrive', model, color)
+        local ok, netId, seconds = HMRP.Functions.AwaitCallback('hmrp-dealership:server:testDrive', id, model, color)
         if not ok then
             notify(netId or 'Test drive unavailable', 'error')
             return cb({ ok = false })
@@ -371,6 +417,8 @@ AddEventHandler('hmrp:client:onLogout', function() closeCatalog() stopTestDrive(
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     if catalog then SetNuiFocus(false, false) deleteLocal(catalog.preview) destroyCamera() end
-    clearDisplays()
-    removePed()
+    for id in pairs(Config.Dealerships) do
+        clearDisplays(id)
+        removePed(id)
+    end
 end)

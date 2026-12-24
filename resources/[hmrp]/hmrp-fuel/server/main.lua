@@ -9,10 +9,14 @@ local function vehicleFromNet(netId)
     return veh
 end
 
+--- true at a gas station, or true and the dock at a boat or aircraft fuel dock
 local function nearStation(src)
     local c = GetEntityCoords(GetPlayerPed(src))
     for _, s in ipairs(Config.Stations) do
         if #(c - s) <= Config.StationRadius then return true end
+    end
+    for _, d in ipairs(Config.FuelDocks or {}) do
+        if #(c - d.coords) <= d.radius + 5.0 then return true, d end
     end
     return false
 end
@@ -50,8 +54,9 @@ HMRP.Functions.CreateCallback('hmrp-fuel:server:refuel', function(src, cb, netId
     local veh = vehicleFromNet(netId)
     units = math.floor(tonumber(units) or 0)
     if not p or not veh then return cb(false, 'No vehicle') end
-    if not nearStation(src) then return cb(false, 'You are not at a gas station') end
-    if not closeTo(src, veh) then return cb(false, 'The vehicle is too far away') end
+    local atStation, dock = nearStation(src)
+    if not atStation then return cb(false, 'You are not at a gas station') end
+    if not closeTo(src, veh, dock and Config.DockVehicleDistance or nil) then return cb(false, 'The vehicle is too far away') end
     if method ~= 'cash' and method ~= 'bank' then return cb(false, 'Choose how to pay') end
 
     local current = GetFuel(veh)
