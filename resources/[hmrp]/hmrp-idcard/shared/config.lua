@@ -78,8 +78,9 @@ Config.Order = {
     'hunting_license', 'fishing_license', 'sams_license', 'sasp_license',
 }
 
--- Licenses every new character starts with (the ID card is given by hmrp-inventory)
-Config.StarterLicenses = {}
+-- Licenses every new character starts with, issued free on their first login (the ID card is given by
+-- hmrp-inventory). Characters made before hmrp-idcard was installed get them on their next login.
+Config.StarterLicenses = { 'driver_license' }
 
 -- City Hall licensing desk. Check the position in-game.
 Config.CityHall = {
