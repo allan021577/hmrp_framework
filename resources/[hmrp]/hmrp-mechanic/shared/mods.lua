@@ -85,7 +85,7 @@ Paints = {
         { 120, 'Chrome', '#c9d3e6' }, { 117, 'Brushed Steel', '#6a747c' }, { 118, 'Brushed Black Steel', '#354158' },
         { 119, 'Brushed Aluminium', '#9ba0a8' }, { 158, 'Pure Gold', '#c9a24b' }, { 159, 'Brushed Gold', '#a8894f' },
     },
-    -- Chameleon (colour-shifting) paints. Game build 2699 or newer (server.cfg enforces 3258).
+    -- Chameleon (colour-shifting) paints. Game build 2699 or newer (server.cfg enforces 3095).
     -- Not every vehicle shows them: some models have no paint ramp and look plain.
     chameleon = {
         { 161, 'Anodized Red' }, { 162, 'Anodized Wine' }, { 163, 'Anodized Purple' }, { 164, 'Anodized Blue' },

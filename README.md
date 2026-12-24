@@ -470,7 +470,7 @@ State bags: `Entity(veh).state.tuning` (swap, tune, stance, nitrous), `state.nit
 
 Set `Config.Logs.webhook` to a Discord webhook to log engine swaps, nitrous, work orders, impounds and admin changes.
 
-Chameleon paints need game build 2944 or newer (the recipe sets `sv_enforceGameBuild 3258`). Some vehicle models don't show them.
+Chameleon paints need game build 2944 or newer (the recipe sets `sv_enforceGameBuild 3095`). Some vehicle models don't show them.
 
 ### Crafting (server)
 
