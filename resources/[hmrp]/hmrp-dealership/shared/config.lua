@@ -7,7 +7,8 @@ Config = {}
 --   delivery   where bought vehicles are handed over (on the water for boats)
 --   testDrive  where test drives start; you are brought back to the salesperson after
 --   seconds    length of a test drive (false = no test drives at this dealership)
---   licence    optional item the buyer must carry, e.g. 'pilot_licence' (nil = anyone can buy)
+--   licence    optional licence the buyer needs, e.g. 'pilot_license' (nil = anyone can buy). With hmrp-idcard
+--              running it must be valid (not expired or revoked); without it, carrying the item is enough.
 --   display    vehicles parked in the showroom (only on your screen, frozen and locked)
 Config.Dealerships = {
     pdm = {
@@ -43,6 +44,7 @@ Config.Dealerships = {
         delivery = vector4(-727.87, -1353.10, 0.00, 137.0),
         testDrive = vector4(-722.23, -1351.98, 0.00, 135.3),
         seconds = 90,
+        licence = 'boat_license',
         categories = { 'Boats' },
         display = {},
     },
@@ -57,7 +59,7 @@ Config.Dealerships = {
         delivery = vector4(-1625.97, -3103.49, 13.94, 330.3),
         testDrive = vector4(-1625.97, -3103.49, 13.94, 330.3),
         seconds = 120,
-        licence = nil,  -- e.g. 'pilot_licence' once you have an item for it
+        licence = 'pilot_license',
         categories = { 'Helicopters', 'Planes' },
         display = {},
     },

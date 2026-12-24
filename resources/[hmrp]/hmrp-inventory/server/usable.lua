@@ -136,6 +136,7 @@ end)
 ---------------------------------------------------------------------------
 -- Built-in usable items
 ---------------------------------------------------------------------------
+-- Fallback when hmrp-idcard is not running (hmrp-idcard replaces it with the on-screen card)
 RegisterUsableItem('id_card', function(src, name, item)
     local md = item.metadata or {}
     local text = ('ID: %s | DOB: %s | Sex: %s | CID: %s'):format(md.name or '?', md.dob or '?', md.gender or '?', md.citizenid or '?')

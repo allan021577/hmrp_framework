@@ -297,3 +297,23 @@ CREATE TABLE IF NOT EXISTS `hmrp_crafting_benches` (
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`), KEY `citizenid` (`citizenid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ID cards and licences (hmrp-idcard). The card itself is an inventory item; this is the record behind it.
+CREATE TABLE IF NOT EXISTS `hmrp_licenses` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `citizenid` VARCHAR(50) NOT NULL,
+  `type` VARCHAR(32) NOT NULL,
+  `number` VARCHAR(16) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `dob` VARCHAR(20) NULL,
+  `gender` VARCHAR(2) NULL,
+  `rank` VARCHAR(50) NULL,
+  `department` VARCHAR(60) NULL,
+  `issued_at` DATE NOT NULL,
+  `expires_at` DATE NULL,
+  `issued_by` VARCHAR(100) NULL,
+  `revoked` TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `number` (`number`),
+  UNIQUE KEY `holder` (`citizenid`, `type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

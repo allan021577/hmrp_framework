@@ -18,6 +18,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-mechanic` | Mechanic job at Benny's and LS Customs Burton: parts that wear out as you drive (radiator, transmission, brakes, clutch, axle, fuel tank, tyres) with symptoms you can feel, a diagnostic tablet, part-by-part repairs using parts ordered on the shop computer, a full customisation menu (performance, paint including **78 chameleon paints** and custom RGB, body kits, wheels, xenons, neons, tint, plates, liveries, extras) with a live camera, invoices with commission, job vehicles, staff management for the owner, repair kits, and self-service stations when no mechanic is on duty. Advanced work: **nitrous** (fitted kits, refill bottles, HUD gauge, exhaust flames), **engine swaps** with new sounds, a **tuning laptop** (ECU, gearing, brake and grip balance, suspension, anti-roll, launch control), **stance** (camber, track width, ride height), a **dyno** with power/torque sheets, **car lifts**, **work orders** (vehicles stored at the shop until the owner collects them), **flatbed towing** to the impound, and a **service history** per plate |
 | `hmrp-doorlock` | Locks for building doors, double doors and gates. Doors open by job (with a lowest grade and optional on-duty check), job type, item (keycards, optionally single use), citizen ID or keypad code; some can be lockpicked with a skill check that may alert the police. Doors can lock themselves again after a set time. Admins add, edit and delete doors in game with `/doorlock` by aiming at them, and the doors are saved in the database. Comes with the Mission Row police station doors |
 | `hmrp-crafting` | Crafting for everything except weapons and ammo (they are refused even if added to a recipe). Workbenches at the scrapyards, Parts Benches for mechanics at Benny's and LS Customs, a Recycling Station that breaks items down into materials, and **portable workbenches** players can set up anywhere (saved in the database). A crafting window with categories, search, materials you have and need, tools that are kept, blueprints, quantity up to 10, and **crafting levels** that unlock recipes as you earn XP. Materials are sold at the Hardware Store |
+| `hmrp-idcard` | ID card and licenses: Driver's, Weapon, SAMS, SASP, Pilot, Boat, Hunting and Fishing. Using one shows the card on screen to you and everyone next to you, with **Hailmary RP** and the license name across the top, the holder's photo, name, date of birth, license number, issue and expiry dates, and a stamp when it is expired or revoked. Buy, renew and reprint at the City Hall licensing desk; weapon, SAMS and SASP licenses are issued by police and EMS ranks. The boat and aircraft dealers ask for a valid boat or pilot license |
 | `hmrp-ui` | UI library for every script: notifications, progress bars and circles (with animations, props and control locks), a radial menu (with a built-in Vehicle menu), context menus, alert and input dialogs, text UI prompts and skill checks. Hides the game's own notification feed, help box and HUD text. The framework's notifications and progress bars use it |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
@@ -101,6 +102,9 @@ What the recipe does:
 | Shop front desk → **Collect my vehicle** | Owners pick up booked-in vehicles |
 | Target a vehicle → **Load onto flatbed** / target the flatbed → **Unload** | On-duty mechanics and police. At the impound lot, **Impound vehicle** sends it to the impound and pays a towing fee |
 | Phone → Services → Mechanic | Pick a reason (breakdown, tow, out of fuel, flat tyre, locked out, upgrades) and send your location to every on-duty mechanic |
+| Use an **ID card** or any **license** | Show it on screen to you and everyone within 3 m (8 seconds; `Backspace` puts it away) |
+| City Hall licensing desk (target or `E`) | Apply for, renew or reprint your ID card and licenses (paid in cash, or from the bank if you're short) |
+| `/issuelicense [id] [type]` `/revokelicense [id or citizen ID] [type]` `/checklicenses [id]` | Police and EMS ranks that can issue a license (and admins): issue or renew one, revoke one, or list what a player holds. Types: `driver`, `weapon`, `sams`, `sasp`, `pilot`, `boat`, `hunting`, `fishing`, `id_card` |
 | `B` (in a vehicle) | Seatbelt. Unbelted occupants can go through the windscreen in a crash above 45 mph; you can't get out while buckled |
 | Clothing store (target or `E`) | Browse clothes, or open **My outfits** to save, wear and delete outfits (free) |
 | Barber (target or `E`) | Hair, beard, eyebrows, makeup and eye colour |
@@ -131,7 +135,7 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-hud/shared/config.lua` | Default units and layout, starting mileage range, engine warning level, seatbelt key and eject speed |
 | `hmrp-fuel/shared/config.lua` | Price per %, refuel speed, how fast fuel is used (overall and per vehicle class), starting fuel, station locations, jerry can price and amount |
 | `hmrp-dealership/shared/vehicles.lua` | Vehicles for sale: model, name, price, category |
-| `hmrp-dealership/shared/config.lua` | Each dealership (cars, boats, aircraft): positions (salesperson, preview, delivery, test drive), the categories it sells, showroom vehicles, test drive length, an optional licence item, payment methods, colours, plate pattern |
+| `hmrp-dealership/shared/config.lua` | Each dealership (cars, boats, aircraft): positions (salesperson, preview, delivery, test drive), the categories it sells, showroom vehicles, test drive length, an optional license (boat and pilot by default), payment methods, colours, plate pattern |
 | `hmrp-garage/shared/config.lua` | Garage locations (attendant, parking area, bays), impound location and fee, valet fee, delay, drop-off distance and cooldown, locate on/off |
 | `hmrp-vehiclekeys/shared/config.lua` | Lock key and range, whether the engine needs keys, carjack keys, hotwire time/chance, lockpick time/chance/break chance |
 | `hmrp-mechanic/shared/config.lua` | Shops (blip, duty, computer, shelf, locker, bays, vehicle spawn), grade needed for performance parts, ordering and the advanced kit, self-service stations and markup, parts cost to the shop, job vehicles, how fast each part wears per km and in crashes, symptom thresholds, kit amounts, prices per vehicle class |
@@ -145,6 +149,7 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-doorlock/shared/config.lua` | Prompt key, third eye on or off, default distance, animation, admin access to every door, sounds, lockpick item, difficulty, break and police alert chances, keypad lockout, and the doors kept in the file (fields are explained at the top of `Config.Doors`) |
 | `hmrp-crafting/shared/config.lua` | Prompt key, third eye, use distance, most copies per craft, XP needed for each level, bench types (name, icon, prop, animation, job, placing item), fixed bench locations and blips, portable bench limits, item icons, categories |
 | `hmrp-crafting/shared/recipes.lua` | Every recipe: bench types, category, what you get, materials, tools, blueprint, time, level and XP (fields are explained at the top) |
+| `hmrp-idcard/shared/config.lua` | The name printed on every card (`Config.ServerName = 'Hailmary RP'`), show distance and time, each license (card name, colours, icon, City Hall price, reprint price, days until it expires, who can issue it, job it is for), starting licenses, City Hall position |
 | `hmrp-ui/shared/config.lua` | Accent colour, corner rounding and font; notification position, duration and sounds; progress position and cancel key; radial key and hold mode; text UI position; which native GTA notifications and HUD text to hide |
 | `hmrp-target/client/config.lua` | Key, distances, debug zones |
 
@@ -486,6 +491,17 @@ AddEventHandler('hmrp-crafting:server:levelUp', function(src, level) end)
 
 Client: `exports['hmrp-crafting']:IsCrafting()`. To add a recipe, add an entry to `shared/recipes.lua`; any item in `hmrp-inventory/shared/items.lua` can be an output or a material. Recipes that name an unknown item are skipped with a warning in the server console.
 
+### ID cards and licenses (server)
+
+```lua
+exports['hmrp-idcard']:HasLicense(source, 'pilot_license')     -- true if valid (not expired or revoked); also takes a citizen ID
+exports['hmrp-idcard']:GetLicenses(source)                     -- { driver_license = { number, status, expires }, ... }
+exports['hmrp-idcard']:IssueLicense(source, 'hunting_license', 'Park Ranger', function(ok, numberOrReason) end)
+exports['hmrp-idcard']:RevokeLicense(source, 'weapon_license', function(ok) end)
+```
+
+`HasLicense` and `GetLicenses` answer straight away for characters who are online. A card's details are in its item metadata; the `hmrp_licenses` table is the record behind it, so a revoked or expired card still shows, with a stamp across it. A card's photo is its real owner, taken live from their character, if they are the one showing it or are standing nearby; otherwise it shows a blank outline. To add a license, add an item to `hmrp-inventory/shared/items.lua` and an entry with the same name to `Config.Licenses`.
+
 ### Door locks (server)
 
 ```lua
@@ -607,7 +623,8 @@ When a resource stops, every option it registered is removed automatically.
 | `hmrp_vehicle_tuning` | Engine swap, tune, stance and nitrous per plate (JSON) |
 | `hmrp_mechanic_workorders` | Vehicles booked in at mechanic shops |
 | `hmrp_crafting_benches` | Portable workbenches players have set up (owner and position). Crafting XP is saved in each character's metadata |
+| `hmrp_licenses` | Every ID card and license issued: holder, number, rank and department for SAMS/SASP, issue and expiry dates, who issued it, revoked or not |
 | `hmrp_doors` | Doors made in game with `/doorlock`, and whether each is locked |
 | `hmrp_mechanic_history` | Service history per plate (repairs, upgrades, swaps, tunes, work orders, tows) |
 
-The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`, and for the phone tables and `ensure hmrp-phone`, and for the mileage table and `ensure hmrp-hud`, and for the doors table and `ensure hmrp-doorlock`, and for the benches table and `ensure hmrp-crafting`.
+The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`, and for the phone tables and `ensure hmrp-phone`, and for the mileage table and `ensure hmrp-hud`, and for the doors table and `ensure hmrp-doorlock`, and for the benches table and `ensure hmrp-crafting`, and for the licenses table and `ensure hmrp-idcard`.

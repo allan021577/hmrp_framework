@@ -24,7 +24,17 @@ Items = {
     phone = { label = 'Phone', weight = 200, stack = false, close = true, description = 'A smartphone.' },
     radio = { label = 'Radio', weight = 400, stack = false, close = true, description = 'Handheld radio.' },
     bank_card = { label = 'Bank Card', weight = 10, stack = false, close = true, description = 'Debit card for ATMs. Keep your PIN secret.' },
-    id_card = { label = 'ID Card', weight = 10, stack = false, close = true, description = 'State issued identification.' },
+    id_card = { label = 'ID Card', weight = 10, stack = false, close = true, description = 'State issued identification. Use it to show it to people nearby.' },
+
+    -- Licences (hmrp-idcard): use one to show it to people nearby ------------
+    driver_license = { label = "Driver's License", weight = 10, stack = false, close = true, description = 'Lets you drive on public roads.' },
+    weapon_license = { label = 'Weapon License', weight = 10, stack = false, close = true, description = 'Permit to own and carry a firearm.' },
+    sams_license = { label = 'SAMS License', weight = 10, stack = false, close = true, description = 'San Andreas Medical Services credentials.' },
+    sasp_license = { label = 'SASP License', weight = 10, stack = false, close = true, description = 'San Andreas State Police credentials.' },
+    pilot_license = { label = 'Pilot License', weight = 10, stack = false, close = true, description = 'Lets you fly helicopters and planes.' },
+    boat_license = { label = 'Boat License', weight = 10, stack = false, close = true, description = 'Lets you operate a boat.' },
+    hunting_license = { label = 'Hunting License', weight = 10, stack = false, close = true, description = 'Permit to hunt game in season.' },
+    fishing_license = { label = 'Fishing License', weight = 10, stack = false, close = true, description = 'Permit to fish in San Andreas waters.' },
     vehiclekey = { label = 'Vehicle Key', weight = 50, stack = false, close = true, description = 'Keys for one vehicle. Use them nearby to lock or unlock it.' },
     lockpick = { label = 'Lockpick', weight = 150, stack = true, close = true, description = 'Opens things that are not yours.' },
     police_keycard = { label = 'Police Keycard', weight = 20, stack = false, close = true, description = 'Opens secure doors at police stations.' },

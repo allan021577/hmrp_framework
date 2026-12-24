@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HMRP ID Card</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="card" class="card hidden">
+    <div class="watermark" id="watermark"></div>
+    <header>
+      <div class="emblem" id="emblem"></div>
+      <h1 id="title">Hailmary RP Identification Card</h1>
+      <div class="badge" id="badge">ID</div>
+    </header>
+    <div class="body">
+      <div class="photo"><img id="photo" alt=""><div class="nophoto" id="nophoto"></div></div>
+      <div class="fields">
+        <div class="name" id="name">-</div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+    <footer>
+      <div class="sig"><span id="sig"></span><small>Holder's signature</small></div>
+      <div class="barcode" id="barcode"></div>
+    </footer>
+    <div class="stamp hidden" id="stamp">EXPIRED</div>
+    <div class="hint">Backspace to put away</div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

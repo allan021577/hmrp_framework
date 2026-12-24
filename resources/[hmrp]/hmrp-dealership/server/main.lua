@@ -75,7 +75,12 @@ local function dealershipOf(model)
 end
 
 local function hasLicence(src, shop)
-    if not shop.licence or GetResourceState('hmrp-inventory') ~= 'started' then return true end
+    if not shop.licence then return true end
+    if GetResourceState('hmrp-idcard') == 'started' then
+        local ok, valid = pcall(function() return exports['hmrp-idcard']:HasLicense(src, shop.licence) end)
+        if ok then return valid end
+    end
+    if GetResourceState('hmrp-inventory') ~= 'started' then return true end
     local ok, has = pcall(function() return exports['hmrp-inventory']:HasItem(src, shop.licence) end)
     return not ok or has
 end
@@ -214,7 +219,7 @@ callback('hmrp-dealership:server:buy', function(src, id, model, color, method)
 
     local info = forSale(shop, model)
     if not info then return false, 'That vehicle is not for sale here' end
-    if not hasLicence(src, shop) then return false, 'You need a licence to buy this' end
+    if not hasLicence(src, shop) then return false, 'You need a valid license to buy this' end
     if not validColor[tonumber(color)] then color = Config.Colors[1].id end
     color = tonumber(color)
     if not (method == 'cash' or method == 'bank') or not Config.Payment[method] then
@@ -271,7 +276,7 @@ callback('hmrp-dealership:server:testDrive', function(src, id, model, color)
     local seconds = testDriveTime(shop)
     if not seconds then return false, 'Test drives are not offered here' end
     if not forSale(shop, model) then return false, 'That vehicle is not for sale here' end
-    if not hasLicence(src, shop) then return false, 'You need a licence to try this' end
+    if not hasLicence(src, shop) then return false, 'You need a valid license to try this' end
     color = validColor[tonumber(color)] and tonumber(color) or nil
 
     local veh = spawnVehicle(model, shop.testDrive, 'TESTDRVE', color)
