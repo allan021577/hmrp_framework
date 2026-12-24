@@ -287,3 +287,13 @@ CREATE TABLE IF NOT EXISTS `hmrp_doors` (
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Portable benches placed by players (hmrp-crafting). Crafting XP is kept in each character's metadata (craftingxp).
+CREATE TABLE IF NOT EXISTS `hmrp_crafting_benches` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `type` VARCHAR(32) NOT NULL,
+  `citizenid` VARCHAR(16) NOT NULL,
+  `x` FLOAT NOT NULL, `y` FLOAT NOT NULL, `z` FLOAT NOT NULL, `heading` FLOAT NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`), KEY `citizenid` (`citizenid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

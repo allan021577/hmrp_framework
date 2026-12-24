@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HMRP Crafting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="hidden">
+    <div class="win glass">
+      <header>
+        <div class="ico big" id="benchIcon"><i class="fas fa-screwdriver-wrench"></i></div>
+        <div class="title"><h1 id="benchName">Workbench</h1><span id="benchSub">Crafting</span></div>
+        <div class="level">
+          <div class="lvl"><span>LVL</span><b id="lvl">1</b></div>
+          <div class="xp"><div class="xptext"><span>Crafting XP</span><b id="xpText">0 / 100</b></div><div class="bar"><i id="xpBar"></i></div></div>
+        </div>
+        <button class="hbtn hidden" id="pickup" title="Pick up this bench"><i class="fas fa-hand"></i> Pick up</button>
+        <button class="hbtn x" id="close" title="Close (Esc)"><i class="fas fa-xmark"></i></button>
+      </header>
+      <div class="body">
+        <nav id="cats"></nav>
+        <section class="list">
+          <div class="search"><i class="fas fa-magnifying-glass"></i><input id="search" placeholder="Search recipes" spellcheck="false">
+            <label class="only"><input type="checkbox" id="onlyCan"><span>Can craft</span></label></div>
+          <div id="grid"></div>
+        </section>
+        <aside id="detail"></aside>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

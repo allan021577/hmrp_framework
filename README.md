@@ -17,6 +17,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-vehiclekeys` | Vehicle keys as a **Vehicle Key** inventory item (the plate is in its metadata, so keys can be handed over like any item). Keys are given when you buy a car, take it out of a garage or have it delivered, and taken back when you park it. Lock/unlock with `L`, the engine won't start without keys, hotwiring, lockpicks, temporary keys for test drives and carjacking |
 | `hmrp-mechanic` | Mechanic job at Benny's and LS Customs Burton: parts that wear out as you drive (radiator, transmission, brakes, clutch, axle, fuel tank, tyres) with symptoms you can feel, a diagnostic tablet, part-by-part repairs using parts ordered on the shop computer, a full customisation menu (performance, paint including **78 chameleon paints** and custom RGB, body kits, wheels, xenons, neons, tint, plates, liveries, extras) with a live camera, invoices with commission, job vehicles, staff management for the owner, repair kits, and self-service stations when no mechanic is on duty. Advanced work: **nitrous** (fitted kits, refill bottles, HUD gauge, exhaust flames), **engine swaps** with new sounds, a **tuning laptop** (ECU, gearing, brake and grip balance, suspension, anti-roll, launch control), **stance** (camber, track width, ride height), a **dyno** with power/torque sheets, **car lifts**, **work orders** (vehicles stored at the shop until the owner collects them), **flatbed towing** to the impound, and a **service history** per plate |
 | `hmrp-doorlock` | Locks for building doors, double doors and gates. Doors open by job (with a lowest grade and optional on-duty check), job type, item (keycards, optionally single use), citizen ID or keypad code; some can be lockpicked with a skill check that may alert the police. Doors can lock themselves again after a set time. Admins add, edit and delete doors in game with `/doorlock` by aiming at them, and the doors are saved in the database. Comes with the Mission Row police station doors |
+| `hmrp-crafting` | Crafting for everything except weapons and ammo (they are refused even if added to a recipe). Workbenches at the scrapyards, Parts Benches for mechanics at Benny's and LS Customs, a Recycling Station that breaks items down into materials, and **portable workbenches** players can set up anywhere (saved in the database). A crafting window with categories, search, materials you have and need, tools that are kept, blueprints, quantity up to 10, and **crafting levels** that unlock recipes as you earn XP. Materials are sold at the Hardware Store |
 | `hmrp-ui` | UI library for every script: notifications, progress bars and circles (with animations, props and control locks), a radial menu (with a built-in Vehicle menu), context menus, alert and input dialogs, text UI prompts and skill checks. Hides the game's own notification feed, help box and HUD text. The framework's notifications and progress bars use it |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
@@ -66,6 +67,7 @@ What the recipe does:
 | `/radio` | Open the radio (or use the radio item). `/radio 101.5` turns it on and joins; `/radio off` turns it off |
 | `X` | Hands up (other players can search you). While a progress bar is showing, `X` cancels it instead |
 | `E` | Lock or unlock the door you're next to, or open its keypad (rebind it in Settings > Key Bindings > FiveM). The third eye has Lock, Unlock, Use keypad and Pick the lock options on doors too |
+| `E` (at a bench) | Open the crafting window. `Esc` closes it, `Enter` crafts. `X` cancels crafting part-way (finished copies are kept) |
 | `F3` | Radial menu. Click an item, `Backspace` or right click goes back, `Esc` closes. In a vehicle it has engine, doors, windows and seats; on-duty mechanics get a Mechanic menu |
 | `E` (when dead) | Respawn at the hospital once the timer ends |
 | `/logout` | Back to character selection |
@@ -109,7 +111,7 @@ On the character selection screen, click a character to preview their look. A ne
 Every key can be rebound in **Settings → Key Bindings → FiveM**.
 
 ### Admin commands (need the `hmrp.admin` ACE)
-`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/impound` (sends the vehicle you're in or next to to the impound), `/givekeys [id]` (key item for the vehicle you're in; `/car` vehicles come with temporary keys), `/skin [id]` (opens the full creator for free on yourself or a player), `/fixcar` (fully repairs the vehicle you're in, every part included), `/setpart [part] [0-100]` (sets one part's condition on the vehicle you're in, for testing), `/setnitro [0-100|off]` (fits nitrous to the vehicle you're in and sets the bottle), `/cleartuning` (removes the engine swap, tune, stance and nitrous from the vehicle you're in), `/doorlock` (door menu: add a door by aiming at it, then lock, unlock, teleport to, edit or delete doors)
+`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/impound` (sends the vehicle you're in or next to to the impound), `/givekeys [id]` (key item for the vehicle you're in; `/car` vehicles come with temporary keys), `/skin [id]` (opens the full creator for free on yourself or a player), `/fixcar` (fully repairs the vehicle you're in, every part included), `/setpart [part] [0-100]` (sets one part's condition on the vehicle you're in, for testing), `/setnitro [0-100|off]` (fits nitrous to the vehicle you're in and sets the bottle), `/cleartuning` (removes the engine swap, tune, stance and nitrous from the vehicle you're in), `/setcraftxp [id] [xp]` (sets a player's crafting XP and so their level), `/doorlock` (door menu: add a door by aiming at it, then lock, unlock, teleport to, edit or delete doors)
 
 ```cfg
 add_ace group.admin hmrp.admin allow
@@ -141,6 +143,8 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
 | `hmrp-inventory/shared/items.lua` | Every item definition |
 | `hmrp-doorlock/shared/config.lua` | Prompt key, third eye on or off, default distance, animation, admin access to every door, sounds, lockpick item, difficulty, break and police alert chances, keypad lockout, and the doors kept in the file (fields are explained at the top of `Config.Doors`) |
+| `hmrp-crafting/shared/config.lua` | Prompt key, third eye, use distance, most copies per craft, XP needed for each level, bench types (name, icon, prop, animation, job, placing item), fixed bench locations and blips, portable bench limits, item icons, categories |
+| `hmrp-crafting/shared/recipes.lua` | Every recipe: bench types, category, what you get, materials, tools, blueprint, time, level and XP (fields are explained at the top) |
 | `hmrp-ui/shared/config.lua` | Accent colour, corner rounding and font; notification position, duration and sounds; progress position and cancel key; radial key and hold mode; text UI position; which native GTA notifications and HUD text to hide |
 | `hmrp-target/client/config.lua` | Key, distances, debug zones |
 
@@ -468,6 +472,18 @@ Set `Config.Logs.webhook` to a Discord webhook to log engine swaps, nitrous, wor
 
 Chameleon paints need game build 2944 or newer (the recipe sets `sv_enforceGameBuild 3258`). Some vehicle models don't show them.
 
+### Crafting (server)
+
+```lua
+local level, xp = exports['hmrp-crafting']:GetCraftingLevel(source)
+exports['hmrp-crafting']:AddCraftingXP(source, 50)
+local ok, why = exports['hmrp-crafting']:CanCraft(source, 'repairkit', 2)
+AddEventHandler('hmrp-crafting:server:crafted', function(src, recipeId, benchType) end)
+AddEventHandler('hmrp-crafting:server:levelUp', function(src, level) end)
+```
+
+Client: `exports['hmrp-crafting']:IsCrafting()`. To add a recipe, add an entry to `shared/recipes.lua`; any item in `hmrp-inventory/shared/items.lua` can be an output or a material. Recipes that name an unknown item are skipped with a warning in the server console.
+
 ### Door locks (server)
 
 ```lua
@@ -588,7 +604,8 @@ When a resource stops, every option it registered is removed automatically.
 | `hmrp_vehicle_condition` | Wear of each vehicle part, per plate (JSON) |
 | `hmrp_vehicle_tuning` | Engine swap, tune, stance and nitrous per plate (JSON) |
 | `hmrp_mechanic_workorders` | Vehicles booked in at mechanic shops |
+| `hmrp_crafting_benches` | Portable workbenches players have set up (owner and position). Crafting XP is saved in each character's metadata |
 | `hmrp_doors` | Doors made in game with `/doorlock`, and whether each is locked |
 | `hmrp_mechanic_history` | Service history per plate (repairs, upgrades, swaps, tunes, work orders, tows) |
 
-The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`, and for the phone tables and `ensure hmrp-phone`, and for the mileage table and `ensure hmrp-hud`, and for the doors table and `ensure hmrp-doorlock`.
+The banking tables are also created automatically when `hmrp-banking` starts, so existing servers only need to add `ensure hmrp-banking`. The same goes for the appearance tables and `ensure hmrp-appearance`, and for the phone tables and `ensure hmrp-phone`, and for the mileage table and `ensure hmrp-hud`, and for the doors table and `ensure hmrp-doorlock`, and for the benches table and `ensure hmrp-crafting`.

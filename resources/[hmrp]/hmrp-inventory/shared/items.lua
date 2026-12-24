@@ -47,6 +47,21 @@ Items = {
     nitrous_bottle = { label = 'Nitrous Bottle', weight = 3000, stack = true, close = true, description = 'Refills the nitrous on a vehicle that has a kit fitted.' },
     tuning_laptop = { label = 'Tuning Laptop', weight = 2000, stack = false, close = true, description = 'Mechanics: engine swaps, tune, stance, nitrous and the dyno.' },
 
+    -- Crafting (hmrp-crafting) -------------------------------------------------
+    scrap_metal = { label = 'Scrap Metal', weight = 250, stack = true, close = false, description = 'Bits of metal. Melt it down into steel at a workbench.' },
+    steel = { label = 'Steel Bar', weight = 500, stack = true, close = false, description = 'Refined steel for crafting.' },
+    aluminium = { label = 'Aluminium', weight = 300, stack = true, close = false, description = 'Light metal for parts and electronics.' },
+    copper_wire = { label = 'Copper Wire', weight = 100, stack = true, close = false, description = 'A coil of wire.' },
+    plastic = { label = 'Plastic', weight = 100, stack = true, close = false, description = 'Moulded plastic pieces.' },
+    rubber = { label = 'Rubber', weight = 200, stack = true, close = false, description = 'Used for seals, grips and tyres.' },
+    glass = { label = 'Glass', weight = 200, stack = true, close = false, description = 'A clean sheet of glass.' },
+    electronics = { label = 'Electronics', weight = 100, stack = true, close = false, description = 'Circuit boards and chips.' },
+    cloth = { label = 'Cloth', weight = 50, stack = true, close = false, description = 'Clean fabric.' },
+    wood = { label = 'Wood Plank', weight = 400, stack = true, close = false, description = 'A sturdy plank.' },
+    toolbox = { label = 'Toolbox', weight = 2000, stack = false, close = true, description = 'Needed for harder crafting recipes. Not used up.' },
+    workbench = { label = 'Portable Workbench', weight = 15000, stack = false, close = true, description = 'Use it to set up a workbench where you stand.' },
+    blueprint_nitrous = { label = 'Blueprint: Nitrous Bottle', weight = 10, stack = false, close = false, description = 'Lets a mechanic make nitrous bottles at a Parts Bench.' },
+
     -- Ammo -------------------------------------------------------------------
     ammo_pistol = { label = 'Pistol Ammo', weight = 15, stack = true, close = false, type = 'ammo', description = '9mm rounds.' },
     ammo_rifle = { label = 'Rifle Ammo', weight = 20, stack = true, close = false, type = 'ammo', description = '5.56mm rounds.' },
