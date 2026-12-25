@@ -157,6 +157,8 @@ local function closeUi()
 end
 
 --- At a pump (veh = nil: the closest vehicle), or seated in a boat or aircraft at a fuel dock
+-- Always call it as CreateThread(function() openPump() end): CreateThread(openPump) passes the
+-- thread a number, which would be taken for a dock vehicle.
 local function openPump(dockVeh)
     local ped = PlayerPedId()
     if not dockVeh and IsPedInAnyVehicle(ped, false) then return notify('Get out of the vehicle first', 'error') end
@@ -259,7 +261,7 @@ HMRP.Functions.WhenTargetReady(function(target)
             icon = 'fas fa-gas-pump',
             distance = Config.PumpDistance,
             canInteract = function() return not IsPedInAnyVehicle(PlayerPedId(), false) and pumping == nil end,
-            onSelect = function() CreateThread(openPump) end,
+            onSelect = function() CreateThread(function() openPump() end) end,
         },
     })
 end)
@@ -278,7 +280,7 @@ CreateThread(function()
                 if models[GetEntityModel(obj)] and #(GetEntityCoords(obj) - c) <= Config.PumpDistance then
                     sleep = 0
                     HMRP.Functions.DrawText3D(GetEntityCoords(obj) + vector3(0, 0, 1.2), '[E] Refuel vehicle')
-                    if IsControlJustPressed(0, 38) then CreateThread(openPump) end
+                    if IsControlJustPressed(0, 38) then CreateThread(function() openPump() end) end
                     break
                 end
             end
