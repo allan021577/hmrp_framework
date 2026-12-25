@@ -59,15 +59,11 @@ ne, nt = ocean.noise_for(W, H, X0, Y1, MPP)
 img = ocean.colorize(dist, ne, nt, MPP)
 img = img.astype(np.uint8)
 shore = ndimage.binary_dilation(landmask, iterations=5) & ~landmask
-img[landmask] = LAND
-base = Image.fromarray(img)
-# subtle grid every 500 m
-g = ImageDraw.Draw(base)
-for gx in range(int(X0 // 500 * 500), int(X1), 500):
-    x, _ = px(gx, 0); g.line([(x, 0), (x, H)], fill=(20, 28, 40) if True else 0, width=1)
-for gy in range(int(Y0 // 500 * 500), int(Y1), 500):
-    _, y = px(0, gy); g.line([(0, y), (W, y)], fill=(20, 28, 40), width=1)
-base.paste(Image.fromarray(img), mask=Image.fromarray((~landmask * 255).astype(np.uint8)))
+import terrain
+T = terrain.build(roads, zones_src, f'{outdir}/land.npz', f'{outdir}/terrain.npz')
+lnd = terrain.colorize(T, W, H, X0, Y1, MPP)
+img = img.astype(np.float32); img[landmask] = lnd[landmask]
+base = Image.fromarray(img.astype(np.uint8))
 
 S = 2                                         # supersample roads
 rl = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0)); rd = ImageDraw.Draw(rl)
@@ -78,9 +74,10 @@ trail = land_e[(land_e[:, 9] == 1)]
 minor = land_e[(land_e[:, 9] == 0) & (land_e[:, 7] == 0) & (land_e[:, 11] <= 2)]
 major = land_e[(land_e[:, 9] == 0) & (land_e[:, 7] == 0) & (land_e[:, 11] > 2)]
 fwy = land_e[land_e[:, 7] == 1]
-draw(trail, (78, 88, 74, 255), 2)
-draw(minor, (84, 100, 124, 255), 3)
-draw(major, (122, 140, 166, 255), 5)
+draw(trail, (150, 136, 104, 255), 2)
+draw(minor, (18, 22, 28, 255), 5); draw(major, (18, 22, 28, 255), 7)
+draw(minor, (150, 160, 176, 255), 3)
+draw(major, (196, 204, 216, 255), 5)
 draw(fwy, (40, 30, 10, 255), 8); draw(fwy, (201, 160, 74, 255), 5)
 rl = rl.resize((W, H), Image.LANCZOS)
 base.paste(rl, (0, 0), rl)

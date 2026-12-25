@@ -1,9 +1,9 @@
 # Renders the HMRP pause-map / radar tiles (2 x 3 grid of 3072 px, 1.465 m/px) with postal labels
-import json, sys, math, numpy as np
+import json, os, sys, math, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy import ndimage
 
-roads, landf, postalsf, streetsf, outdir = sys.argv[1:6]
+roads, landf, postalsf, streetsf, outdir, zonesf = sys.argv[1:7]
 TX0, TY1, M, T = -4140.0, 8400.0, 9000.0 / 6144, 3072      # the game's map texture grid
 S = 2                                                       # supersampling
 E = np.load(roads)['edges']; E = E[E[:, 6] == 0]
@@ -35,7 +35,8 @@ dq = ndimage.distance_transform_edt(wq) * Q * M
 dq = ndimage.gaussian_filter(dq, 2)
 DIMG = Image.fromarray(dq.astype(np.float32), mode='F')
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
-import ocean
+import ocean, terrain
+TERRAIN = terrain.build(roads, zonesf, landf, os.path.join(os.path.dirname(landf), 'terrain.npz'))
 
 def render_tile(r, c):
     wx0, wy1 = TX0 + c * T * M, TY1 - r * T * M
@@ -47,25 +48,21 @@ def render_tile(r, c):
     dist = np.asarray(DIMG.crop((c * T / Q, r * T / Q, (c + 1) * T / Q, (r + 1) * T / Q)).resize((sz, sz), Image.BILINEAR))
     ne, nt = ocean.noise_for(sz, sz, wx0, wy1, M / S)
     img = ocean.colorize(dist, ne, nt, M / S)
+    lnd = terrain.colorize(TERRAIN, sz, sz, wx0, wy1, M / S)
+    img[ga] = lnd[ga]
     img = img.astype(np.uint8)
-    img[ga] = LAND
     im = Image.fromarray(img); d = ImageDraw.Draw(im)
-    # 500 m grid on land
-    grid = Image.new('L', (sz, sz), 0); gd = ImageDraw.Draw(grid)
-    for gx in range(-4500, 5000, 500):
-        x, _ = px(gx, 0); gd.line([(x, 0), (x, sz)], fill=255, width=S)
-    for gy in range(-5500, 9000, 500):
-        _, y = px(0, gy); gd.line([(0, y), (sz, y)], fill=255, width=S)
-    gm = np.asarray(grid) > 0; a = np.asarray(im).copy(); a[gm & ga] = (34, 43, 57); im = Image.fromarray(a); d = ImageDraw.Draw(im)
     # roads
     def inside(e):
         return (wx0 - 50 <= max(e[0], e[3])) and (min(e[0], e[3]) <= wx0 + T * M + 50) and \
                (wy1 - T * M - 50 <= max(e[1], e[4])) and (min(e[1], e[4]) <= wy1 + 50)
     sel = [e for e in E if inside(e)]
     layers = [
-        (lambda e: e[9] == 1, (82, 92, 76), 3 * S),
-        (lambda e: e[9] == 0 and e[7] == 0 and e[11] <= 2, (88, 105, 130), 5 * S),
-        (lambda e: e[9] == 0 and e[7] == 0 and e[11] > 2, (128, 146, 172), 7 * S),
+        (lambda e: e[9] == 1, (150, 136, 104), 3 * S),
+        (lambda e: e[9] == 0 and e[7] == 0 and e[11] <= 2, (18, 22, 28), 8 * S),     # dark edges
+        (lambda e: e[9] == 0 and e[7] == 0 and e[11] > 2, (18, 22, 28), 10 * S),
+        (lambda e: e[9] == 0 and e[7] == 0 and e[11] <= 2, (150, 160, 176), 5 * S),
+        (lambda e: e[9] == 0 and e[7] == 0 and e[11] > 2, (196, 204, 216), 7 * S),
         (lambda e: e[7] == 1, (40, 30, 10), 11 * S),
         (lambda e: e[7] == 1, (205, 164, 78), 7 * S),
     ]

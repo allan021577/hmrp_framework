@@ -24,7 +24,8 @@ Then copy `out/map.jpg`, `out/postals.json` and `out/streets.json` (made by `str
 ```sh
 pip install etcpak
 python3 streets.py roads.npz out/postals.json out/streets.json        # street name placements (also used by the F5 map)
-python3 tiles.py roads.npz out/land.npz out/postals.json out/streets.json tiles/   # 6 tiles of 3072 px + a 128 px overview
+python3 tiles.py roads.npz out/land.npz out/postals.json out/streets.json tiles/ raw/zones.json   # 6 tiles of 3072 px + a 128 px overview
+# gen.py and tiles.py share ocean.py (water) and terrain.py (land: relief from road heights + ground cover by district; cached in out/terrain.npz, delete it after changing terrain.py)
 python3 build_ytd.py tiles/ ../../resources/[hmrp]/hmrp-postalmap/stream out/stream/
 ```
 
