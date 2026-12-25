@@ -6,11 +6,10 @@ version: 1.0.0
 author: HMRP
 description: Custom HMRP roleplay framework - characters, economy, inventory, targeting, banking, appearance, smartphone, with pma-voice for proximity voice and phone calls.
 
+# txAdmin asks for the database details itself (dbHost, dbUsername, dbPassword and dbName are
+# reserved: declaring them here makes txAdmin reject the recipe)
 variables:
-  dbHost: localhost
-  dbUsername: root
-  dbPassword: ""
-  dbName: null
+  recipeVersion: "1.0.0"
 
 tasks:
   # FiveM default resources (chat, sessionmanager, mapmanager, hardcap...)
