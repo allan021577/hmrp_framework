@@ -17,17 +17,32 @@ local function setFuel(veh, value)
     end
 end
 
---- Cars the game places itself (parked in streets and lots) start out known only to this client.
---- Fuel is kept in a state bag the server and other players read, so register the car first.
-local function ensureNetworked(veh)
+--- The server must know the vehicle: fuel lives in a state bag the server and other players read.
+--- Cars the game places itself (parked in streets and lots) may start out known only to this client,
+--- so register those first. The network ID is checked too: NetworkGetEntityIsNetworked alone can
+--- report false for a car the server spawned (garage, dealership).
+local function isSynced(veh)
     if NetworkGetEntityIsNetworked(veh) then return true end
+    local netId = NetworkGetNetworkIdFromEntity(veh)
+    return netId ~= nil and netId ~= 0 and NetworkDoesNetworkIdExist(netId)
+end
+
+local function ensureNetworked(veh)
+    if not veh or not DoesEntityExist(veh) or GetEntityType(veh) ~= 2 then return false end
+    if isSynced(veh) then return true end
     SetEntityAsMissionEntity(veh, true, true)
     NetworkRegisterEntityAsNetworked(veh)
     local t = GetGameTimer() + 1500
-    while not NetworkGetEntityIsNetworked(veh) and GetGameTimer() < t do
+    while not isSynced(veh) and GetGameTimer() < t do
         Wait(50)
     end
-    return NetworkGetEntityIsNetworked(veh)
+    if isSynced(veh) then return true end
+    -- shows in F8: tells us why a car was refused
+    print(('[hmrp-fuel] not synced: entity %s, model %s, plate %s, networked %s, netId %s, mission %s'):format(
+        veh, GetDisplayNameFromVehicleModel(GetEntityModel(veh)), GetVehicleNumberPlateText(veh),
+        tostring(NetworkGetEntityIsNetworked(veh)), tostring(NetworkGetNetworkIdFromEntity(veh)),
+        tostring(IsEntityAMissionEntity(veh))))
+    return false
 end
 
 -- Keep the game's own fuel level in step with the state bag on every client
@@ -54,7 +69,7 @@ CreateThread(function()
         if veh ~= 0 and GetPedInVehicleSeat(veh, -1) == ped then
             if veh ~= lastVeh then
                 lastVeh = veh
-                if Entity(veh).state.fuel == nil and ensureNetworked(veh) then
+                if Entity(veh).state.fuel == nil and isSynced(veh) then
                     TriggerServerEvent('hmrp-fuel:server:init', NetworkGetNetworkIdFromEntity(veh))
                 end
             end
