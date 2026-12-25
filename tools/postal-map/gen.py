@@ -51,7 +51,16 @@ landmask = (np.array(landimg) > 127)
 
 # ---------------------------------------------------------------- base image
 WATER = (14, 20, 30); LAND = (27, 34, 46); SHORE = (40, 52, 68)
-img = np.zeros((H, W, 3), np.uint8); img[:] = WATER
+# ocean: lighter near the shore, deeper further out, with depth contour lines (as on the pause map tiles)
+dist = ndimage.gaussian_filter(ndimage.distance_transform_edt(~landmask) * MPP, 1.5)
+img = np.zeros((H, W, 3), np.float32)
+stops = [0, 120, 450, 1100, 2400]
+cols = np.array([(40, 74, 108), (31, 60, 90), (22, 44, 70), (15, 31, 52), (11, 22, 38)], float)
+for ch in range(3): img[..., ch] = np.interp(dist, stops, cols[:, ch])
+for lv in [60, 160, 320, 560, 900, 1400]:
+    band = np.abs(dist - lv) < MPP * 0.7 * (1 + lv / 900)
+    img[band] = img[band] * 0.72 + np.array((70, 110, 150)) * 0.28
+img = img.astype(np.uint8)
 shore = ndimage.binary_dilation(landmask, iterations=5) & ~landmask
 img[shore] = SHORE; img[landmask] = LAND
 base = Image.fromarray(img)
@@ -61,7 +70,7 @@ for gx in range(int(X0 // 500 * 500), int(X1), 500):
     x, _ = px(gx, 0); g.line([(x, 0), (x, H)], fill=(20, 28, 40) if True else 0, width=1)
 for gy in range(int(Y0 // 500 * 500), int(Y1), 500):
     _, y = px(0, gy); g.line([(0, y), (W, y)], fill=(20, 28, 40), width=1)
-base.paste(Image.fromarray(img), mask=Image.fromarray((landmask * 255).astype(np.uint8)))
+base.paste(Image.fromarray(img), mask=Image.fromarray((~landmask * 255).astype(np.uint8)))
 
 S = 2                                         # supersample roads
 rl = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0)); rd = ImageDraw.Draw(rl)

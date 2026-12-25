@@ -3,7 +3,7 @@ import json, sys, math, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy import ndimage
 
-roads, landf, postalsf, outdir = sys.argv[1:5]
+roads, landf, postalsf, streetsf, outdir = sys.argv[1:6]
 TX0, TY1, M, T = -4140.0, 8400.0, 9000.0 / 6144, 3072      # the game's map texture grid
 S = 2                                                       # supersampling
 E = np.load(roads)['edges']; E = E[E[:, 6] == 0]
@@ -15,6 +15,9 @@ FB = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
 FX = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
 fpost = ImageFont.truetype(FX, 21 * S)
 fzone = ImageFont.truetype(FB, 30 * S)
+STREETS = json.load(open(streetsf))
+FS = '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
+fstreet = {'fwy': ImageFont.truetype(FS, 15 * S), 'major': ImageFont.truetype(FS, 13 * S), 'minor': ImageFont.truetype(FS, 12 * S)}
 
 WATER = (14, 20, 30); LAND = (29, 37, 50); SHORE = (44, 57, 75); GRID = (22, 30, 43)
 
@@ -25,6 +28,16 @@ li = Image.fromarray((land * 255).astype(np.uint8))
 lg = li.transform((AW, AH), Image.AFFINE, (M / CM, 0, (TX0 - LX0) / CM, 0, M / CM, (LY1 - TY1) / CM), Image.BILINEAR)
 lg = lg.filter(ImageFilter.GaussianBlur(12))
 
+# ocean depth: distance from the shore (metres), on a quarter-resolution grid
+Q = 4
+wq = np.asarray(lg.resize((AW // Q, AH // Q), Image.BILINEAR)) <= 127
+dq = ndimage.distance_transform_edt(wq) * Q * M
+dq = ndimage.gaussian_filter(dq, 2)
+DIMG = Image.fromarray(dq.astype(np.float32), mode='F')
+DEPTH_STOPS = [0, 120, 450, 1100, 2400]
+DEPTH_COLS = np.array([(40, 74, 108), (31, 60, 90), (22, 44, 70), (15, 31, 52), (11, 22, 38)], float)
+CONTOURS = [60, 160, 320, 560, 900, 1400]
+
 def render_tile(r, c):
     wx0, wy1 = TX0 + c * T * M, TY1 - r * T * M
     sz = T * S
@@ -32,7 +45,16 @@ def render_tile(r, c):
     g = lg.crop((c * T, r * T, (c + 1) * T, (r + 1) * T)).resize((sz, sz), Image.BILINEAR)
     ga = np.asarray(g) > 127
     shore = ndimage.binary_dilation(ga, iterations=9 * S) & ~ga
-    img = np.zeros((sz, sz, 3), np.uint8); img[:] = WATER; img[shore] = SHORE; img[ga] = LAND
+    dist = np.asarray(DIMG.crop((c * T / Q, r * T / Q, (c + 1) * T / Q, (r + 1) * T / Q)).resize((sz, sz), Image.BILINEAR))
+    img = np.zeros((sz, sz, 3), np.float32)
+    for ch in range(3): img[..., ch] = np.interp(dist, DEPTH_STOPS, DEPTH_COLS[:, ch])
+    # contour lines (lighter, thin)
+    lw = M / S * 1.3
+    for lv in CONTOURS:
+        band = np.abs(dist - lv) < lw * (1 + lv / 900)
+        img[band] = img[band] * 0.72 + np.array((70, 110, 150)) * 0.28
+    img = img.astype(np.uint8)
+    img[shore] = SHORE; img[ga] = LAND
     im = Image.fromarray(img); d = ImageDraw.Draw(im)
     # 500 m grid on land
     grid = Image.new('L', (sz, sz), 0); gd = ImageDraw.Draw(grid)
@@ -61,6 +83,19 @@ def render_tile(r, c):
                 if wdt >= 5 * S:   # round joints
                     rr = wdt / 2 - 1
                     d.ellipse([b[0] - rr, b[1] - rr, b[0] + rr, b[1] + rr], fill=color)
+    # street names
+    for st in STREETS:
+        x, y = px(st['x'], st['y'])
+        if not (-400 < x < sz + 400 and -400 < y < sz + 400): continue
+        f = fstreet[st['k']]
+        bb = d.textbbox((0, 0), st['name'], font=f)
+        w, h = bb[2] - bb[0] + 12 * S, bb[3] - bb[1] + 12 * S
+        lab = Image.new('RGBA', (int(w), int(h)), (0, 0, 0, 0)); ld = ImageDraw.Draw(lab)
+        col = (250, 226, 170) if st['k'] == 'fwy' else (222, 229, 240)
+        ld.text((w / 2, h / 2), st['name'], font=f, anchor='mm', fill=col, stroke_width=3 * S, stroke_fill=(15, 21, 32))
+        lab = lab.rotate(-st['a'], resample=Image.BICUBIC, expand=True)
+        im.paste(lab, (int(x - lab.width / 2), int(y - lab.height / 2)), lab)
+    d = ImageDraw.Draw(im)
     # district names
     taken = []
     for z in sorted(P['zones'], key=lambda z: -z['size']):

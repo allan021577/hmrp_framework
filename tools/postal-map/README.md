@@ -14,7 +14,7 @@ python3 extract.py nodes.json roads.npz
 python3 gen.py roads.npz zones.json out/
 ```
 
-Then copy `out/map.jpg` and `out/postals.json` to `hmrp-postals/html/` and regenerate
+Then copy `out/map.jpg`, `out/postals.json` and `out/streets.json` (made by `streets.py`, below) to `hmrp-postals/html/` and regenerate
 `shared/postals.lua` from `postals.json` (one `{ 'code', x, y },` line per postal).
 
 ## Pause map and minimap textures (hmrp-postalmap)
@@ -23,7 +23,8 @@ Then copy `out/map.jpg` and `out/postals.json` to `hmrp-postals/html/` and regen
 
 ```sh
 pip install etcpak
-python3 tiles.py roads.npz out/land.npz out/postals.json tiles/       # renders 6 tiles of 3072 px + a 128 px overview
+python3 streets.py roads.npz out/postals.json out/streets.json        # street name placements (also used by the F5 map)
+python3 tiles.py roads.npz out/land.npz out/postals.json out/streets.json tiles/   # 6 tiles of 3072 px + a 128 px overview
 python3 build_ytd.py tiles/ ../../resources/[hmrp]/hmrp-postalmap/stream out/stream/
 ```
 

@@ -25,6 +25,7 @@ files {
     'html/app.js',
     'html/map.jpg',
     'html/postals.json',
+    'html/streets.json',
 }
 
 dependency 'hmrp-core'

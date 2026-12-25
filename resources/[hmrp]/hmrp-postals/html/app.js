@@ -9,6 +9,7 @@ const canvas = $('map');
 const ctx = canvas.getContext('2d');
 const img = new Image();
 let D = null;                                  // postals.json
+let STREETS = [];                              // streets.json: { name, x, y, a (degrees), k: fwy | major | minor }
 let byCode = {};
 let me = null;                                 // { x, y, heading, postal, dist, zone, waypoint }
 let units = 'imperial';
@@ -31,6 +32,7 @@ function dist(m) {
 
 const load = Promise.all([
   fetch('postals.json').then((r) => r.json()).then((d) => { D = d; d.postals.forEach((p) => { byCode[p.code] = p; }); }),
+  fetch('streets.json').then((r) => r.json()).then((s) => { STREETS = s; }).catch(() => {}),
   new Promise((ok) => { img.onload = ok; img.src = 'map.jpg'; }),
 ]);
 
@@ -100,6 +102,27 @@ function draw() {
       taken.push({ x, y, w: tw });
       ctx.fillStyle = `rgba(225, 230, 240, ${0.42 * alpha})`;
       ctx.fillText(z.name.toUpperCase(), x, y);
+    }
+  }
+
+  // street names (zoomed in)
+  if (view.s >= 0.95) {
+    const alpha = Math.min(1, (view.s - 0.95) / 0.35);
+    const boxes = [];
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    for (const st of STREETS) {
+      const x = sx(st.x), y = sy(st.y);
+      if (x < -150 || y < -150 || x > w + 150 || y > h + 150) continue;
+      const fs = st.k === 'fwy' ? 12 : 11;
+      ctx.font = `600 ${fs}px Inter, Segoe UI, sans-serif`;
+      const tw = ctx.measureText(st.name).width;
+      const r = st.a * Math.PI / 180, hw = (Math.abs(Math.cos(r)) * tw + Math.abs(Math.sin(r)) * fs) / 2 + 3, hh = (Math.abs(Math.sin(r)) * tw + Math.abs(Math.cos(r)) * fs) / 2 + 3;
+      if (boxes.some((b) => Math.abs(b.x - x) < b.hw + hw && Math.abs(b.y - y) < b.hh + hh)) continue;
+      boxes.push({ x, y, hw, hh });
+      ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.globalAlpha = alpha;
+      ctx.strokeStyle = 'rgba(15, 21, 32, .95)'; ctx.lineWidth = 3; ctx.strokeText(st.name, 0, 0);
+      ctx.fillStyle = st.k === 'fwy' ? '#fae2aa' : '#dee5f0'; ctx.fillText(st.name, 0, 0);
+      ctx.restore();
     }
   }
 
