@@ -33,6 +33,14 @@ tasks:
     ref: 3379e45dcf7aaa8b7651317190c108095a121553
     dest: ./resources/[voice]/pma-voice
 
+  # pma-voice bug fix: its onResourceStop handler reads an undefined variable (radio.lua:157),
+  # which errors whenever a resource that set the radio name getter (hmrp-radio) restarts
+  - action: replace_string
+    mode: literal
+    file: ./resources/[voice]/pma-voice/server/module/radio.lua
+    search: 'local isResource = string\.match\(functionRef, resource\)'
+    replace: 'local isResource = string.match(radioRef, resource)'
+
   # HMRP framework
   - action: download_github
     src: https://github.com/allan021577/hmrp_framework

@@ -1,6 +1,10 @@
 -- Fuel use while driving, pumps and jerry cans.
 
-local function notify(msg, t) HMRP.Functions.Notify(msg, t or 'info') end
+local function notify(msg, t)
+    -- refusals are also printed to F8, so a problem can be traced
+    if t == 'error' then print(('[hmrp-fuel] %s'):format(msg)) end
+    HMRP.Functions.Notify(msg, t or 'info')
+end
 
 local function getFuel(veh)
     local f = Entity(veh).state.fuel
@@ -28,7 +32,10 @@ local function isSynced(veh)
 end
 
 local function ensureNetworked(veh)
-    if not veh or not DoesEntityExist(veh) or GetEntityType(veh) ~= 2 then return false end
+    if not veh or not DoesEntityExist(veh) or GetEntityType(veh) ~= 2 then
+        print(('[hmrp-fuel] not a vehicle: %s (type %s)'):format(tostring(veh), veh and GetEntityType(veh) or 'none'))
+        return false
+    end
     if isSynced(veh) then return true end
     SetEntityAsMissionEntity(veh, true, true)
     NetworkRegisterEntityAsNetworked(veh)
@@ -184,6 +191,7 @@ local function finishPumping(units)
     stopFillAnim()
     if not p or units <= 0 then closeUi() return end
     local ok, msg = HMRP.Functions.AwaitCallback('hmrp-fuel:server:refuel', p.netId, units, p.method)
+    if not ok then print(('[hmrp-fuel] server refused refuel of netId %s: %s'):format(p.netId, tostring(msg))) end
     closeUi()
     notify(msg or (ok and 'Refuelled' or 'Refuel failed'), ok and 'success' or 'error')
 end
