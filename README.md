@@ -20,6 +20,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-crafting` | Crafting for everything except weapons and ammo (they are refused even if added to a recipe). Workbenches at the scrapyards, Parts Benches for mechanics at Benny's and LS Customs, a Recycling Station that breaks items down into materials, and **portable workbenches** players can set up anywhere (saved in the database). A crafting window with categories, search, materials you have and need, tools that are kept, blueprints, quantity up to 10, and **crafting levels** that unlock recipes as you earn XP. Materials are sold at the Hardware Store |
 | `hmrp-idcard` | ID card and licenses: Driver's, Weapon, SAMS, SASP, Pilot, Boat, Hunting and Fishing. Using one shows the card on screen to you and everyone next to you, with **Hailmary RP** and the license name across the top, the holder's photo, name, date of birth, license number, issue and expiry dates, and a stamp when it is expired or revoked. Every new character gets an ID card and a driver's license. Buy, renew and reprint at the City Hall licensing desk; weapon, SAMS and SASP licenses are issued by police and EMS ranks. The boat and aircraft dealers ask for a valid boat or pilot license |
 | `hmrp-postals` | 646 postal codes (100 to 745) placed along the real road network, numbered south to north. The HUD shows your nearest postal next to the street name. `/postal 245` sets a waypoint (it clears itself when you arrive), `/postal` alone clears it. **F5** opens the postal map: a full map of the island with every postal, district names, your position and heading, your waypoint, search, and click-a-postal-to-route |
+| `hmrp-postalmap` | The same postal codes drawn on the game's own pause menu map and minimap, in the HMRP dark map style with district names. Drag and drop: stop it to get the original GTA map back |
 | `hmrp-ui` | UI library for every script: notifications, progress bars and circles (with animations, props and control locks), a radial menu (with a built-in Vehicle menu), context menus, alert and input dialogs, text UI prompts and skill checks. Hides the game's own notification feed, help box and HUD text. The framework's notifications and progress bars use it |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
@@ -360,6 +361,7 @@ exports['hmrp-hud']:IsBelted()
 
 - The postal codes, the map image and the district labels are generated from GTA V's road network by `tools/postal-map` (see its README to regenerate them, for example with different spacing).
 - Distances on the HUD and the map follow `Config.Units`.
+- `hmrp-postalmap` puts the same postals on the pause menu map and the minimap. Its textures are built by `tools/postal-map` too, so after regenerating the postals rebuild them as well, or the pause map shows the old codes.
 
 ```lua
 -- client

@@ -45,6 +45,7 @@ lab, n = ndimage.label(land)
 sizes = ndimage.sum(land, lab, range(1, n + 1))
 for i, s_ in enumerate(sizes, 1):
     if s_ * CM * CM < 2.0e6: land[lab == i] = False
+np.savez_compressed(f'{outdir}/land.npz', land=land, cm=CM, x0=X0, y1=Y1)
 landimg = Image.fromarray((land * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR).filter(ImageFilter.GaussianBlur(6))
 landmask = (np.array(landimg) > 127)
 
@@ -129,7 +130,7 @@ for z in zs:
     best = max(z['Bounds'], key=lambda b: (b['Maximum']['X']-b['Minimum']['X'])*(b['Maximum']['Y']-b['Minimum']['Y']))
     w = best['Maximum']['X']-best['Minimum']['X']; h = best['Maximum']['Y']-best['Minimum']['Y']
     cx = (best['Maximum']['X']+best['Minimum']['X'])/2; cy = (best['Maximum']['Y']+best['Minimum']['Y'])/2
-    if not (X0 < cx < X1 and Y0 < cy < Y1) or z['DisplayName'] in ('', 'NULL'): continue
+    if not (X0 < cx < X1 and Y0 < cy < Y1) or not z['DisplayName'] or z['DisplayName'] == 'NULL': continue
     zl.append({'name': z['DisplayName'], 'x': round(cx), 'y': round(cy), 'size': round(math.sqrt(w*h))})
 print('zones', len(zl))
 json.dump({'bounds': [X0, X1, Y0, Y1], 'mpp': MPP, 'width': W, 'height': H, 'postals': postals, 'zones': zl},

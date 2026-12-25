@@ -17,6 +17,21 @@ python3 gen.py roads.npz zones.json out/
 Then copy `out/map.jpg` and `out/postals.json` to `hmrp-postals/html/` and regenerate
 `shared/postals.lua` from `postals.json` (one `{ 'code', x, y },` line per postal).
 
+## Pause map and minimap textures (hmrp-postalmap)
+
+`gen.py` also writes `out/land.npz`. Then:
+
+```sh
+pip install etcpak
+python3 tiles.py roads.npz out/land.npz out/postals.json tiles/       # renders 6 tiles of 3072 px + a 128 px overview
+python3 build_ytd.py tiles/ ../../resources/[hmrp]/hmrp-postalmap/stream out/stream/
+```
+
+`build_ytd.py` uses the existing `minimap_*.ytd` files only as a layout (one DXT5 texture per file),
+replaces all their pixels, and writes the new files to `out/stream/`. Copy those back into
+`hmrp-postalmap/stream/`. The game's texture grid is fixed: 2 columns x 3 rows of 3072 px
+(`minimap_ROW_COL`), covering x -4140 to 4860 and y -5100 to 8400 (1.465 m per pixel).
+
 Tuning in `gen.py`:
 - spacing: `r = np.clip(520 - ..., 170, 520)`: 170 m apart in dense streets, up to 520 m in the countryside
 - numbering: 300 m bands from south to north, west to east inside a band, starting at 100
