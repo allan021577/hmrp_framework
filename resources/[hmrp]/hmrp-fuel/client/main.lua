@@ -17,6 +17,19 @@ local function setFuel(veh, value)
     end
 end
 
+--- Cars the game places itself (parked in streets and lots) start out known only to this client.
+--- Fuel is kept in a state bag the server and other players read, so register the car first.
+local function ensureNetworked(veh)
+    if NetworkGetEntityIsNetworked(veh) then return true end
+    SetEntityAsMissionEntity(veh, true, true)
+    NetworkRegisterEntityAsNetworked(veh)
+    local t = GetGameTimer() + 1500
+    while not NetworkGetEntityIsNetworked(veh) and GetGameTimer() < t do
+        Wait(50)
+    end
+    return NetworkGetEntityIsNetworked(veh)
+end
+
 -- Keep the game's own fuel level in step with the state bag on every client
 AddStateBagChangeHandler('fuel', nil, function(bagName, _, value)
     if type(value) ~= 'number' then return end
@@ -41,7 +54,7 @@ CreateThread(function()
         if veh ~= 0 and GetPedInVehicleSeat(veh, -1) == ped then
             if veh ~= lastVeh then
                 lastVeh = veh
-                if Entity(veh).state.fuel == nil and NetworkGetEntityIsNetworked(veh) then
+                if Entity(veh).state.fuel == nil and ensureNetworked(veh) then
                     TriggerServerEvent('hmrp-fuel:server:init', NetworkGetNetworkIdFromEntity(veh))
                 end
             end
@@ -100,6 +113,9 @@ end
 local function closestVehicle()
     local ped = PlayerPedId()
     local c = GetEntityCoords(ped)
+    -- the car you just got out of, if it's in reach
+    local last = GetVehiclePedIsIn(ped, true)
+    if last ~= 0 and DoesEntityExist(last) and #(GetEntityCoords(last) - c) <= Config.VehicleDistance then return last end
     local best, bestDist
     for _, veh in ipairs(GetGamePool('CVehicle')) do
         local d = #(GetEntityCoords(veh) - c)
@@ -125,7 +141,7 @@ local function openPump(dockVeh)
     local veh = dockVeh or closestVehicle()
     if not veh then return notify('Park a vehicle next to the pump', 'error') end
     if (Config.ClassUsage[GetVehicleClass(veh)] or 1.0) <= 0 then return notify('This vehicle does not use fuel', 'error') end
-    if not NetworkGetEntityIsNetworked(veh) then return notify('You cannot refuel this vehicle', 'error') end
+    if not ensureNetworked(veh) then return notify('You cannot refuel this vehicle', 'error') end
     local pd = exports['hmrp-core']:GetPlayerData()
     SetNuiFocus(true, true)
     SendNUIMessage({
@@ -299,7 +315,8 @@ RegisterNetEvent('hmrp-fuel:client:useCan', function(slot)
         local ped = PlayerPedId()
         if IsPedInAnyVehicle(ped, false) then return notify('Get out of the vehicle first', 'error') end
         local veh = closestVehicle()
-        if not veh or not NetworkGetEntityIsNetworked(veh) then return notify('No vehicle nearby', 'error') end
+        if not veh then return notify('No vehicle nearby', 'error') end
+        if not ensureNetworked(veh) then return notify('You cannot refuel this vehicle', 'error') end
         if getFuel(veh) >= 99.5 then return notify('The tank is already full', 'error') end
         playFillAnim(veh)
         local t = GetGameTimer() + Config.JerryCan.time
