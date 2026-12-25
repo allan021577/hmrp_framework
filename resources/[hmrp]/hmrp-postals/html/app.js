@@ -80,7 +80,7 @@ function draw() {
   if (!open || !D) return;
   const w = W(), h = H();
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#0e141e'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#0f203e'; ctx.fillRect(0, 0, w, h);
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, view.x, view.y, w / view.s, h / view.s, 0, 0, w, h);
 

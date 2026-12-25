@@ -51,18 +51,15 @@ landmask = (np.array(landimg) > 127)
 
 # ---------------------------------------------------------------- base image
 WATER = (14, 20, 30); LAND = (27, 34, 46); SHORE = (40, 52, 68)
-# ocean: lighter near the shore, deeper further out, with depth contour lines (as on the pause map tiles)
+# ocean (shared style with the pause map textures, see ocean.py)
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import ocean
 dist = ndimage.gaussian_filter(ndimage.distance_transform_edt(~landmask) * MPP, 1.5)
-img = np.zeros((H, W, 3), np.float32)
-stops = [0, 120, 450, 1100, 2400]
-cols = np.array([(40, 74, 108), (31, 60, 90), (22, 44, 70), (15, 31, 52), (11, 22, 38)], float)
-for ch in range(3): img[..., ch] = np.interp(dist, stops, cols[:, ch])
-for lv in [60, 160, 320, 560, 900, 1400]:
-    band = np.abs(dist - lv) < MPP * 0.7 * (1 + lv / 900)
-    img[band] = img[band] * 0.72 + np.array((70, 110, 150)) * 0.28
+ne, nt = ocean.noise_for(W, H, X0, Y1, MPP)
+img = ocean.colorize(dist, ne, nt, MPP)
 img = img.astype(np.uint8)
 shore = ndimage.binary_dilation(landmask, iterations=5) & ~landmask
-img[shore] = SHORE; img[landmask] = LAND
+img[landmask] = LAND
 base = Image.fromarray(img)
 # subtle grid every 500 m
 g = ImageDraw.Draw(base)

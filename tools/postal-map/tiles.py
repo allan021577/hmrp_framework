@@ -34,9 +34,8 @@ wq = np.asarray(lg.resize((AW // Q, AH // Q), Image.BILINEAR)) <= 127
 dq = ndimage.distance_transform_edt(wq) * Q * M
 dq = ndimage.gaussian_filter(dq, 2)
 DIMG = Image.fromarray(dq.astype(np.float32), mode='F')
-DEPTH_STOPS = [0, 120, 450, 1100, 2400]
-DEPTH_COLS = np.array([(40, 74, 108), (31, 60, 90), (22, 44, 70), (15, 31, 52), (11, 22, 38)], float)
-CONTOURS = [60, 160, 320, 560, 900, 1400]
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import ocean
 
 def render_tile(r, c):
     wx0, wy1 = TX0 + c * T * M, TY1 - r * T * M
@@ -46,15 +45,10 @@ def render_tile(r, c):
     ga = np.asarray(g) > 127
     shore = ndimage.binary_dilation(ga, iterations=9 * S) & ~ga
     dist = np.asarray(DIMG.crop((c * T / Q, r * T / Q, (c + 1) * T / Q, (r + 1) * T / Q)).resize((sz, sz), Image.BILINEAR))
-    img = np.zeros((sz, sz, 3), np.float32)
-    for ch in range(3): img[..., ch] = np.interp(dist, DEPTH_STOPS, DEPTH_COLS[:, ch])
-    # contour lines (lighter, thin)
-    lw = M / S * 1.3
-    for lv in CONTOURS:
-        band = np.abs(dist - lv) < lw * (1 + lv / 900)
-        img[band] = img[band] * 0.72 + np.array((70, 110, 150)) * 0.28
+    ne, nt = ocean.noise_for(sz, sz, wx0, wy1, M / S)
+    img = ocean.colorize(dist, ne, nt, M / S)
     img = img.astype(np.uint8)
-    img[shore] = SHORE; img[ga] = LAND
+    img[ga] = LAND
     im = Image.fromarray(img); d = ImageDraw.Draw(im)
     # 500 m grid on land
     grid = Image.new('L', (sz, sz), 0); gd = ImageDraw.Draw(grid)
