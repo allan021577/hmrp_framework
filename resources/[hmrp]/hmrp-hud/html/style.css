@@ -31,6 +31,8 @@ svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width:
 .needle { position: absolute; left: 50%; top: 0; width: 2px; height: 10px; background: var(--accent); transform: translateX(-50%); }
 .street { margin-top: 3px; font-size: 15px; font-weight: 700; display: flex; gap: 8px; align-items: baseline; white-space: nowrap; }
 .street b { color: #fbbf24; font-size: 15px; min-width: 22px; text-align: right; }
+.postal { align-self: center; background: #f5c04a; color: #14110a; font-size: 12px; font-weight: 800; letter-spacing: .03em; padding: 2px 7px; border-radius: 6px; text-shadow: none; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.postal::before { content: 'POSTAL '; font-size: 9px; opacity: .7; }
 .cross { color: var(--muted); font-weight: 600; font-size: 13px; }
 .cross:not(:empty)::before { content: '/ '; }
 .zone { font-size: 12px; color: var(--muted); font-weight: 600; }

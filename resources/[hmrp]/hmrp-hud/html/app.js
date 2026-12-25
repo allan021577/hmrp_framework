@@ -108,6 +108,8 @@ function tick(d) {
     $('street').textContent = loc.street;
     $('cross').textContent = loc.cross || '';
     $('zone').textContent = loc.zone || '';
+    $('postal').textContent = loc.postal || '';
+    $('postal').classList.toggle('hidden', !loc.postal);
   }
 
   const veh = d.vehicle;

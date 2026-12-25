@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HMRP Postal Map</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app hidden">
+    <div class="panel">
+      <aside class="side">
+        <div class="brand">
+          <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></div>
+          <div><b id="server">Hailmary RP</b><small>Postal Map</small></div>
+        </div>
+
+        <section class="card here">
+          <label>You are at</label>
+          <div class="big"><span id="here-code">---</span><small id="here-dist"></small></div>
+          <div id="here-zone" class="zone"></div>
+        </section>
+
+        <section class="card">
+          <label for="search">Find a postal</label>
+          <div class="search"><input id="search" maxlength="4" inputmode="numeric" placeholder="e.g. 245" autocomplete="off"><button id="go" class="btn primary">Route</button></div>
+          <div id="found" class="found"></div>
+        </section>
+
+        <section class="card">
+          <label>Waypoint</label>
+          <div id="wp" class="wp">None set</div>
+          <button id="clear" class="btn ghost hidden">Clear waypoint</button>
+        </section>
+
+        <section class="card legend">
+          <div><i class="lg fwy"></i>Freeway</div>
+          <div><i class="lg major"></i>Main road</div>
+          <div><i class="lg minor"></i>Street</div>
+          <div><i class="lg trail"></i>Dirt road</div>
+          <div><i class="lg postal">245</i>Postal</div>
+        </section>
+
+        <div class="keys">
+          <span><kbd>Scroll</kbd> zoom</span><span><kbd>Drag</kbd> move</span>
+          <span><kbd>Click</kbd> postal to route</span><span><kbd>Esc</kbd> close</span>
+        </div>
+      </aside>
+
+      <main class="view">
+        <canvas id="map"></canvas>
+        <div class="tools">
+          <button id="me" class="tool" title="Center on me"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg></button>
+          <button id="all" class="tool" title="Whole map"><svg viewBox="0 0 24 24"><path d="M3 5v14h18V5H3zm16 12H5V7h14v10zM7 9h4v2H7zm0 4h7v2H7z"/></svg></button>
+          <button id="zin" class="tool" title="Zoom in">+</button>
+          <button id="zout" class="tool" title="Zoom out">&minus;</button>
+        </div>
+        <div id="tip" class="tip hidden"></div>
+        <button id="close" class="close" title="Close (Esc)">&times;</button>
+      </main>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

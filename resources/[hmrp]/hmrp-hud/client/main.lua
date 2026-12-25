@@ -1,4 +1,4 @@
--- Player HUD: status, money, job, voice/radio, compass & street. Vehicle data comes from vehicle.lua.
+-- Player HUD: status, money, job, voice/radio, compass, street & postal. Vehicle data comes from vehicle.lua.
 
 Settings = {}
 HudVisible = false
@@ -46,7 +46,10 @@ local function locationInfo(ped)
     local zone = GetLabelText(GetNameOfZone(c.x, c.y, c.z))
     if zone == 'NULL' then zone = '' end
     local heading = (360.0 - GetGameplayCamRot(2).z) % 360.0
+    local postal
+    if GetResourceState('hmrp-postals') == 'started' then postal = exports['hmrp-postals']:GetPostal() end
     return {
+        postal = postal,
         heading = heading,
         dir = DIRS[math.floor((heading + 22.5) / 45.0) % 8 + 1],
         street = street,
