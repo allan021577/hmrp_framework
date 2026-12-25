@@ -41,7 +41,10 @@ AddEventHandler('onResourceStart', function(res) if res == 'hmrp-inventory' then
 ---------------------------------------------------------------------------
 local function xpOf(src)
     local p = HMRP.Functions.GetPlayer(src)
-    return p and tonumber(p.Functions.GetMetadata('craftingxp')) or 0
+    if not p then return 0 end
+    -- a nil from another resource arrives as no value at all, which tonumber() rejects
+    local xp = p.Functions.GetMetadata('craftingxp')
+    return tonumber(xp) or 0
 end
 
 local function levelFor(xp)

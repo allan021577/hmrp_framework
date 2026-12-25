@@ -20,4 +20,14 @@ if not IsDuplicityVersion() then
     function HMRP.Functions.GetPlayerData()
         return exports['hmrp-core']:GetPlayerData()
     end
+
+    --- Client: runs fn(target) once hmrp-target is running, whatever the start order.
+    --- Defined here, in *your* resource: an exports table handed over from hmrp-core arrives
+    --- empty (its methods don't survive being passed between resources).
+    function HMRP.Functions.WhenTargetReady(fn)
+        CreateThread(function()
+            while GetResourceState('hmrp-target') ~= 'started' do Wait(500) end
+            fn(exports['hmrp-target'])
+        end)
+    end
 end
