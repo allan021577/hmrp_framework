@@ -176,6 +176,7 @@ RegisterNetEvent('hmrp-vehiclekeys:server:lockpickStart', function(netId)
     local veh = vehicleFromNet(netId)
     if veh and Inv:HasItem(src, Config.Lockpick.item) and distanceTo(src, veh) <= Config.Lockpick.distance + 2.0 then
         picking[src] = { veh = veh, started = GetGameTimer() }
+        TriggerEvent('hmrp-vehiclekeys:lockpicking', src, veh)     -- hmrp-dispatch may report it
     end
 end)
 
@@ -207,6 +208,7 @@ RegisterNetEvent('hmrp-vehiclekeys:server:hotwire', function(netId)
     local now = os.time()
     if lastHotwire[src] and now - lastHotwire[src] < Config.Hotwire.cooldown then return end
     lastHotwire[src] = now
+    TriggerEvent('hmrp-vehiclekeys:hotwiring', src, veh)           -- hmrp-dispatch may report it
     -- the client only asks; the server rolls the chance
     if math.random(100) <= Config.Hotwire.chance then
         Entity(veh).state:set('hotwired', true, true)

@@ -24,6 +24,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-postalmap` | The same postal codes drawn on the game's own pause menu map and minimap, in the HMRP dark map style with district names. Drag and drop: stop it to get the original GTA map back |
 | `hmrp-weather` | Server-controlled weather and time: everyone sees the same sky, and GTA's own random weather is switched off. Weather changes on its own every 15–30 minutes in believable steps (clouds build before rain, storms ease into clearing) with a smooth 45-second transition, a synced clock (GTA speed, slower, or the server's real time), a snow season with tyre and footprint tracks, blackouts, and weather and time remembered across restarts |
 | `hmrp-loadscreen` | Loading screen: Hailmary RP logo (`html/logo.webp`) and neon theme, staff team card (name, position, picture, role), live loading progress, rotating tips, rules, controls, the player's name and player count, optional background slides or video and music (`html/config.js`, files in `html/media`). Stays up until character select opens |
+| `hmrp-dispatch` | Police and EMS dispatch: detects gunshots, fights, carjacking, lockpicking and hotwiring (when a local witnesses it), with the suspect's gender and description, their vehicle (colour, model, plate or part of it), direction, street and postal. Alert cards, map blips, respond key, recent calls list, `/911`, `/311`, panic button, officer down. Other scripts can raise any alert |
 | `hmrp-ui` | UI library for every script: notifications, progress bars and circles (with animations, props and control locks), a radial menu (with a built-in Vehicle menu), context menus, alert and input dialogs, text UI prompts and skill checks. Hides the game's own notification feed, help box and HUD text. The framework's notifications and progress bars use it |
 | `hmrp-target` | Third-eye targeting (hold **Left ALT**) for global peds, vehicles, objects and players, plus models, specific entities, and sphere or box zones |
 | `hmrp-example` | A template in `[custom]` that shows how to write your own scripts against the framework |
@@ -68,6 +69,10 @@ What the recipe does:
 | `/whisper` `/shout` | Say something to players within 3 m / 40 m |
 | `/looc` `/ooc` | Local (20 m) or global out of character chat. Plain text in chat is local OOC |
 | `/pm [id] [message]` `/r` | Private message a player, reply to the last one |
+| `/911 [message]` `/911a` `/311` | Call emergency services (your location is sent), anonymously, or the non-emergency line |
+| `G` (police / EMS) | Respond to the newest dispatch call: sets a waypoint and tells other units you are going |
+| `Page Up` or `/dispatch` | Recent dispatch calls, with respond and waypoint buttons. `/dispatchmute` hides alert cards |
+| `/panic` | Panic button (on-duty police and EMS) |
 | `/ad` `/report` | Post an advert to everyone ($100 from the bank), send a report to online staff |
 | `/clear` `/chatmode` | Clear your chat; chat window when closed: `auto` (fades), `always` or `off` |
 | `F1` | Phone (or use the phone item). `Esc` puts it away; you can keep walking while it's open |
@@ -386,6 +391,34 @@ exports['hmrp-postals']:GetPostal(source)              -- a player's nearest pos
 exports['hmrp-postals']:GetNearestPostal(coords)
 exports['hmrp-postals']:GetPostalCoords('245')         -- vector3 or nil
 ```
+
+### Dispatch
+
+- Alert types, codes, priorities, blips, who receives them and cooldowns are in `hmrp-dispatch/shared/config.lua` (`Config.Alerts`). Store, bank, jewelry, ATM and house robberies, drug sales, drug labs, explosions, reckless driving and suspicious persons are already set up for future scripts.
+- Automatic detection, its chances, witnesses, quiet zones (gun ranges) and the job types that are never reported (on-duty police) are in `Config.Detect`, `Config.RequireWitness`, `Config.QuietZones` and `Config.ExemptJobTypes`.
+- A detected crime is only reported if a local is close enough to see or hear it. Police and EMS see the alert only while on duty.
+
+```lua
+-- client (the player doing the crime): describes them automatically
+exports['hmrp-dispatch']:Alert('storerobbery', {
+    message = 'Silent alarm at 24/7 Innocence Blvd',
+    coords = vector3(25.7, -1347.3, 29.5),   -- optional, within 150 m (default: where the player is)
+    fields = { { label = 'Store', value = '24/7 #4' } },
+    witness = false,                          -- true: only if a local sees it
+})
+exports['hmrp-dispatch']:GetSuspect()         -- { gender, description = {...}, weapon, vehicle = { model, color, plate, class }, street, direction }
+
+-- server: any alert type (also ones clients may not send)
+exports['hmrp-dispatch']:CreateAlert({
+    type = 'bankrobbery', source = src,       -- or coords = vector3(...) without a suspect
+    message = 'Vault alarm', suspect = true, witness = false,
+    -- optional: code, title, priority (1-3), blip = { sprite, colour, scale, radius, time }, jobs = { 'sasp' }, jobTypes = { 'leo' }, fields
+})
+exports['hmrp-dispatch']:GetAlerts()          -- recent alerts (for an MDT)
+AddEventHandler('hmrp-dispatch:server:alertCreated', function(alert) end)
+```
+
+A new kind of alert only needs an entry in `Config.Alerts` (`client = true` if a client script sends it).
 
 ### Fuel
 

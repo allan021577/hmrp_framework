@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stack"></div>
+
+  <div id="list" class="hidden">
+    <div class="panel">
+      <div class="head">
+        <div><h2>Dispatch</h2><small>Recent calls</small></div>
+        <div class="actions"><button id="muteBtn" class="btn ghost"></button><button id="closeBtn" class="btn ghost">Close</button></div>
+      </div>
+      <div class="split">
+        <div id="calls"></div>
+        <div id="detail"></div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
