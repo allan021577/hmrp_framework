@@ -64,3 +64,19 @@ function HMRP.Functions.Revive(src, coords)
 end
 
 exports('Revive', HMRP.Functions.Revive)
+
+-- txAdmin "Heal" (one player, or everyone with id -1): its own heal only restores health, which does
+-- nothing for a downed player (they are kept at full health in the dead animation), so revive them.
+AddEventHandler('txAdmin:events:healedPlayer', function(data)
+    local id = type(data) == 'table' and tonumber(data.id)
+    if not id then return end
+    local function heal(src)
+        local p = HMRP.Functions.GetPlayer(src)
+        if p and p.PlayerData.metadata.isDead then HMRP.Functions.Revive(src) end
+    end
+    if id == -1 then
+        for src in pairs(HMRP.Players) do heal(src) end
+    else
+        heal(id)
+    end
+end)
