@@ -37,6 +37,11 @@ Config.Services = {
     { job = 'taxi',      label = 'Taxi',      icon = 'car',     color = '#eab308' },
 }
 Config.ServiceCooldown = 30         -- seconds between requests per player
+-- Requests to these jobs go to hmrp-dispatch (alert cards, blips, respond key) instead of the
+-- phone's own list, as the dispatch alert type named here. Without hmrp-dispatch running they
+-- stay in the phone.
+Config.DispatchServices = { sasp = 'phonepolice', sams = 'phoneems' }
+Config.ApproxLocation = 150         -- metres: a call without shared location is placed roughly within this
 Config.ServiceKeep = 25             -- recent requests kept per job (in memory)
 
 -- Social feed ----------------------------------------------------------------

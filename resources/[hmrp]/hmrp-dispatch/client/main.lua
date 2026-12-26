@@ -15,7 +15,7 @@ local function forUi(alert)
         id = alert.id, code = alert.code, title = alert.title, priority = alert.priority, message = alert.message,
         postal = alert.postal, street = (alert.suspect and alert.suspect.street) or StreetAt(c),
         distance = math.floor(#(pos - c)), time = alert.time, suspect = alert.suspect, fields = alert.fields,
-        responders = alert.responders,
+        responders = alert.responders, subject = alert.subject,
     }
 end
 

@@ -1,11 +1,12 @@
 Config = {}
 
 -- Who receives what. An alert goes to on-duty players whose job is in `jobs`, or whose job
--- type (hmrp-core/shared/jobs.lua) is in `jobTypes`. These are the defaults; each alert can
--- set its own.
-Config.Police = { jobTypes = { 'leo' } }
-Config.EMS = { jobTypes = { 'ems' } }
-Config.Emergency = { jobTypes = { 'leo', 'ems' } }
+-- type (hmrp-core/shared/jobs.lua) is in `jobTypes`. San Andreas State Police (sasp) get police
+-- calls, SAMS (sams) get medical calls, both get the ones that need both. A future police or
+-- EMS job with the same type gets them too.
+Config.Police    = { jobs = { 'sasp' },         jobTypes = { 'leo' } }
+Config.EMS       = { jobs = { 'sams' },         jobTypes = { 'ems' } }
+Config.Emergency = { jobs = { 'sasp', 'sams' }, jobTypes = { 'leo', 'ems' } }
 
 Config.AlertTime = 9            -- seconds an alert card stays on screen
 Config.MaxOnScreen = 4
@@ -66,8 +67,28 @@ Config.Alerts = {
                      blip = { sprite = 526, colour = 1, scale = 1.3, radius = 0, time = 300 }, client = false, cooldown = 0 },
     panic        = { code = '10-99', title = 'Panic Button',           priority = 1, recipients = Config.Emergency,
                      blip = { sprite = 526, colour = 1, scale = 1.3, radius = 0, time = 300 }, client = false, cooldown = 0 },
+
+    -- Phone calls (Services app in hmrp-phone)
+    phonepolice  = { code = '911',   title = 'Call for State Police',  priority = 2, recipients = Config.Police,
+                     blip = { sprite = 280, colour = 3, scale = 1.0, radius = 0, time = 300 }, client = false, cooldown = 0, subject = 'Caller' },
+    phoneems     = { code = '911',   title = 'Call for EMS',           priority = 2, recipients = Config.EMS,
+                     blip = { sprite = 280, colour = 1, scale = 1.0, radius = 0, time = 300 }, client = false, cooldown = 0, subject = 'Caller' },
+
+    -- Medical (SAMS) -----------------------------------------------------------------------
+    -- Person down: police are added when it looks like a crime (shot, stabbed, beaten, run over)
+    persondown   = { code = '10-52', title = 'Person Down',            priority = 1, recipients = Config.EMS,
+                     blip = { sprite = 153, colour = 1, scale = 1.1, radius = 0, time = 300 }, client = true, cooldown = 60, subject = 'Patient',
+                     policeCauses = { gunshot = true, stabbing = true, assault = true, hitbyvehicle = true, explosion = true } },
+    vehiclecrash = { code = '10-50', title = 'Vehicle Collision',      priority = 2, recipients = Config.Emergency,
+                     blip = { sprite = 380, colour = 1, scale = 1.0, radius = 0, time = 240 }, client = true, cooldown = 90, subject = 'Driver' },
     injured      = { code = '10-52', title = 'Injured Person',         priority = 2, recipients = Config.EMS,
-                     blip = { sprite = 153, colour = 1, scale = 1.0, radius = 0, time = 300 }, client = true, cooldown = 120 },
+                     blip = { sprite = 153, colour = 1, scale = 1.0, radius = 0, time = 300 }, client = true, cooldown = 120, subject = 'Patient' },
+    medical      = { code = '10-52', title = 'Medical Emergency',      priority = 2, recipients = Config.EMS,
+                     blip = { sprite = 153, colour = 1, scale = 1.0, radius = 0, time = 300 }, client = true, cooldown = 120, subject = 'Patient' },
+    overdose     = { code = '10-52', title = 'Possible Overdose',      priority = 1, recipients = Config.EMS,
+                     blip = { sprite = 153, colour = 1, scale = 1.0, radius = 0, time = 300 }, client = true, cooldown = 120, subject = 'Patient' },
+    fire         = { code = '10-70', title = 'Fire',                   priority = 1, recipients = Config.Emergency,
+                     blip = { sprite = 436, colour = 1, scale = 1.1, radius = 60.0, time = 300 }, client = true, cooldown = 120 },
 
     -- Ready for future crime scripts --------------------------------------------------------
     storerobbery   = { code = '10-90', title = 'Store Robbery',        priority = 1, recipients = Config.Police,
@@ -112,6 +133,13 @@ Config.Detect = {
     vehicletheft = { enabled = true, chance = 70 },  -- lockpicking a car (hmrp-vehiclekeys)
     hotwire = { enabled = true, chance = 30 },       -- hotwiring (hmrp-vehiclekeys)
     officerDown = true,                              -- on-duty police / EMS going down
+    -- Medical: also reported for on-duty police and EMS (they still need an ambulance)
+    persondown = { enabled = true, chance = 85, exemptDuty = false },  -- a player goes down (not police / EMS: they send officer down)
+    vehiclecrash = {
+        enabled = true, chance = 70, exemptDuty = false,
+        minSpeed = 80,            -- km/h before the impact
+        speedLoss = 0.55,         -- lost at least this share of the speed in one hit
+    },
 }
 
 -- No automatic alerts in these areas (gun ranges, boxing ring...)

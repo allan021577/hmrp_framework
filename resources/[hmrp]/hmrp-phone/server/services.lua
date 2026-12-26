@@ -76,6 +76,25 @@ PhoneCallback('hmrp-phone:server:serviceRequest', function(src, job, message, sh
     local wait, left = OnCooldown(src, 'service', Config.ServiceCooldown)
     if wait then return false, ('Wait %ds before sending another request'):format(left) end
     if #responders(job) == 0 then return false, ('No %s available right now'):format(service.label) end
+
+    -- State Police and EMS calls go through dispatch
+    local dispatchType = Config.DispatchServices and Config.DispatchServices[job]
+    if dispatchType and GetResourceState('hmrp-dispatch') == 'started' then
+        local pos = GetEntityCoords(GetPlayerPed(src))
+        local opts = {
+            type = dispatchType, source = src, caller = src, suspect = false, message = message,
+            fields = { { label = 'Caller', value = name }, { label = 'Phone', value = number } },
+        }
+        if not shareLocation then
+            local r, a = math.random() * Config.ApproxLocation, math.random() * math.pi * 2
+            opts.coords = vector3(pos.x + math.cos(a) * r, pos.y + math.sin(a) * r, pos.z)
+            opts.blip = { radius = Config.ApproxLocation * 1.4 }
+            opts.fields[3] = { label = 'Location', value = 'Approximate: the caller did not share it' }
+        end
+        exports['hmrp-dispatch']:CreateAlert(opts)
+        return true, ('Your call was sent to %s'):format(service.label)
+    end
+
     SendServiceAlert(job, {
         number = number,
         name = name,

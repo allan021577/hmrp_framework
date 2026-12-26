@@ -18,7 +18,7 @@ function rows(a) {
   const r = [];
   const s = a.suspect;
   if (s) {
-    if (s.gender) r.push(['Suspect', s.gender]);
+    if (s.gender) r.push([a.subject || 'Suspect', s.gender]);
     if (s.description && s.description.length) r.push(['Looks', s.description.join(', ')]);
     if (s.weapon) r.push(['Armed', `Possibly armed with ${s.weapon}`]);
     if (s.vehicle) {

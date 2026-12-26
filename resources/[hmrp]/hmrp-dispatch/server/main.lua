@@ -9,6 +9,7 @@
 --       suspect = true,                 -- describe the source's character (default true when source is set)
 --       witness = false,                -- only report if a local saw it (default false for script alerts)
 --       vehicle = netId,                -- describe this vehicle instead of the one the suspect is in
+--       caller = src,                   -- told when the first unit responds
 --       -- optional overrides: code, title, priority, blip = {...}, jobs = {'sasp'}, jobTypes = {'leo'}, fields = { {label, value} }
 --   })
 --   exports['hmrp-dispatch']:GetAlerts()       -- recent alerts (for an MDT)
@@ -19,6 +20,14 @@ local byId = {}
 local nextId = 1
 local cooldowns = {}        -- [src] = { [type] = os.time() }
 local pending = {}          -- [token] = { src, alert, done }
+local callers = {}          -- [alert id] = src of whoever called it in (told when a unit responds)
+
+-- What happened to a downed player (sent by their client), as the card shows it
+local CAUSES = {
+    gunshot = 'Gunshot wound', stabbing = 'Stab wound', assault = 'Beaten / assault', hitbyvehicle = 'Hit by a vehicle',
+    crash = 'Vehicle collision', fall = 'Fall', drowning = 'Drowning', burns = 'Burns', explosion = 'Explosion',
+    animal = 'Animal attack', unknown = 'Unconscious, cause unknown',
+}
 
 local function trim(s, n)
     if s == nil then return nil end
@@ -92,7 +101,8 @@ local function deliver(alert)
     alerts[#alerts + 1] = alert
     byId[alert.id] = alert
     while #alerts > Config.History do
-        byId[table.remove(alerts, 1).id] = nil
+        local old = table.remove(alerts, 1)
+        byId[old.id], callers[old.id] = nil, nil
     end
     for _, src in ipairs(recipients(alert)) do
         TriggerClientEvent('hmrp-dispatch:client:alert', src, alert)
@@ -142,6 +152,7 @@ local function newAlert(opts)
         jobTypes = opts.jobTypes or (not opts.jobs and rec.jobTypes) or nil,
         time = os.time(),
         responders = {},
+        subject = def.subject or 'Suspect',          -- how the card labels the person described
     }
     nextId = nextId + 1
     if type(opts.fields) == 'table' then
@@ -191,6 +202,7 @@ function CreateAlert(opts)
     local alert = newAlert(opts)
     alert.coords = { x = coords.x + 0.0, y = coords.y + 0.0, z = (coords.z or 0.0) + 0.0 }
     alert.postal = opts.postal
+    if tonumber(opts.caller) then callers[alert.id] = tonumber(opts.caller) end
 
     local wantSuspect = src ~= nil and opts.suspect ~= false
     local wantWitness = src ~= nil and opts.witness == true and Config.RequireWitness
@@ -215,9 +227,11 @@ RegisterNetEvent('hmrp-dispatch:server:clientAlert', function(kind, data)
     if not def or not def.client then return end
     if not Player(src) then return end
     data = type(data) == 'table' and data or {}
-    local detected = Config.Detect[kind] ~= nil and data.detected == true
+    local det = Config.Detect[kind]
+    local detected = type(det) == 'table' and data.detected == true
     if detected then
-        if not Config.Detect[kind].enabled or isExempt(src) then return end
+        if not det.enabled then return end
+        if det.exemptDuty ~= false and isExempt(src) then return end
     end
     if onCooldown(src, kind, def.cooldown) then return end
 
@@ -234,6 +248,14 @@ RegisterNetEvent('hmrp-dispatch:server:clientAlert', function(kind, data)
     local alert = newAlert({ type = kind, message = data.message, fields = data.fields })
     alert.coords = { x = coords.x, y = coords.y, z = coords.z }
     if data.suspect ~= false then alert.suspect = cleanSuspect(data.suspectInfo) end
+    -- injuries: what happened, and police too when it looks like a crime
+    local cause = CAUSES[data.cause] and data.cause or nil
+    if cause then
+        table.insert(alert.fields, 1, { label = 'Injury', value = CAUSES[cause] })
+        if def.policeCauses and def.policeCauses[cause] then
+            alert.jobs, alert.jobTypes = Config.Emergency.jobs, Config.Emergency.jobTypes
+        end
+    end
     deliver(alert)
 end)
 
@@ -282,6 +304,10 @@ RegisterNetEvent('hmrp-dispatch:server:respond', function(id)
     local unit = ('%s %s'):format(p.PlayerData.job.gradeLabel or '', p.PlayerData.charinfo.lastname):gsub('^%s+', '')
     for _, r in ipairs(alert.responders) do if r == unit then return end end
     alert.responders[#alert.responders + 1] = unit
+    local caller = callers[alert.id]
+    if #alert.responders == 1 and caller and Player(caller) then
+        HMRP.Functions.Notify(caller, ('%s (%s) is responding to your call'):format(unit, p.PlayerData.job.label), 'success', 8000)
+    end
     for _, s in ipairs(recipients(alert)) do
         TriggerClientEvent('hmrp-dispatch:client:update', s, alert.id, alert.responders)
     end
@@ -313,7 +339,7 @@ local function call(src, args, kind, anonymous)
     else
         fields[1] = { label = 'Caller', value = 'Anonymous' }
     end
-    CreateAlert({ type = kind, source = src, suspect = false, message = msg, fields = fields })
+    CreateAlert({ type = kind, source = src, suspect = false, message = msg, fields = fields, caller = not anonymous and src or nil })
     notify(src, kind == 'call311' and 'Your call was passed to the non-emergency line' or 'Your 911 call was sent', 'success')
 end
 
