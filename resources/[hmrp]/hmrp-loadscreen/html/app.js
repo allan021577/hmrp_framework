@@ -23,12 +23,36 @@
     document.documentElement.style.setProperty('--accent', C.accent);
     document.documentElement.style.setProperty('--accent-rgb', `${n >> 16}, ${(n >> 8) & 255}, ${n & 255}`);
   }
-  $('name').textContent = C.serverName || 'Hailmary';
-  $('tag').textContent = C.serverTag || 'RP';
+  const logo = $('logo');
+  const title = `${C.serverName || 'Hailmary'} ${C.serverTag || 'RP'}`;
+  logo.alt = title;
+  if (C.logo) logo.src = C.logo;
+  logo.addEventListener('error', () => { logo.outerHTML = `<h1 class="logo-text">${esc(title)}</h1>`; });
   $('tagline').textContent = C.tagline || '';
   $('rules').innerHTML = (C.rules || []).map((r) => `<li>${esc(r)}</li>`).join('');
   $('keys').innerHTML = (C.keybinds || []).map(([k, l]) => `<div><kbd>${esc(k)}</kbd>${esc(l)}</div>`).join('');
   $('links').innerHTML = (C.links || []).map((l) => `<span><i class="ic" data-ic="${esc(l.icon)}"></i>${esc(l.label)}</span>`).join('');
+
+  // Staff team
+  const hexRgb = (hex) => { const n = parseInt(String(hex || '').replace('#', ''), 16); return isNaN(n) ? '255, 255, 255' : `${n >> 16}, ${(n >> 8) & 255}, ${n & 255}`; };
+  const initials = (n) => String(n || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  const staff = C.staff || [];
+  if (!staff.length) $('staffCard').remove();
+  else {
+    const row = (m) => `<div class="member">
+        <div class="avatar">${m.avatar ? `<img src="${esc(m.avatar)}" alt="" data-i="${esc(initials(m.name))}">` : `<span>${esc(initials(m.name))}</span>`}</div>
+        <div class="who"><b>${esc(m.name)}</b><small>${esc(m.position)}</small></div>
+        ${m.role ? `<span class="role" style="--rc:${hexRgb((C.roleColors || {})[m.role] || C.accent)}">${esc(m.role)}</span>` : ''}
+      </div>`;
+    const box = $('staff');
+    box.innerHTML = staff.map(row).join('');
+    if (staff.length > 4) {               // loop: second copy, scroll half the height
+      box.innerHTML += staff.map(row).join('');
+      box.style.setProperty('--dur', `${staff.length * 3.5}s`);
+      box.classList.add('scroll');
+    }
+    box.querySelectorAll('.avatar img').forEach((img) => img.addEventListener('error', () => { img.outerHTML = `<span>${img.dataset.i}</span>`; }));
+  }
 
   // Who's connecting (from server.lua's deferrals.handover)
   const h = window.nuiHandoverData || {};
@@ -70,7 +94,7 @@
     W = cv.width = innerWidth; H = cv.height = innerHeight;
     dots = Array.from({ length: Math.round(W * H / 22000) }, () => ({
       x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .4,
-      vx: (Math.random() - .5) * .15, vy: -Math.random() * .35 - .05, a: Math.random() * .6 + .2,
+      vx: (Math.random() - .5) * .15, vy: -Math.random() * .35 - .05, a: Math.random() * .6 + .2, c: Math.random() < .5,
     }));
   };
   resize(); addEventListener('resize', resize);
@@ -80,7 +104,7 @@
       d.x += d.vx; d.y += d.vy;
       if (d.y < -5) { d.y = H + 5; d.x = Math.random() * W; }
       ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(210, 200, 255, ${d.a})`; ctx.fill();
+      ctx.fillStyle = d.c ? `rgba(255, 120, 230, ${d.a})` : `rgba(140, 240, 255, ${d.a})`; ctx.fill();
     }
     requestAnimationFrame(frame);
   })();

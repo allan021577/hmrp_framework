@@ -3,7 +3,8 @@ window.LS_CONFIG = {
   serverName: 'Hailmary',
   serverTag: 'RP',
   tagline: 'Serious roleplay in San Andreas',
-  accent: '#7c5cff',              // same purple as hmrp-ui
+  logo: 'logo.webp',              // html/logo.webp (swap the file to change it)
+  accent: '#ff2bd6',              // neon magenta, from the logo
 
   // Links shown at the bottom (text only: players can't click out of the game)
   links: [
@@ -37,6 +38,25 @@ window.LS_CONFIG = {
     'Value your life. Act as you would if this were real.',
   ],
   tipSeconds: 7,
+
+  // Staff team card. avatar: an image in html/media/staff (square works best), or leave it ''
+  // to show initials. role: a short tag; its colour comes from roleColors below.
+  // More than 4 members scroll automatically.
+  staff: [
+    { name: 'Staff Name', position: 'Server Owner',      role: 'Owner',     avatar: '' },
+    { name: 'Staff Name', position: 'Co-Owner',          role: 'Owner',     avatar: '' },
+    { name: 'Staff Name', position: 'Head of Staff',     role: 'Admin',     avatar: '' },
+    { name: 'Staff Name', position: 'Lead Developer',    role: 'Developer', avatar: '' },
+    { name: 'Staff Name', position: 'Senior Moderator',  role: 'Moderator', avatar: '' },
+    { name: 'Staff Name', position: 'Support',           role: 'Support',   avatar: '' },
+  ],
+  roleColors: {
+    Owner: '#ffae1a',
+    Admin: '#ff2bd6',
+    Developer: '#22e5ff',
+    Moderator: '#8b3dff',
+    Support: '#34d399',
+  },
 
   rules: [
     'No random deathmatch or vehicle deathmatch',

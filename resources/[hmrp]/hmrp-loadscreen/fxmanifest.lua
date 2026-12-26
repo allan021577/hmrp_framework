@@ -19,5 +19,7 @@ files {
     'html/style.css',
     'html/config.js',
     'html/app.js',
+    'html/logo.webp',
     'html/media/*',
+    'html/media/staff/*',
 }

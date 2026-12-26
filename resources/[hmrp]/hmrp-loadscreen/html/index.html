@@ -20,15 +20,8 @@
   <main>
     <header>
       <div class="brand">
-        <div class="mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>
-            <path d="M32 4 56 16v18c0 13-10 22-24 26C18 56 8 47 8 34V16z" fill="none" stroke="url(#g)" stroke-width="3"/>
-            <path d="M22 20v24M42 20v24M22 32h20" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/></svg>
-        </div>
-        <div>
-          <h1><span id="name">Hailmary</span> <em id="tag">RP</em></h1>
-          <p id="tagline"></p>
-        </div>
+        <img id="logo" src="logo.webp" alt="Hailmary RP">
+        <p id="tagline"></p>
       </div>
       <div class="welcome" id="welcome"></div>
     </header>
@@ -38,9 +31,13 @@
         <h3><i class="ic" data-ic="shield"></i>Rules</h3>
         <ul id="rules"></ul>
       </div>
-      <div class="card">
+      <div class="card keys-card">
         <h3><i class="ic" data-ic="keyboard"></i>Controls</h3>
         <div id="keys"></div>
+      </div>
+      <div class="card staff" id="staffCard">
+        <h3><i class="ic" data-ic="users"></i>Staff team</h3>
+        <div class="staffwrap"><div id="staff"></div></div>
       </div>
     </section>
 
