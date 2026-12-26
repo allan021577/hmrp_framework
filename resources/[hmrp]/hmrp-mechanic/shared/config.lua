@@ -1,6 +1,9 @@
 Config = {}
 
-Config.Job = 'cruisincraftsman'   -- the business that runs these shops (hmrp-core/shared/jobs.lua)
+-- Default business for a shop or station that doesn't name one. Each shop below says which job owns it:
+-- its employees work there, its society account pays for parts and gets the money, and its boss
+-- manages staff from the shop's office. Any job in hmrp-core/shared/jobs.lua can own shops.
+Config.Job = 'cruisincraftsman'
 
 -- Grades (hmrp-core/shared/jobs.lua): 0 Apprentice, 1 Mechanic, 2 Senior Mechanic, 3 Owner (boss)
 Config.Grades = {
@@ -18,6 +21,7 @@ Config.Grades = {
 Config.Shops = {
     bennys = {
         label = "Benny's Original Motor Works",
+        job = 'cruisincraftsman',
         blip = { coords = vector3(-205.70, -1310.60, 31.30), sprite = 446, colour = 5, scale = 0.8 },
         duty = vector3(-200.50, -1314.70, 31.10),
         office = vector3(-196.70, -1318.40, 31.10),     -- tablet: business, parts orders
@@ -37,6 +41,7 @@ Config.Shops = {
     },
     lscburton = {
         label = 'Los Santos Customs Burton',
+        job = 'cruisincraftsman',
         blip = { coords = vector3(-337.40, -136.90, 39.00), sprite = 72, colour = 5, scale = 0.8 },
         duty = vector3(-347.20, -133.30, 39.00),
         office = vector3(-345.00, -128.80, 39.00),
@@ -53,19 +58,40 @@ Config.Shops = {
         },
         dyno = vector4(-337.40, -136.90, 38.60, 70.0),
     },
+    -- LS Customs garage on Route 68, Harmony. The bay is the well-known spot; the other points are
+    -- estimates around it: stand on each one in game, use /coords and correct them.
+    sandyshores = {
+        label = 'Sandy Shores Motors',
+        job = 'sandyshoresmotors',
+        blip = { coords = vector3(1175.04, 2640.21, 37.75), sprite = 446, colour = 47, scale = 0.8 },
+        duty = vector3(1187.20, 2636.40, 38.40),
+        office = vector3(1188.40, 2641.20, 38.40),
+        stash = vector3(1186.10, 2647.10, 37.80),
+        locker = vector3(1182.60, 2648.40, 37.80),
+        bays = {
+            { coords = vector3(1175.04, 2640.21, 37.40), radius = 6.0 },
+            { coords = vector3(1182.00, 2640.50, 37.40), radius = 4.5 },
+        },
+        garage = { point = vector3(1196.60, 2652.80, 37.80), spawn = vector4(1202.40, 2650.20, 37.60, 0.0) },
+        pickup = vector3(1189.60, 2633.60, 38.40),
+        lifts = {
+            { coords = vector4(1182.00, 2640.50, 37.40, 0.0), control = vector3(1184.90, 2643.10, 37.80) },
+        },
+        dyno = vector4(1175.04, 2640.21, 37.40, 0.0),
+    },
 }
 
--- Self-service (only works while no mechanic is on duty)
+-- Self-service (only works while none of that shop's business are on duty)
 Config.SelfService = {
     enabled = true,
     markup = 1.35,              -- prices x this
     repairTo = 70,              -- worn parts are brought up to this % (body and engine fully)
     customs = true,             -- allow upgrades/paint at the shops' bays
-    -- extra repair-only stations around the map
+    -- extra repair-only stations around the map: usable while none of `job`'s mechanics are on duty,
+    -- and the money goes to that job's society account
     stations = {
-        { label = 'Sandy Shores Repairs', coords = vector3(1175.00, 2640.00, 37.80), radius = 6.0 },
-        { label = 'Paleto Bay Repairs',   coords = vector3(110.80, 6626.50, 31.80),  radius = 6.0 },
-        { label = 'La Mesa Repairs',      coords = vector3(731.80, -1088.90, 22.20), radius = 6.0 },
+        { label = 'Paleto Bay Repairs',   coords = vector3(110.80, 6626.50, 31.80),  radius = 6.0, job = 'sandyshoresmotors' },
+        { label = 'La Mesa Repairs',      coords = vector3(731.80, -1088.90, 22.20), radius = 6.0, job = 'cruisincraftsman' },
     },
 }
 

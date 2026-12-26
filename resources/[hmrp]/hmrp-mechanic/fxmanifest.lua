@@ -10,6 +10,7 @@ version '2.0.0'
 shared_scripts {
     '@hmrp-core/import.lua',
     'shared/config.lua',
+    'shared/business.lua',
     'shared/parts.lua',
     'shared/mods.lua',
 }

@@ -41,6 +41,7 @@ Config.Stations = {
     { bench = 'workbench', coords = vec4(2340.40, 3052.10, 48.15, 270.0), blip = { sprite = 566, colour = 47, label = 'Workbench' } },
     { bench = 'mechanic',  coords = vec4(-196.90, -1318.60, 31.10, 0.0) },
     { bench = 'mechanic',  coords = vec4(-321.20, -132.90, 39.00, 250.0) },
+    { bench = 'mechanic',  coords = vec4(1184.20, 2646.20, 37.80, 0.0) },     -- Sandy Shores Motors
 }
 
 -- Portable benches (placed from an item, saved in the database)

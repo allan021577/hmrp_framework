@@ -7,14 +7,18 @@ function MyJob()
     return pd and pd.job
 end
 
-function IsMechanic(minGrade)
+--- On duty at any mechanic business (and at least minGrade). With shopId: only if my business owns that shop.
+function IsMechanic(minGrade, shopId)
     local job = MyJob()
-    return job and job.name == Config.Job and job.onDuty and (job.grade or 0) >= (minGrade or 0) or false
+    if not job or not IsBusiness(job.name) or not job.onDuty or (job.grade or 0) < (minGrade or 0) then return false end
+    return not shopId or ShopJob(shopId) == job.name
 end
 
-function IsStaff()
+--- Works for a mechanic business (on or off duty). With shopId: that shop's business.
+function IsStaff(shopId)
     local job = MyJob()
-    return job and job.name == Config.Job or false
+    if not job or not IsBusiness(job.name) then return false end
+    return not shopId or ShopJob(shopId) == job.name
 end
 
 function InBay(coords)
@@ -245,10 +249,11 @@ function SelfServiceRepair(veh)
 end
 
 local function jobVehicleNearGarage(entity)
-    if Entity(entity).state.jobVehicle ~= Config.Job then return false end
+    local job = MyJob()
+    if not job or Entity(entity).state.jobVehicle ~= job.name then return false end
     local pos = GetEntityCoords(entity)
-    for _, shop in pairs(Config.Shops) do
-        if #(pos - shop.garage.point) < 25.0 then return true end
+    for id, shop in pairs(Config.Shops) do
+        if ShopJob(id) == job.name and #(pos - shop.garage.point) < 25.0 then return true end
     end
     return false
 end
@@ -262,7 +267,7 @@ HMRP.Functions.WhenTargetReady(function(target)
                     name = ('mechanic_%s_%s'):format(id, p.key), coords = c, radius = 1.2,
                     options = { {
                         name = 'mechanic_' .. p.key, label = p.label, icon = p.icon, distance = 2.5,
-                        canInteract = function() return IsStaff() end,
+                        canInteract = function() return IsStaff(id) end,
                         onSelect = function() p.action(id) end,
                     } },
                 })
@@ -313,7 +318,7 @@ CreateThread(function()
                 for id, shop in pairs(Config.Shops) do
                     for _, p in ipairs(points) do
                         local c = pointCoords(shop, p.key)
-                        if c and #(pos - c) < 1.8 then
+                        if c and IsStaff(id) and #(pos - c) < 1.8 then
                             sleep = 0
                             HMRP.Functions.DrawText3D(c, '[E] ' .. p.label)
                             if IsControlJustReleased(0, 38) then p.action(id) end

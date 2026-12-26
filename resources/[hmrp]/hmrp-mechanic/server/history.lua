@@ -102,7 +102,7 @@ function InvoiceCitizen(src, citizenid, amount, reason)
     if amount <= 0 or not citizenid or GetResourceState('hmrp-banking') ~= 'started' then return false end
     local job, p = Job(src)
     if not p then return false end
-    exports['hmrp-banking']:CreateInvoice(citizenid, math.floor(amount), reason, Config.Job,
+    exports['hmrp-banking']:CreateInvoice(citizenid, math.floor(amount), reason, BusinessOf(src) or Config.Job,
         ('%s (%s)'):format(PlayerName(src), job.label), nil, p.PlayerData.citizenid)
     return true
 end

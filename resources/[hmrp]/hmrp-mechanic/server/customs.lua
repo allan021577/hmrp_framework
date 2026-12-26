@@ -3,14 +3,20 @@
 
 local function playerName(p) return ('%s %s'):format(p.PlayerData.charinfo.firstname, p.PlayerData.charinfo.lastname) end
 
---- 'mechanic' (on duty, in a bay) or 'self' (no mechanics on duty), or nil + reason
+--- 'mechanic' (on duty, in a bay of their own business) or 'self' (none of the shop's mechanics on duty),
+--- or nil + reason
 local function customsMode(src, veh)
     local shopId = BayAt(GetEntityCoords(veh))
     if not shopId then return nil, 'Bring the vehicle into a bay at the shop' end
     if DistanceTo(src, veh) > 8.0 then return nil, 'Get closer to the vehicle' end
-    if IsMechanic(src) then return 'mechanic', shopId end
+    if IsMechanic(src, nil, shopId) then return 'mechanic', shopId end
+    local shopJob = ShopJob(shopId)
+    if IsMechanic(src) then
+        local def = HMRP.Shared.Jobs[shopJob]
+        return nil, ('This bay belongs to %s'):format(def and def.label or Config.Shops[shopId].label)
+    end
     if not Config.SelfService.enabled or not Config.SelfService.customs then return nil, 'Ask a mechanic' end
-    if MechanicsOnDuty() > 0 then return nil, 'A mechanic is on duty: ask them, or call on your phone' end
+    if MechanicsOnDuty(shopJob) > 0 then return nil, 'A mechanic is on duty here: ask them, or call on your phone' end
     return 'self', shopId
 end
 
@@ -28,7 +34,7 @@ MechCallback('hmrp-mechanic:server:customsOpen', function(src, netId)
         cash = p.Functions.GetMoney('cash'),
         bank = p.Functions.GetMoney('bank'),
         partsCost = Config.PartsCost,
-        balance = mode == 'mechanic' and (HMRP.Functions.GetSocietyBalance(Config.Job) or 0) or nil,
+        balance = mode == 'mechanic' and (HMRP.Functions.GetSocietyBalance(job.name) or 0) or nil,
         customers = {},
     }
     if mode == 'mechanic' then
@@ -80,7 +86,7 @@ MechCallback('hmrp-mechanic:server:customsFinish', function(src, netId, cart, pr
         local price = math.floor(total * Config.SelfService.markup)
         if payment.method ~= 'cash' and payment.method ~= 'bank' then return false, 'Choose how to pay' end
         if not p.Functions.RemoveMoney(payment.method, price, 'self-service-customs') then return false, 'You cannot afford it' end
-        HMRP.Functions.AddSocietyMoney(Config.Job, price, ('Self-service upgrades %s'):format(plate))
+        HMRP.Functions.AddSocietyMoney(ShopJob(shopId), price, ('Self-service upgrades %s'):format(plate))
         saveProps(veh, props)
         TriggerEvent('hmrp-mechanic:server:customised', src, plate, cart, price)
         return true, ('Paid $%s'):format(HMRP.Shared.CommaValue(price))
@@ -88,7 +94,7 @@ MechCallback('hmrp-mechanic:server:customsFinish', function(src, netId, cart, pr
 
     -- mechanic: the shop pays for the parts, the customer gets an invoice
     local parts = math.floor(total * Config.PartsCost)
-    if not SocietyCharge(parts, ('Parts for %s'):format(plate)) then
+    if not SocietyCharge(parts, ('Parts for %s'):format(plate), job.name) then
         return false, ('The shop cannot afford the parts ($%s)'):format(HMRP.Shared.CommaValue(parts))
     end
     local msg = ('Installed. Parts: $%s from the shop account'):format(HMRP.Shared.CommaValue(parts))
@@ -97,7 +103,7 @@ MechCallback('hmrp-mechanic:server:customsFinish', function(src, netId, cart, pr
         if cp and GetResourceState('hmrp-banking') == 'started' then
             local senderName = ('%s (%s)'):format(playerName(p), job.label)
             exports['hmrp-banking']:CreateInvoice(cp.PlayerData.citizenid, total, ('Vehicle work on %s'):format(plate),
-                Config.Job, senderName, nil, p.PlayerData.citizenid)
+                job.name, senderName, nil, p.PlayerData.citizenid)
             msg = ('Installed. %s was sent an invoice for $%s'):format(playerName(cp), HMRP.Shared.CommaValue(total))
         end
     end

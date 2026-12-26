@@ -42,10 +42,12 @@ local function occupied(veh)
 end
 
 --- The shop the player is at (within 80 m of its blip)
+--- The shop the player is at (within 80 m). Mechanics only get their own business's shops.
 local function shopNear(src)
     local pos = PedCoords(src)
+    local biz = BusinessOf(src)
     for id, shop in pairs(Config.Shops) do
-        if #(pos - shop.blip.coords) <= 80.0 then return id, shop end
+        if (not biz or ShopJob(id) == biz) and #(pos - shop.blip.coords) <= 80.0 then return id, shop end
     end
     return nil
 end
@@ -86,6 +88,7 @@ end
 MechCallback('hmrp-mechanic:server:lift', function(src, shopId, index)
     if not IsMechanic(src) then return false, 'You need to be an on-duty mechanic' end
     local shop = Config.Shops[shopId]
+    if shop and not IsMechanic(src, nil, shopId) then return false, 'That is not your shop\'s lift' end
     local lift = shop and shop.lifts and shop.lifts[tonumber(index) or 0]
     if not lift then return false end
     if #(PedCoords(src) - lift.control) > 3.0 then return false, 'Use the lift controls' end
@@ -193,6 +196,7 @@ MechCallback('hmrp-mechanic:server:bookIn', function(src, netId, notes, props, l
     if not veh or DistanceTo(src, veh) > 6.0 then return false, 'Get closer to the vehicle' end
     local shopId = BayAt(GetEntityCoords(veh))
     if not shopId then return false, 'Bring the vehicle into a shop bay' end
+    if not IsMechanic(src, Config.Grades.workOrders, shopId) then return false, 'That is not one of your shop\'s bays' end
     if occupied(veh) then return false, 'Everyone has to get out first' end
     if Entity(veh).state.lifted then return false, 'Lower the lift first' end
     local plate = PlateOf(veh)

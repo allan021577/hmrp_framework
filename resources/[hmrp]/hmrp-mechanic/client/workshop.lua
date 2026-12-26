@@ -209,7 +209,7 @@ HMRP.Functions.WhenTargetReady(function(target)
                 name = ('mechanic_lift_%s_%d'):format(id, i), coords = lift.control, radius = 1.0,
                 options = { {
                     name = 'mechanic_lift', label = 'Raise / lower lift', icon = 'fas fa-up-down', distance = 2.0,
-                    canInteract = function() return IsMechanic() end,
+                    canInteract = function() return IsMechanic(nil, id) end,
                     onSelect = function() useLift(id, i) end,
                 } },
             })
@@ -233,7 +233,10 @@ HMRP.Functions.WhenTargetReady(function(target)
         },
         {
             name = 'mechanic:bookin', label = 'Book in (work order)', icon = 'fas fa-clipboard-list', distance = 3.0,
-            canInteract = function(entity) return IsMechanic(Config.Grades.workOrders) and InBay(GetEntityCoords(entity)) ~= nil end,
+            canInteract = function(entity)
+                local bay = InBay(GetEntityCoords(entity))
+                return bay ~= nil and IsMechanic(Config.Grades.workOrders, bay)
+            end,
             onSelect = function(data) BookIn(data.entity) end,
         },
         {
@@ -261,7 +264,7 @@ CreateThread(function()
         if GetResourceState('hmrp-target') ~= 'started' and not UiView and exports['hmrp-core']:IsLoggedIn() then
             local pos = GetEntityCoords(PlayerPedId())
             for id, shop in pairs(Config.Shops) do
-                if IsMechanic() then
+                if IsMechanic(nil, id) then
                     for i, lift in ipairs(shop.lifts or {}) do
                         if #(pos - lift.control) < 1.5 then
                             sleep = 0

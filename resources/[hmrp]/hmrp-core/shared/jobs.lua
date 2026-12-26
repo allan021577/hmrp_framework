@@ -49,7 +49,7 @@ Jobs = {
             [4] = { label = 'Chief',     salary = 1900, isBoss = true, bankAuth = true },
         },
     },
-    -- Runs Benny's and LS Customs Burton in hmrp-mechanic (Config.Job there)
+    -- Owns Benny's and LS Customs Burton in hmrp-mechanic (shop `job` in its config)
     cruisincraftsman = {
         label = 'Cruisin Craftsman',
         type = 'mechanic',
@@ -63,6 +63,7 @@ Jobs = {
             [4] = { label = 'Owner',         salary = 950, isBoss = true, bankAuth = true },
         },
     },
+    -- Owns the Sandy Shores Motors shop in hmrp-mechanic
     sandyshoresmotors = {
         label = 'Sandy Shores Motors',
         type = 'mechanic',

@@ -42,13 +42,26 @@ function Job(src)
     return p and p.PlayerData.job, p
 end
 
-function IsMechanic(src, minGrade)
+--- The mechanic business the player works for (on or off duty), or nil
+function BusinessOf(src)
     local job = Job(src)
-    return job and job.name == Config.Job and job.onDuty and (job.grade or 0) >= (minGrade or 0) or false
+    return job and IsBusiness(job.name) and job.name or nil
 end
 
-function MechanicsOnDuty()
-    return #HMRP.Functions.GetPlayersByJob(Config.Job, true)
+--- On duty at any mechanic business (and at least minGrade). With shopId: only if their business owns that shop.
+function IsMechanic(src, minGrade, shopId)
+    local job = Job(src)
+    if not job or not IsBusiness(job.name) or not job.onDuty or (job.grade or 0) < (minGrade or 0) then return false end
+    if shopId and ShopJob(shopId) ~= job.name then return false end
+    return true
+end
+
+--- On-duty mechanics of one business, or of every business when job is nil
+function MechanicsOnDuty(job)
+    if job then return #HMRP.Functions.GetPlayersByJob(job, true) end
+    local n = 0
+    for name in pairs(Businesses) do n = n + #HMRP.Functions.GetPlayersByJob(name, true) end
+    return n
 end
 
 function VehicleFromNet(netId)
@@ -78,20 +91,22 @@ function BayAt(coords)
     return nil
 end
 
+--- Is this a shop bay or a self-service station? Returns true and the job that owns it.
 function StationAt(coords)
     local id = BayAt(coords)
-    if id then return true end
+    if id then return true, ShopJob(id) end
     for _, s in ipairs(Config.SelfService.stations) do
-        if #(coords - s.coords) <= s.radius + 2.0 then return true end
+        if #(coords - s.coords) <= s.radius + 2.0 then return true, s.job or Config.Job end
     end
     return false
 end
 
-function NearShopPoint(src, key, dist)
+--- The shop whose `key` point (duty, office, garage...) the player is at. With job: only that job's shops.
+function NearShopPoint(src, key, dist, job)
     local pos = PedCoords(src)
     for id, shop in pairs(Config.Shops) do
         local c = shop[key]
-        if c and #(pos - (c.point or c)) <= (dist or 3.0) then return id, shop end
+        if c and (not job or ShopJob(id) == job) and #(pos - (c.point or c)) <= (dist or 3.0) then return id, shop end
     end
     return nil
 end
@@ -103,9 +118,10 @@ function ApplyOnOwner(veh, what, fallbackSrc)
     if target then TriggerClientEvent('hmrp-mechanic:client:applyFix', target, NetworkGetNetworkIdFromEntity(veh), what) end
 end
 
-function SocietyCharge(amount, reason)
+--- Takes money from a business's society account (the business of `job`, default Config.Job)
+function SocietyCharge(amount, reason, job)
     if amount <= 0 then return true end
-    return HMRP.Functions.RemoveSocietyMoney(Config.Job, amount, reason)
+    return HMRP.Functions.RemoveSocietyMoney(job or Config.Job, amount, reason)
 end
 
 ---------------------------------------------------------------------------
@@ -337,10 +353,14 @@ end
 
 local function selfServiceCheck(src, veh)
     if not Config.SelfService.enabled then return false, 'Self-service is closed' end
-    if MechanicsOnDuty() > 0 then return false, 'A mechanic is on duty: call them on your phone' end
-    if not StationAt(GetEntityCoords(veh)) then return false, 'Bring the vehicle into a repair bay' end
+    local at, job = StationAt(GetEntityCoords(veh))
+    if not at then return false, 'Bring the vehicle into a repair bay' end
+    if MechanicsOnDuty(job) > 0 then
+        local def = HMRP.Shared.Jobs[job]
+        return false, ('%s has a mechanic on duty: call them on your phone'):format(def and def.label or 'This shop')
+    end
     if DistanceTo(src, veh) > 6.0 then return false, 'Get closer to the vehicle' end
-    return true
+    return true, job
 end
 
 MechCallback('hmrp-mechanic:server:selfQuote', function(src, netId)
@@ -357,12 +377,13 @@ MechCallback('hmrp-mechanic:server:selfRepair', function(src, netId, method)
     if not veh then return false, 'No vehicle' end
     local ok, err = selfServiceCheck(src, veh)
     if not ok then return false, err end
+    local shopJob = err
     if method ~= 'cash' and method ~= 'bank' then return false, 'Choose how to pay' end
     local _, p = Job(src)
     local price = selfRepairQuote(veh)
     if price <= 0 then return false, 'Nothing needs fixing' end
     if not p.Functions.RemoveMoney(method, price, 'self-service-repair') then return false, 'You cannot afford it' end
-    HMRP.Functions.AddSocietyMoney(Config.Job, price, 'Self-service repair')
+    HMRP.Functions.AddSocietyMoney(shopJob, price, 'Self-service repair')
 
     local cond = GetCondition(veh)
     for _, part in ipairs(WearParts) do cond[part] = math.max(cond[part] or 100, Config.SelfService.repairTo) end
@@ -426,8 +447,8 @@ end)
 ---------------------------------------------------------------------------
 local function registerStashes()
     for id, shop in pairs(Config.Shops) do
-        Inv:RegisterStash('mechanic_' .. id, shop.label .. ' - Parts', 60, 400000, shop.stash, Config.Job, false)
-        Inv:RegisterStash('mechanic_locker_' .. id, 'Locker', 20, 60000, shop.locker, Config.Job, true)
+        Inv:RegisterStash('mechanic_' .. id, shop.label .. ' - Parts', 60, 400000, shop.stash, ShopJob(id), false)
+        Inv:RegisterStash('mechanic_locker_' .. id, 'Locker', 20, 60000, shop.locker, ShopJob(id), true)
     end
 end
 CreateThread(registerStashes)
@@ -438,16 +459,17 @@ end)
 RegisterNetEvent('hmrp-mechanic:server:duty', function()
     local src = source
     local job, p = Job(src)
-    if not job or job.name ~= Config.Job then return end
-    if not NearShopPoint(src, 'duty', 4.0) then return end
+    if not job or not IsBusiness(job.name) then return end
+    if not NearShopPoint(src, 'duty', 4.0, job.name) then return Notify(src, ('This is not a %s shop'):format(job.label), 'error') end
     p.Functions.SetDuty(not job.onDuty)
     Notify(src, job.onDuty and 'You are now on duty' or 'You are now off duty', 'success')
 end)
 
 MechCallback('hmrp-mechanic:server:office', function(src)
     local job, p = Job(src)
-    if not job or job.name ~= Config.Job then return nil, 'Staff only' end
-    if not NearShopPoint(src, 'office', 4.0) then return nil, 'Use the computer in the office' end
+    if not job or not IsBusiness(job.name) then return nil, 'Staff only' end
+    if not NearShopPoint(src, 'office', 4.0, job.name) then return nil, ('Use the computer in a %s office'):format(job.label) end
+    local biz = job.name
     local items = Inv:GetItems()
     local catalog = {}
     for _, e in ipairs(PartsCatalog) do
@@ -458,15 +480,16 @@ MechCallback('hmrp-mechanic:server:office', function(src)
         grade = job.grade, gradeLabel = job.gradeLabel, onDuty = job.onDuty, isBoss = job.isBoss,
         canOrder = job.grade >= Config.Grades.orderParts,
         catalog = catalog,
-        balance = HMRP.Functions.GetSocietyBalance(Config.Job) or 0,
+        balance = HMRP.Functions.GetSocietyBalance(biz) or 0,
+        business = job.label,
     }
     if job.isBoss then
         local grades = {}
-        local def = HMRP.Shared.Jobs[Config.Job]
+        local def = HMRP.Shared.Jobs[biz]
         for g, info in pairs(def.grades) do grades[#grades + 1] = { grade = g, label = info.label, isBoss = info.isBoss == true } end
         table.sort(grades, function(a, b) return a.grade < b.grade end)
         data.grades = grades
-        local rows = MySQL.query.await('SELECT citizenid, firstname, lastname, job_grade FROM hmrp_characters WHERE job = ? ORDER BY job_grade DESC, lastname', { Config.Job }) or {}
+        local rows = MySQL.query.await('SELECT citizenid, firstname, lastname, job_grade FROM hmrp_characters WHERE job = ? ORDER BY job_grade DESC, lastname', { biz }) or {}
         local staff = {}
         for _, r in ipairs(rows) do
             local op = HMRP.Functions.GetPlayerByCitizenId(r.citizenid)
@@ -483,7 +506,7 @@ MechCallback('hmrp-mechanic:server:office', function(src)
         local pos = PedCoords(src)
         for _, osrc in ipairs(HMRP.Functions.GetPlayers()) do
             local other = HMRP.Functions.GetPlayer(osrc)
-            if other and osrc ~= src and #(PedCoords(osrc) - pos) <= 5.0 and other.PlayerData.job.name ~= Config.Job then
+            if other and osrc ~= src and #(PedCoords(osrc) - pos) <= 5.0 and other.PlayerData.job.name ~= biz then
                 nearby[#nearby + 1] = { id = osrc, name = ('%s %s'):format(other.PlayerData.charinfo.firstname, other.PlayerData.charinfo.lastname) }
             end
         end
@@ -494,8 +517,8 @@ end)
 
 MechCallback('hmrp-mechanic:server:order', function(src, order)
     local job, p = Job(src)
-    if not job or job.name ~= Config.Job or job.grade < Config.Grades.orderParts then return false, 'You cannot order parts' end
-    if not NearShopPoint(src, 'office', 4.0) then return false, 'Use the computer in the office' end
+    if not job or not IsBusiness(job.name) or job.grade < Config.Grades.orderParts then return false, 'You cannot order parts' end
+    if not NearShopPoint(src, 'office', 4.0, job.name) then return false, 'Use the computer in your shop office' end
     if type(order) ~= 'table' then return false end
     local prices, total, lines = {}, 0, {}
     for _, e in ipairs(PartsCatalog) do prices[e.item] = e.price end
@@ -510,31 +533,32 @@ MechCallback('hmrp-mechanic:server:order', function(src, order)
     for _, l in ipairs(lines) do
         if not Inv:CanCarryItem(src, l[1], l[2]) then return false, 'You cannot carry all of that' end
     end
-    if not SocietyCharge(total, ('Parts order by %s %s'):format(p.PlayerData.charinfo.firstname, p.PlayerData.charinfo.lastname)) then
+    if not SocietyCharge(total, ('Parts order by %s %s'):format(p.PlayerData.charinfo.firstname, p.PlayerData.charinfo.lastname), job.name) then
         return false, 'The shop cannot afford this order'
     end
     for _, l in ipairs(lines) do Inv:AddItem(src, l[1], l[2]) end
-    return true, ('Order delivered: $%s from the shop account'):format(HMRP.Shared.CommaValue(total)), HMRP.Functions.GetSocietyBalance(Config.Job)
+    return true, ('Order delivered: $%s from the shop account'):format(HMRP.Shared.CommaValue(total)), HMRP.Functions.GetSocietyBalance(job.name)
 end)
 
 MechCallback('hmrp-mechanic:server:boss', function(src, action, target, grade)
     local job = Job(src)
-    if not job or job.name ~= Config.Job or not job.isBoss then return false, 'Bosses only' end
-    if not NearShopPoint(src, 'office', 4.0) then return false, 'Use the computer in the office' end
-    local def = HMRP.Shared.Jobs[Config.Job]
+    if not job or not IsBusiness(job.name) or not job.isBoss then return false, 'Bosses only' end
+    if not NearShopPoint(src, 'office', 4.0, job.name) then return false, 'Use the computer in your shop office' end
+    local biz = job.name
+    local def = HMRP.Shared.Jobs[biz]
     grade = tonumber(grade)
 
     if action == 'hire' then
         local tp = HMRP.Functions.GetPlayer(tonumber(target) or -1)
         if not tp or #(PedCoords(tp.PlayerData.source) - PedCoords(src)) > 6.0 then return false, 'They need to be next to you' end
-        tp.Functions.SetJob(Config.Job, 0)
+        tp.Functions.SetJob(biz, 0)
         Notify(tp.PlayerData.source, ('You were hired at %s'):format(def.label), 'success')
         return true, 'Hired'
     end
 
     local cid = tostring(target or '')
     local row = MySQL.single.await('SELECT citizenid, job, job_grade FROM hmrp_characters WHERE citizenid = ?', { cid })
-    if not row or row.job ~= Config.Job then return false, 'Not an employee' end
+    if not row or row.job ~= biz then return false, 'Not an employee' end
     local me = HMRP.Functions.GetPlayer(src)
     if cid == me.PlayerData.citizenid then return false, 'You cannot change your own job here' end
     local tp = HMRP.Functions.GetPlayerByCitizenId(cid)
@@ -547,7 +571,7 @@ MechCallback('hmrp-mechanic:server:boss', function(src, action, target, grade)
         return true, 'Fired'
     elseif action == 'grade' then
         if not grade or not def.grades[grade] or grade >= job.grade then return false, 'You can only promote up to below your own grade' end
-        if tp then tp.Functions.SetJob(Config.Job, grade) Notify(tp.PlayerData.source, ('You are now %s'):format(def.grades[grade].label), 'success')
+        if tp then tp.Functions.SetJob(biz, grade) Notify(tp.PlayerData.source, ('You are now %s'):format(def.grades[grade].label), 'success')
         else MySQL.update.await('UPDATE hmrp_characters SET job_grade = ? WHERE citizenid = ?', { grade, cid }) end
         return true, 'Grade changed'
     end
@@ -561,7 +585,7 @@ local jobVehicles = {}  -- [src] = entity
 
 MechCallback('hmrp-mechanic:server:jobVehicles', function(src)
     local job = Job(src)
-    if not job or job.name ~= Config.Job then return nil, 'Staff only' end
+    if not job or not IsBusiness(job.name) then return nil, 'Staff only' end
     local list = {}
     for _, v in ipairs(Config.JobVehicles) do
         list[#list + 1] = { model = v.model, label = v.label, allowed = job.grade >= v.grade }
@@ -571,9 +595,9 @@ end)
 
 MechCallback('hmrp-mechanic:server:takeVehicle', function(src, model)
     if not IsMechanic(src) then return false, 'Go on duty first' end
-    local _, shop = NearShopPoint(src, 'garage', 5.0)
-    if not shop then return false, 'Use the shop garage' end
     local job = Job(src)
+    local _, shop = NearShopPoint(src, 'garage', 5.0, job.name)
+    if not shop then return false, 'Use your shop\'s garage' end
     local def
     for _, v in ipairs(Config.JobVehicles) do if v.model == model then def = v end end
     if not def or job.grade < def.grade then return false, 'Not available to you' end
@@ -587,7 +611,7 @@ MechCallback('hmrp-mechanic:server:takeVehicle', function(src, model)
     local plate = Config.JobPlatePrefix .. HMRP.Shared.RandomInt(4)
     SetVehicleNumberPlateText(veh, plate)
     Entity(veh).state:set('fuel', 100.0, true)
-    Entity(veh).state:set('jobVehicle', Config.Job, true)
+    Entity(veh).state:set('jobVehicle', job.name, true)
     jobVehicles[src] = veh
     if GetResourceState('hmrp-vehiclekeys') == 'started' then exports['hmrp-vehiclekeys']:GiveTempKeys(src, plate) end
     local ped = GetPlayerPed(src)

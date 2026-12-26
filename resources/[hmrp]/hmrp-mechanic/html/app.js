@@ -312,7 +312,7 @@ function renderTablet() {
   } else if (TB.tab === 'orders' && TB.office) {
     const o = TB.office;
     const total = arr(o.catalog).reduce((s, c) => s + (TB.order[c.item] || 0) * c.price, 0);
-    html = `<div class="balance">Shop account <b>${money(o.balance)}</b></div>
+    html = `<div class="balance">${o.business ? esc(o.business) : 'Shop'} account <b>${money(o.balance)}</b></div>
       ${o.canOrder ? '' : '<div class="est" style="margin:0 0 10px">You need a higher grade to order parts.</div>'}
       <table><tr><th>Part</th><th>Price</th><th>Quantity</th><th style="text-align:right">Subtotal</th></tr>
       ${arr(o.catalog).map((c) => `<tr><td>${esc(c.label)}</td><td>${money(c.price)}</td>
@@ -325,7 +325,7 @@ function renderTablet() {
     const o = TB.office;
     const grades = arr(o.grades);
     const myGrade = o.grade;
-    html = `<div class="balance">Shop account <b>${money(o.balance)}</b> <span style="font-size:12px">· deposits and withdrawals are at the bank</span></div>
+    html = `<div class="balance">${o.business ? esc(o.business) : 'Shop'} account <b>${money(o.balance)}</b> <span style="font-size:12px">· deposits and withdrawals are at the bank</span></div>
       <div class="section">Staff</div>
       <table><tr><th>Name</th><th>Status</th><th>Grade</th><th></th></tr>
       ${arr(o.staff).map((s) => `<tr><td>${esc(s.name)}${s.me ? ' (you)' : ''}</td>

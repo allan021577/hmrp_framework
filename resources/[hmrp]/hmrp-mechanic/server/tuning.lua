@@ -178,8 +178,10 @@ end
 ---------------------------------------------------------------------------
 local function tuningPerms(src, veh)
     local job = Job(src)
-    local grade = job and job.name == Config.Job and job.onDuty and job.grade or -1
-    local inBay = BayAt(GetEntityCoords(veh)) ~= nil
+    local grade = job and IsBusiness(job.name) and job.onDuty and job.grade or -1
+    -- swaps and nitrous need a bay at one of the mechanic's own business's shops
+    local bay = BayAt(GetEntityCoords(veh))
+    local inBay = bay ~= nil and job ~= nil and ShopJob(bay) == job.name
     return {
         tune = grade >= Config.Grades.tuning,
         swap = grade >= Config.Grades.swap and inBay,
@@ -210,7 +212,7 @@ MechCallback('hmrp-mechanic:server:laptopOpen', function(src, netId)
         swaps = swaps,
         labour = Config.Tuning.labour,
         partsCost = Config.PartsCost,
-        balance = HMRP.Functions.GetSocietyBalance(Config.Job) or 0,
+        balance = HMRP.Functions.GetSocietyBalance(BusinessOf(src)) or 0,
         customers = NearbyCustomers(src, veh),
         kits = Inv:GetItemCount(src, Config.Nitrous.kit),
         history = GetHistory(PlateOf(veh) or '', 10),
@@ -239,7 +241,7 @@ MechCallback('hmrp-mechanic:server:laptopSave', function(src, netId, wanted, pay
     local plate = PlateOf(veh) or '?'
     local swapPrice = (swapChanged and wanted.swap) and SwapById[wanted.swap].price or 0
     local parts = math.floor(swapPrice * Config.PartsCost)
-    if parts > 0 and not SocietyCharge(parts, ('Engine for %s'):format(plate)) then
+    if parts > 0 and not SocietyCharge(parts, ('Engine for %s'):format(plate), BusinessOf(src)) then
         return false, ('The shop cannot afford the engine ($%s)'):format(HMRP.Shared.CommaValue(parts))
     end
     local total = swapPrice + (tuneChanged and Config.Tuning.labour or 0)
