@@ -43,7 +43,9 @@ local function photoOf(serverId)
         Wait(0)
     end
     local txd = GetPedheadshotTxdString(handle)
-    return ('https://nui-img/%s/%s'):format(txd, txd), handle
+    -- Headshot slots are reused (pedmugshot_01 ...), so the same URL can hold a different face each
+    -- time: a unique query stops the page from showing a cached photo of someone else.
+    return ('https://nui-img/%s/%s?t=%d'):format(txd, txd, GetGameTimer()), handle
 end
 
 RegisterNetEvent('hmrp-idcard:client:show', function(card, photoId)
