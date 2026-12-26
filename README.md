@@ -10,6 +10,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | `hmrp-appearance` | Character creator (heritage, face, hair, makeup, clothes) that opens for every new character, the look saved per character and shown on the selection screen, clothing stores, barbers and saved outfits |
 | `hmrp-phone` | Smartphone: calls (voice via pma-voice), text messages with location sharing, contacts, mobile banking, a Garage app (locate and valet, with hmrp-garage), a Services app for requesting police/EMS/mechanic/taxi, the *Pulse* social feed, and settings (wallpaper, silent mode, hidden caller ID) |
 | `hmrp-radio` | Handheld radio on pma-voice: channels 1–500 with decimals, job-locked channels for police and EMS, presets, volume, mic clicks, talking animation |
+| `hmrp-chat` | Roleplay chat that replaces the default chat: `/me` and `/do` (also shown above your head), `/try`, `/roll`, `/whisper`, `/shout`, local and global OOC, private messages, paid adverts, reports to staff, a staff channel and announcements. Plain text goes to local OOC. Command suggestions with parameter help, message history, colour-coded message types, and a window that fades when idle. Works with scripts written for the default chat |
 | `hmrp-hud` | HUD: money, job, status rings beside the minimap (health, armour, hunger, thirst, stress, oxygen, voice range), radio channel, compass with street and area, and a vehicle panel with speed, gear, RPM, fuel, engine damage, mileage (odometer saved per plate), seatbelt and lights. Replaces the basic HUD in hmrp-core |
 | `hmrp-fuel` | Fuel use while driving (based on RPM and vehicle class), engine cuts out when empty, refuelling at every gas station pump (cash or bank), jerry cans, `/setfuel` for admins |
 | `hmrp-dealership` | Three dealerships: Puerto del Sol Marine (10 civilian boats) and Los Santos Aviation at LSIA (8 helicopters, 15 planes; no armed, military, police or cargo aircraft), and Premium Deluxe Motorsport with showroom cars and a catalog of 487 vehicles (every car, motorcycle and bicycle up to The Chop Shop, without emergency, military, armoured, weaponised, novelty or job vehicles) with a live 3D preview, stats and colours, timed test drives, buying with cash or bank (the car is delivered outside with a unique plate and a full tank), owned vehicles saved to the database, `/givecar` for admins |
@@ -59,6 +60,14 @@ What the recipe does:
 
 | Key / command | Action |
 |---|---|
+| `T` | Open the chat. Start with `/` to see commands, `Tab` completes, `↑`/`↓` for your last messages, `Page Up`/`Page Down` scroll, `Esc` closes |
+| `/me` `/do` | Describe what your character does / the scene (seen by players within 20 m, and above your head) |
+| `/try` `/roll` | Try an action with a 50% chance, or roll dice (`/roll`, `/roll 20`, `/roll 2d6`) |
+| `/whisper` `/shout` | Say something to players within 3 m / 40 m |
+| `/looc` `/ooc` | Local (20 m) or global out of character chat. Plain text in chat is local OOC |
+| `/pm [id] [message]` `/r` | Private message a player, reply to the last one |
+| `/ad` `/report` | Post an advert to everyone ($100 from the bank), send a report to online staff |
+| `/clear` `/chatmode` | Clear your chat; chat window when closed: `auto` (fades), `always` or `off` |
 | `F1` | Phone (or use the phone item). `Esc` puts it away; you can keep walking while it's open |
 | `TAB` | Inventory (opens the glovebox when you're in a vehicle) |
 | `1`–`5` | Use hotbar slots |
@@ -117,7 +126,7 @@ On the character selection screen, click a character to preview their look. A ne
 Every key can be rebound in **Settings → Key Bindings → FiveM**.
 
 ### Admin commands (need the `hmrp.admin` ACE)
-`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/impound` (sends the vehicle you're in or next to to the impound), `/givekeys [id]` (key item for the vehicle you're in; `/car` vehicles come with temporary keys), `/skin [id]` (opens the full creator for free on yourself or a player), `/fixcar` (fully repairs the vehicle you're in, every part included), `/setpart [part] [0-100]` (sets one part's condition on the vehicle you're in, for testing), `/setnitro [0-100|off]` (fits nitrous to the vehicle you're in and sets the bottle), `/cleartuning` (removes the engine swap, tune, stance and nitrous from the vehicle you're in), `/setcraftxp [id] [xp]` (sets a player's crafting XP and so their level), `/doorlock` (door menu: add a door by aiming at it, then lock, unlock, teleport to, edit or delete doors)
+`/givemoney [id] [cash|bank] [amount]`, `/removemoney`, `/setmoney`, `/setjob [id] [job] [grade]`, `/revive [id]`, `/setstatus [id] [hunger|thirst|stress] [0-100]`, `/car [model]`, `/dv`, `/tp [x y z | id]`, `/tpm`, `/coords`, `/setfuel [0-100]` (vehicle you're in), `/givecar [id] [model]` (owned vehicle, saved to the database), `/impound` (sends the vehicle you're in or next to to the impound), `/givekeys [id]` (key item for the vehicle you're in; `/car` vehicles come with temporary keys), `/skin [id]` (opens the full creator for free on yourself or a player), `/fixcar` (fully repairs the vehicle you're in, every part included), `/setpart [part] [0-100]` (sets one part's condition on the vehicle you're in, for testing), `/setnitro [0-100|off]` (fits nitrous to the vehicle you're in and sets the bottle), `/cleartuning` (removes the engine swap, tune, stance and nitrous from the vehicle you're in), `/setcraftxp [id] [xp]` (sets a player's crafting XP and so their level), `/doorlock` (door menu: add a door by aiming at it, then lock, unlock, teleport to, edit or delete doors), `/staff [message]` (staff chat; staff also see `/report`s), `/announce [message]`, `/clearall` (clears everyone's chat), `/toggleooc` (turns global OOC on or off)
 
 ```cfg
 add_ace group.admin hmrp.admin allow

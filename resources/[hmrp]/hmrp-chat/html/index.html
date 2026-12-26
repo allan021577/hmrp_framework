@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HMRP Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="chat" class="chat">
+    <div id="messages" class="messages"></div>
+    <div id="inputWrap" class="input-wrap hidden">
+      <div class="input-row">
+        <span class="prompt">&rsaquo;</span>
+        <input id="input" type="text" autocomplete="off" spellcheck="false" placeholder="Type a message or / for commands">
+        <span id="count" class="count"></span>
+      </div>
+      <div id="suggestions" class="suggestions hidden"></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
