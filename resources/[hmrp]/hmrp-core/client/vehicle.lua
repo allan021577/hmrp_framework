@@ -1,18 +1,20 @@
--- Vehicle seat behaviour: the front passenger stays put when the driver gets out.
--- GTA normally slides them into the driver's seat; /shuff moves over on purpose.
+-- Vehicle behaviour: the front passenger stays put when the driver gets out (GTA normally slides
+-- them into the driver's seat; /shuff moves over on purpose), and no automatic bike helmet.
 
 local PREVENT_AUTO_SHUFFLE = 184   -- ped config flag: don't shuffle to the driver's seat on your own
+local AUTO_HELMET = 35             -- ped config flag: put a helmet on when getting on a bike
 local TASK_SHUFFLE = 165           -- CTaskInVehicleSeatShuffle
 local shuffling = false
 
-if Config.DisableSeatShuffle then
+if Config.DisableSeatShuffle or Config.DisableAutoHelmet then
     CreateThread(function()
         while true do
             local ped = PlayerPedId()
             -- re-applied every time: the ped changes on respawn and on model/appearance changes
-            if not shuffling then SetPedConfigFlag(ped, PREVENT_AUTO_SHUFFLE, true) end
+            if Config.DisableAutoHelmet then SetPedConfigFlag(ped, AUTO_HELMET, false) end
+            if Config.DisableSeatShuffle and not shuffling then SetPedConfigFlag(ped, PREVENT_AUTO_SHUFFLE, true) end
             local veh = GetVehiclePedIsIn(ped, false)
-            if veh ~= 0 and not shuffling then
+            if veh ~= 0 and Config.DisableSeatShuffle and not shuffling then
                 -- backup for vehicles where the flag is ignored: put the passenger back in their seat
                 if GetPedInVehicleSeat(veh, 0) == ped and GetIsTaskActive(ped, TASK_SHUFFLE) then
                     SetPedIntoVehicle(ped, veh, 0)

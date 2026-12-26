@@ -70,3 +70,7 @@ Config.PermissionPrefix = 'hmrp.'
 -- The front passenger stays in their seat when the driver gets out (GTA slides them over).
 -- Players can still move over with /shuff or the radial menu's Seats option.
 Config.DisableSeatShuffle = true
+
+-- Riders don't get a helmet put on automatically when they get on a motorcycle or bicycle.
+-- Helmets worn as clothing (appearance) are not touched.
+Config.DisableAutoHelmet = true
