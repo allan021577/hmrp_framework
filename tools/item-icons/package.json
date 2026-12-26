@@ -1,0 +1,7 @@
+{
+  "name": "hmrp-item-icons",
+  "private": true,
+  "description": "Renders the hmrp-inventory item icons as 3D models with three.js",
+  "scripts": { "render": "node run.js" },
+  "dependencies": { "three": "0.170.0", "playwright": "^1.40.0" }
+}
