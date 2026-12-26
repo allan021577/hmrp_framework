@@ -1,5 +1,5 @@
 // Ammo and weapons
-import { THREE, mat, tex, rr, rbox, box, cyl, sphere, torus, lathe, slathe, extrude, tube, group, at, mesh, circlePath } from './lib.js';
+import { THREE, mat, tex, rr, rbox, box, cyl, sphere, torus, lathe, slathe, extrude, tube, group, at, mesh, circlePath, fillet, named } from './lib.js';
 
 export const items = {};
 const add = (name, build, view) => { items[name] = { build, view }; };
@@ -38,7 +38,7 @@ add('ammo_rifle', () => {
   const top = at(round(0.42, 0.045), -0.1, 0.06, 0, 0, 0, -Math.PI / 2);
   const loose = [0, 1].map((i) => at(round(0.42, 0.045), -0.35 - i * 0.12, -H + 0.08, 0.25 - i * 0.12, Math.PI / 2, 0, 0.3 + i * 0.5));
   return group(mag, ...ribs, base, top, ...loose);
-}, { ry: -0.75, rx: -0.1 });
+}, { ry: -0.35, rx: -0.1 });
 
 add('weapon_knife', () => {
   const blade = extrude([[0, -0.07], [1.0, -0.07], [1.25, 0.06], [1.15, 0.1], [0, 0.1]], 0.025, mat.metal(0xdfe3e8, 0.12), 0.012);
@@ -68,60 +68,140 @@ add('weapon_flashlight', () => {
   return at(group(body, grip, lens, bezel, btn), 0, 0, 0, 0, 0, -Math.PI / 2);
 }, { ry: -0.5, rx: -0.3 });
 
-add('weapon_stungun', () => {
-  const yellow = mat.gloss(0xf5c518, 0.3);
-  const black = mat.rubber(0x1a1b1f);
-  const body = extrude([[-0.55, 0.12], [0.45, 0.12], [0.55, 0.05], [0.55, -0.12], [-0.55, -0.12]], 0.2, yellow, 0.035);
-  const grip = at(extrude([[-0.12, -0.1], [-0.22, -0.62], [-0.48, -0.62], [-0.44, -0.1]], 0.19, black, 0.025), 0, 0, 0);
-  const cart = at(rbox(0.2, 0.22, 0.2, 0.03, black), 0.5, 0.0, 0);
-  const contacts = [-0.05, 0.05].map((y) => at(cyl(0.025, 0.025, 0.04, mat.metal(0xd7dbe0, 0.2), 16), 0.61, y, 0.0, 0, 0, Math.PI / 2));
-  const guard = at(extrude([[-0.12, -0.12], [0.08, -0.12], [0.06, -0.3], [-0.05, -0.32], [-0.08, -0.28], [0.02, -0.27], [0.03, -0.16], [-0.12, -0.16]], 0.06, black, 0.01), 0, 0, 0);
-  const laser = at(cyl(0.035, 0.035, 0.12, mat.metal(0x2c2f35, 0.3), 24), 0.38, -0.17, 0.0, 0, 0, Math.PI / 2);
-  return group(body, grip, cart, ...contacts, guard, laser);
-}, { ry: -0.55, rx: -0.12 });
-
-function pistol(slideCol, frameCol, accent) {
-  const slide = extrude([[-0.55, 0.12], [0.6, 0.12], [0.62, 0.09], [0.62, -0.04], [-0.58, -0.04], [-0.6, 0.06]], 0.18, mat.metal(slideCol, 0.35), 0.02);
-  const serr = [];
-  for (let i = 0; i < 7; i++) serr.push(at(box(0.015, 0.12, 0.2, mat.metal(0x111215, 0.5)), -0.5 + i * 0.035, 0.05, 0));
-  const frame = extrude([[-0.52, -0.04], [0.58, -0.04], [0.58, -0.12], [0.05, -0.12], [0.0, -0.18], [-0.1, -0.2], [-0.2, -0.72], [-0.5, -0.72], [-0.44, -0.2], [-0.56, -0.12]], 0.17, mat.plastic(frameCol, 0.6), 0.02);
-  const guard = extrude([[-0.12, -0.12], [0.12, -0.12], [0.1, -0.3], [-0.05, -0.33], [-0.09, -0.29], [0.06, -0.27], [0.07, -0.16], [-0.12, -0.16]], 0.07, mat.plastic(frameCol, 0.6), 0.01);
-  const trigger = at(extrude([[-0.03, -0.14], [0.0, -0.14], [-0.01, -0.26], [-0.04, -0.25]], 0.03, mat.metal(0x2a2c31, 0.3), 0.005), 0, 0, 0);
-  const gripT = tex(128, 256, (g, w, h) => { g.fillStyle = '#1b1c20'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2c31'; for (let y = 0; y < h; y += 10) for (let x = (y / 10) % 2 * 5; x < w; x += 10) g.fillRect(x, y, 5, 5); });
-  const gripPanel = at(extrude([[-0.19, -0.24], [-0.24, -0.66], [-0.46, -0.66], [-0.42, -0.24]], 0.19, mat.rubber(0x1a1b1f), 0.01), 0, 0, 0);
-  const sightF = at(box(0.04, 0.05, 0.04, mat.metal(0x0f1012, 0.4)), 0.56, 0.16, 0);
-  const sightR = at(box(0.06, 0.05, 0.16, mat.metal(0x0f1012, 0.4)), -0.5, 0.16, 0);
-  const dot = at(sphere(0.012, mat.emissive(accent, 1.5), 12, 8), 0.56, 0.18, 0.021);
-  const muzzle = at(cyl(0.035, 0.035, 0.02, mat.matte(0x050505, 0.9), 24), 0.625, 0.04, 0, 0, 0, Math.PI / 2);
-  const rail = [0, 1, 2].map((i) => at(box(0.03, 0.03, 0.17, mat.plastic(frameCol, 0.6)), 0.3 + i * 0.07, -0.135, 0));
-  const magBase = at(rbox(0.32, 0.05, 0.2, 0.02, mat.plastic(0x15161a, 0.5)), -0.35, -0.74, 0, 0, 0, -0.12);
-  return group(slide, ...serr, frame, guard, trigger, gripPanel, sightF, sightR, dot, muzzle, ...rail, magBase);
+function pistol(o = {}) {
+  const slideM = named(mat.metal(o.slide ?? 0x2a2c30, 0.42), 'cast');
+  const frameM = named(mat.plastic(o.frame ?? 0x1f2024, 0.62), 'polymer');
+  const gripM = named(mat.plastic(o.frame ?? 0x1f2024, 0.8), 'stipple');
+  const steel = named(mat.metal(0x6c7178, 0.35), 'brushed');
+  const dark = mat.matte(0x060607, 0.9);
+  const W = 0.19, FW = 0.17;
+  const g = group();
+  // slide: low profile, rounded top, angled front
+  const front = o.roundNose ? 0.05 : 0.025;
+  g.add(extrude(fillet([[-0.6, -0.02], [0.62, -0.02], [0.63, 0.09], [0.6, 0.135], [-0.57, 0.135], [-0.61, 0.1]], [0.01, 0.01, front, front, 0.02, 0.015]), W - 0.04, slideM, 0.022));
+  // serrations (rear and front)
+  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) {
+    g.add(at(box(0.011, 0.1, 0.006, dark), -0.53 + i * 0.024, 0.055, s * (W / 2 + 0.002), 0, 0, 0.12));
+    if (i < 5) g.add(at(box(0.011, 0.08, 0.006, dark), 0.38 + i * 0.024, 0.06, s * (W / 2 + 0.002), 0, 0, 0.12));
+  }
+  // ejection port and barrel hood
+  g.add(at(rbox(0.25, 0.02, 0.1, 0.006, dark), 0.06, 0.135, 0.015));
+  g.add(at(rbox(0.22, 0.03, 0.085, 0.01, steel), 0.07, 0.13, 0.015));
+  // muzzle: barrel crown and bore
+  g.add(at(cyl(0.045, 0.045, 0.02, steel, 32), 0.635, 0.06, 0, 0, 0, Math.PI / 2));
+  g.add(at(cyl(0.028, 0.028, 0.025, dark, 24), 0.64, 0.06, 0, 0, 0, Math.PI / 2));
+  // sights with tritium dots
+  g.add(at(rbox(0.035, 0.05, 0.035, 0.008, steel), 0.56, 0.16, 0));
+  g.add(at(sphere(0.011, mat.emissive(o.dot ?? 0x3bff8a, 2), 12, 8), 0.56, 0.17, 0.019));
+  for (const s of [-1, 1]) {
+    g.add(at(rbox(0.06, 0.055, 0.05, 0.008, steel), -0.52, 0.16, s * 0.04));
+    g.add(at(sphere(0.009, mat.emissive(o.dot ?? 0x3bff8a, 2), 12, 8), -0.49, 0.17, s * 0.04));
+  }
+  // frame with trigger guard opening
+  const frame = fillet([[0.6, -0.02], [0.6, -0.105], [0.26, -0.115], [0.2, -0.14], [0.18, -0.25], [0.12, -0.36], [-0.12, -0.37], [-0.16, -0.31],
+    [-0.3, -0.76], [-0.54, -0.77], [-0.45, -0.2], [-0.58, -0.1], [-0.61, -0.05], [-0.6, -0.02]],
+    [0, 0.015, 0.03, 0.03, 0.06, 0.07, 0.05, 0.05, 0.03, 0.04, 0.06, 0.05, 0.02, 0]);
+  const hole = fillet([[0.14, -0.15], [0.125, -0.26], [0.08, -0.32], [-0.1, -0.325], [-0.13, -0.2], [-0.08, -0.15]], 0.035).reverse();
+  g.add(extrude(frame, FW - 0.03, frameM, 0.016, [hole]));
+  // stippled grip panels, finger rest and the magazine base
+  g.add(extrude(fillet([[-0.18, -0.38], [-0.29, -0.7], [-0.51, -0.7], [-0.44, -0.27], [-0.3, -0.24]], 0.04), FW + 0.012, gripM, 0.012));
+  g.add(at(rbox(0.28, 0.05, FW + 0.02, 0.02, frameM), -0.42, -0.78, 0, 0, 0, -0.06));
+  // trigger (curved blade)
+  g.add(extrude(fillet([[0.0, -0.145], [0.035, -0.15], [0.045, -0.22], [0.02, -0.29], [-0.01, -0.285], [0.01, -0.22], [-0.01, -0.15]], 0.012), 0.035, frameM, 0.006));
+  // accessory rail slots, slide stop, takedown
+  for (let i = 0; i < 3; i++) g.add(at(box(0.025, 0.012, FW + 0.01, dark), 0.32 + i * 0.07, -0.11, 0));
+  for (const s of [-1, 1]) {
+    g.add(at(rbox(0.16, 0.03, 0.012, 0.008, steel), -0.04, -0.04, s * (FW / 2 + 0.008)));
+    g.add(at(rbox(0.04, 0.025, 0.012, 0.006, steel), 0.18, -0.06, s * (FW / 2 + 0.006)));
+  }
+  if (o.hammer) g.add(at(extrude(fillet([[0, 0], [0.04, 0], [0.02, 0.12], [-0.06, 0.15], [-0.07, 0.1]], 0.015), 0.07, steel, 0.008), -0.6, 0.02, 0));
+  return g;
 }
-add('weapon_pistol', () => pistol(0x2b2e33, 0x23252a, 0x22ff88), { ry: -0.6, rx: -0.12 });
-add('weapon_combatpistol', () => pistol(0x1a1c20, 0x6b5a43, 0xffaa22), { ry: -0.6, rx: -0.12 });
+add('weapon_pistol', () => pistol(), { ry: -0.6, rx: -0.12 });
+add('weapon_combatpistol', () => pistol({ frame: 0x6f5b40, slide: 0x1b1c1f, hammer: true, roundNose: true, dot: 0xffb02e }), { ry: -0.6, rx: -0.12 });
 
 add('weapon_carbinerifle', () => {
-  const black = mat.metal(0x24262b, 0.45);
-  const poly = mat.plastic(0x1c1d21, 0.6);
-  const upper = extrude([[-0.9, 0.05], [0.4, 0.05], [0.4, -0.1], [-0.9, -0.1]], 0.16, black, 0.02);
-  const lower = extrude([[-0.8, -0.1], [0.2, -0.1], [0.15, -0.22], [-0.3, -0.24], [-0.75, -0.22]], 0.15, black, 0.02);
-  const hand = extrude([[0.4, 0.06], [1.35, 0.06], [1.35, -0.13], [0.4, -0.13]], 0.2, poly, 0.03);
-  const slots = [0, 1, 2, 3, 4].map((i) => at(rbox(0.1, 0.04, 0.22, 0.015, mat.matte(0x0b0b0d, 0.9)), 0.55 + i * 0.17, -0.035, 0));
-  const barrel = at(cyl(0.035, 0.035, 0.5, mat.metal(0x2e3137, 0.35), 32), 1.6, -0.02, 0, 0, 0, Math.PI / 2);
-  const brake = at(cyl(0.055, 0.055, 0.16, mat.metal(0x1c1e22, 0.4), 32), 1.88, -0.02, 0, 0, 0, Math.PI / 2);
-  const rail = at(box(1.9, 0.05, 0.09, mat.metal(0x1d1f23, 0.5)), 0.2, 0.08, 0);
-  const teeth = []; for (let i = 0; i < 26; i++) teeth.push(at(box(0.035, 0.03, 0.1, mat.metal(0x1d1f23, 0.5)), -0.72 + i * 0.07, 0.115, 0));
-  const scopeBody = at(cyl(0.07, 0.07, 0.5, black, 48), -0.3, 0.27, 0, 0, 0, Math.PI / 2);
-  const scopeFront = at(cyl(0.09, 0.07, 0.12, black, 48), -0.02, 0.27, 0, 0, 0, Math.PI / 2);
-  const lens = at(cyl(0.085, 0.085, 0.01, mat.glass(0x5577ff, 0.3), 48), 0.04, 0.27, 0, 0, 0, Math.PI / 2);
-  const mounts = [-0.45, -0.15].map((x) => at(rbox(0.06, 0.14, 0.1, 0.01, black), x, 0.18, 0));
-  const mag = at(extrude([[-0.08, 0], [0.12, 0], [0.24, -0.55], [0.06, -0.58]], 0.13, poly, 0.02), -0.2, -0.2, 0);
-  const grip = extrude([[-0.62, -0.2], [-0.48, -0.22], [-0.56, -0.62], [-0.72, -0.6]], 0.15, poly, 0.025);
-  const guard = extrude([[-0.45, -0.22], [-0.25, -0.22], [-0.25, -0.3], [-0.45, -0.3], [-0.45, -0.27], [-0.29, -0.27], [-0.29, -0.25], [-0.45, -0.25]], 0.06, black, 0.005);
-  const tube_ = at(cyl(0.06, 0.06, 0.4, black, 32), -1.1, -0.04, 0, 0, 0, Math.PI / 2);
-  const stock = extrude([[-1.25, 0.02], [-1.75, -0.02], [-1.78, -0.34], [-1.62, -0.36], [-1.3, -0.14], [-1.25, -0.12]], 0.15, poly, 0.03);
-  const pad = at(rbox(0.06, 0.38, 0.17, 0.02, mat.rubber(0x0f1012)), -1.79, -0.16, 0);
-  const charge = at(rbox(0.12, 0.04, 0.2, 0.015, black), -0.85, 0.06, 0);
-  const ejection = at(rbox(0.22, 0.06, 0.01, 0.01, mat.metal(0x3a3d43, 0.4)), -0.15, -0.03, 0.085);
-  return group(upper, lower, hand, ...slots, barrel, brake, rail, ...teeth, scopeBody, scopeFront, lens, ...mounts, mag, grip, guard, tube_, stock, pad, charge, ejection);
-}, { ry: -0.5, rx: -0.1 });
+  // (diagonal view so the long rifle fills the icon)
+  const recv = named(mat.metal(0x26282c, 0.55), 'cast');
+  const poly = named(mat.plastic(0x1d1e22, 0.7), 'polymer');
+  const grip = named(mat.plastic(0x1d1e22, 0.85), 'stipple');
+  const steel = named(mat.metal(0x34373c, 0.4), 'brushed');
+  const dark = mat.matte(0x050506, 0.9);
+  const g = group();
+  // upper receiver
+  g.add(extrude(fillet([[-0.62, -0.06], [0.22, -0.06], [0.22, 0.1], [-0.62, 0.1]], [0.02, 0.01, 0.01, 0.02]), 0.13, recv, 0.018));
+  g.add(at(cyl(0.035, 0.035, 0.08, recv, 24), -0.08, 0.02, 0.085, Math.PI / 2));                   // forward assist housing
+  g.add(at(rbox(0.22, 0.07, 0.01, 0.01, dark), 0.0, 0.0, 0.08));                                    // ejection port
+  g.add(at(rbox(0.24, 0.08, 0.008, 0.008, named(mat.metal(0x2c2e33, 0.5), 'brushed')), 0.0, 0.0, 0.085, 0, 0, 0)); // dust cover
+  g.add(at(rbox(0.12, 0.035, 0.18, 0.012, recv), -0.62, 0.115, 0));                                 // charging handle
+  // lower receiver with magwell and trigger guard
+  const lower = fillet([[-0.6, -0.06], [0.2, -0.06], [0.2, -0.13], [0.12, -0.2], [0.07, -0.3], [-0.1, -0.3], [-0.12, -0.2], [-0.34, -0.2], [-0.4, -0.3], [-0.56, -0.3], [-0.6, -0.18]],
+    [0.01, 0.01, 0.02, 0.03, 0.02, 0.02, 0.02, 0.02, 0.03, 0.03, 0.02]);
+  g.add(extrude(lower, 0.12, recv, 0.015));
+  const tg = fillet([[-0.12, -0.21], [-0.35, -0.21], [-0.4, -0.32], [-0.12, -0.32]], 0.03);
+  g.add(extrude(tg, 0.05, recv, 0.006, [fillet([[-0.15, -0.23], [-0.15, -0.3], [-0.37, -0.3], [-0.34, -0.23]], 0.02)]));
+  g.add(extrude(fillet([[-0.22, -0.21], [-0.2, -0.21], [-0.21, -0.28], [-0.24, -0.27]], 0.01), 0.025, steel, 0.004));       // trigger
+  // pistol grip with finger groove
+  g.add(extrude(fillet([[-0.38, -0.2], [-0.5, -0.2], [-0.64, -0.62], [-0.55, -0.66], [-0.5, -0.6], [-0.47, -0.45], [-0.42, -0.36]], [0.02, 0.03, 0.05, 0.04, 0.05, 0.08, 0.04]), 0.11, grip, 0.02));
+  // curved magazine
+  const N = 14, H = 0.62, mf = [], mb = [];
+  for (let i = 0; i <= N; i++) { const t = i / N, y = -0.2 - t * H, b = t * t * 0.2; mf.push([0.14 + b, y]); mb.push([-0.06 + b, y]); }
+  g.add(extrude([...mb, ...mf.reverse()], 0.1, poly, 0.015));
+  g.add(at(rbox(0.26, 0.05, 0.13, 0.02, poly), 0.14, -0.84, 0, 0, 0, -0.4));
+  // free-float handguard (octagonal) with slots
+  const hg = at(cyl(0.085, 0.085, 0.95, poly, 8), 0.7, 0.03, 0, Math.PI / 8, 0, Math.PI / 2);
+  g.add(hg);
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) g.add(at(rbox(0.09, 0.03, 0.01, 0.012, dark), 0.4 + i * 0.13, -0.01, s * 0.08));
+  // barrel, gas block, flash hider with slots
+  g.add(at(cyl(0.028, 0.028, 0.35, steel, 24), 1.33, 0.03, 0, 0, 0, Math.PI / 2));
+  g.add(at(slathe([[0, 0], [0.045, 0], [0.045, 0.16], [0.035, 0.18], [0, 0.18]], steel, 30, 32), 1.48, 0.03, 0, 0, 0, -Math.PI / 2));
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; g.add(at(box(0.09, 0.012, 0.012, dark), 1.6, 0.03 + Math.cos(a) * 0.046, Math.sin(a) * 0.046)); }
+  // top rail
+  g.add(at(box(1.55, 0.03, 0.085, recv), 0.33, 0.13, 0));
+  for (let i = 0; i < 30; i++) g.add(at(box(0.026, 0.026, 0.09, recv), -0.58 + i * 0.053, 0.155, 0));
+  // red dot sight
+  const rd = group(
+    extrude(fillet([[-0.14, 0], [0.14, 0], [0.12, 0.17], [-0.12, 0.17]], [0.01, 0.01, 0.04, 0.04]), 0.14, recv, 0.012, [fillet([[-0.1, 0.05], [0.1, 0.05], [0.09, 0.14], [-0.09, 0.14]], 0.03)]),
+    at(box(0.006, 0.09, 0.12, mat.glass(0x9fd6ff, 0.6)), 0.0, 0.095, 0),
+    at(sphere(0.008, mat.emissive(0xff2020, 4), 10, 8), 0.0, 0.1, 0),
+    at(rbox(0.06, 0.05, 0.03, 0.01, recv), -0.02, 0.07, 0.085),
+  );
+  g.add(at(rd, -0.15, 0.17, 0));
+  // buffer tube and adjustable stock
+  g.add(at(cyl(0.05, 0.05, 0.45, recv, 32), -0.85, 0.04, 0, 0, 0, Math.PI / 2));
+  g.add(extrude(fillet([[-0.9, 0.12], [-1.32, 0.1], [-1.36, -0.32], [-1.24, -0.32], [-1.12, -0.04], [-0.9, -0.02]], [0.03, 0.03, 0.03, 0.04, 0.08, 0.03]), 0.12, poly, 0.025));
+  g.add(at(rbox(0.05, 0.46, 0.15, 0.02, named(mat.rubber(0x111214), 'stipple')), -1.36, -0.11, 0));
+  return g;
+}, { ry: -0.45, rx: -0.15, rz: 0.32, zoom: 0.8 });
+
+add('weapon_stungun', () => {
+  const yellow = named(mat.plastic(0xffc21a, 0.4), 'polymer');
+  const black = named(mat.plastic(0x18191c, 0.7), 'polymer');
+  const grip = named(mat.plastic(0x18191c, 0.85), 'stipple');
+  const metal = named(mat.metal(0xd0d4da, 0.25), 'brushed');
+  const g = group();
+  // yellow housing: sloped top, rounded nose
+  g.add(extrude(fillet([[-0.5, -0.06], [0.3, -0.06], [0.34, 0.08], [0.18, 0.16], [-0.3, 0.17], [-0.52, 0.08]], [0.03, 0.03, 0.06, 0.12, 0.08, 0.07]), 0.13, yellow, 0.045));
+  // black lower body and rear cap
+  g.add(extrude(fillet([[-0.48, -0.15], [0.34, -0.15], [0.34, -0.05], [-0.5, -0.05]], 0.03), 0.15, black, 0.035));
+  g.add(at(rbox(0.06, 0.24, 0.2, 0.03, black), -0.53, 0.01, 0));
+  // cartridge bay
+  g.add(extrude(fillet([[0.3, -0.16], [0.58, -0.15], [0.6, 0.12], [0.33, 0.13]], [0.02, 0.04, 0.04, 0.02]), 0.2, black, 0.025));
+  for (const y of [-0.06, 0.05]) {
+    g.add(at(cyl(0.04, 0.04, 0.02, metal, 32), 0.62, y, 0.04, 0, 0, Math.PI / 2));
+    g.add(at(cyl(0.04, 0.04, 0.02, metal, 32), 0.62, y, -0.04, 0, 0, Math.PI / 2));
+  }
+  g.add(at(rbox(0.14, 0.04, 0.012, 0.01, mat.matte(0xf5f5f5, 0.5)), 0.46, 0.06, 0.108));
+  // laser / light window
+  g.add(at(rbox(0.03, 0.05, 0.09, 0.012, mat.glass(0xff2a40, 0.4)), 0.34, -0.1, 0));
+  // grip, trigger guard, trigger
+  g.add(extrude(fillet([[-0.12, -0.12], [-0.25, -0.66], [-0.49, -0.66], [-0.44, -0.12]], [0.02, 0.05, 0.06, 0.02]), 0.17, grip, 0.03));
+  g.add(at(rbox(0.26, 0.04, 0.2, 0.02, black), -0.37, -0.67, 0, 0, 0, -0.1));
+  const tg = fillet([[0.2, -0.12], [0.17, -0.33], [-0.14, -0.35], [-0.12, -0.14]], 0.06);
+  g.add(extrude(tg, 0.07, black, 0.01, [fillet([[0.15, -0.15], [0.12, -0.29], [-0.1, -0.3], [-0.1, -0.15]], 0.045)]));
+  g.add(extrude(fillet([[0.02, -0.14], [0.06, -0.14], [0.06, -0.23], [0.03, -0.27]], 0.012), 0.03, black, 0.005));
+  // safety switch and arc button
+  g.add(at(rbox(0.1, 0.03, 0.02, 0.01, black), -0.22, 0.04, 0.115));
+  g.add(at(cyl(0.025, 0.025, 0.02, mat.plastic(0x2a2c30, 0.5), 24), -0.36, 0.08, 0.11, Math.PI / 2));
+  return g;
+}, { ry: -0.55, rx: -0.12 });

@@ -2,12 +2,14 @@
 <script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
 </head><body>
 <script type="module">
-import { render } from './lib.js';
+import { render, exportGLB } from './lib.js';
 import { items as a } from './items1.js';
 import { items as b } from './items2.js';
 import { items as c } from './items3.js';
-const all = { ...a, ...b, ...c };
+import { items as d } from './items4.js';
+const all = { ...a, ...b, ...c, ...d };
 window.itemNames = Object.keys(all);
 window.renderItem = async (n) => render(all[n].build, all[n].view || {});
+window.exportItem = async (n) => exportGLB(all[n].build, all[n].view || {});
 window.ready = true;
 </script></body></html>

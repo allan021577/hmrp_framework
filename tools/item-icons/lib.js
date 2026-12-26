@@ -173,3 +173,57 @@ const blobTex = tex(128, 128, (g, w, h) => {
   gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
 });
+
+// ---- export for the Blender/Cycles renderer: same pose and camera as render()
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+export async function exportGLB(build, view = {}) {
+  const scene = new THREE.Scene();
+  const item = build();
+  const holder = new THREE.Group();
+  holder.name = 'ITEM';
+  holder.add(item);
+  holder.rotation.set(view.rx ?? -0.15, view.ry ?? -0.55, view.rz ?? 0);
+  scene.add(holder);
+  holder.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(holder);
+  holder.position.sub(bb.getCenter(new THREE.Vector3()));
+  holder.updateMatrixWorld(true);
+  const bb2 = new THREE.Box3().setFromObject(holder);
+  const sizeV = bb2.getSize(new THREE.Vector3());
+  const cam = new THREE.PerspectiveCamera(26, 1, 0.01, 100);
+  cam.name = 'CAM';
+  const dir = new THREE.Vector3(0, view.camY ?? 0.32, 1).normalize();
+  const radius = sizeV.length() / 2;
+  const dist = (radius / Math.sin(THREE.MathUtils.degToRad(13))) * (view.zoom ?? 0.86);
+  cam.position.copy(dir.multiplyScalar(dist));
+  cam.lookAt(0, 0, 0);
+  scene.add(cam);
+  scene.userData = { groundY: bb2.min.y, radius, dist };
+  const glb = await new GLTFExporter().parseAsync(scene, { binary: true, maxTextureSize: 2048 });
+  scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+  let s = ''; const u = new Uint8Array(glb);
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return { glb: btoa(s), groundY: bb2.min.y, radius, dist };
+}
+
+// Round every corner of a 2D outline. r: radius, or an array of radii per point (0 = keep sharp).
+export function fillet(pts, r = 0.03, segs = 5) {
+  const out = [];
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const P = pts[i], A = pts[(i - 1 + n) % n], B = pts[(i + 1) % n];
+    const rad = Array.isArray(r) ? r[i] : r;
+    if (!rad) { out.push(P); continue; }
+    const la = Math.hypot(A[0] - P[0], A[1] - P[1]), lb = Math.hypot(B[0] - P[0], B[1] - P[1]);
+    const d = Math.min(rad, la / 2.05, lb / 2.05);
+    const p1 = [P[0] + ((A[0] - P[0]) / la) * d, P[1] + ((A[1] - P[1]) / la) * d];
+    const p2 = [P[0] + ((B[0] - P[0]) / lb) * d, P[1] + ((B[1] - P[1]) / lb) * d];
+    for (let s = 0; s <= segs; s++) {
+      const t = s / segs, u = 1 - t;
+      out.push([u * u * p1[0] + 2 * u * t * P[0] + t * t * p2[0], u * u * p1[1] + 2 * u * t * P[1] + t * t * p2[1]]);
+    }
+  }
+  return out;
+}
+// Tag a material for the Cycles renderer's surface detail: stipple, brushed, knurl, cast, fabric, worn.
+export function named(m, name) { m.name = name; return m; }

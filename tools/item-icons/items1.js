@@ -60,19 +60,6 @@ function sandwichLayer(y, m, scale = 1, thick = 0.06, bevel = 0.04) {
   const tri = [[-0.6 * s, -0.42 * s], [0.6 * s, -0.42 * s], [0, 0.5 * s]];
   return at(extrude(tri, thick, m, bevel), 0, y, 0, -Math.PI / 2);
 }
-add('sandwich', () => {
-  const bread = mat.matte(0xe7c58a, 0.85);
-  const crust = mat.matte(0xa96b2c, 0.8);
-  const g = group(
-    sandwichLayer(0.0, crust, 1.0, 0.1, 0.05), sandwichLayer(0.012, bread, 0.94, 0.1, 0.05),
-    sandwichLayer(0.13, mat.matte(0x5fb336, 0.6), 1.07, 0.02, 0.02),
-    sandwichLayer(0.17, mat.matte(0xe58aa0, 0.5), 1.02, 0.04, 0.02),
-    sandwichLayer(0.22, mat.matte(0xf6c431, 0.45), 1.04, 0.02, 0.01),
-    sandwichLayer(0.27, crust, 1.0, 0.1, 0.05), sandwichLayer(0.282, bread, 0.94, 0.1, 0.05),
-  );
-  return g;
-}, { ry: -0.35, rx: 0.05 });
-
 add('burger', () => {
   const bun = mat.gloss(0xc9782f, 0.45);
   const bottom = slathe([[0, 0], [0.5, 0], [0.56, 0.06], [0.56, 0.14], [0, 0.15]], bun);

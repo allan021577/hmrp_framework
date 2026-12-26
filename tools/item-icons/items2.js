@@ -37,17 +37,6 @@ add('lockpick', () => {
   return group(p1, p2, wrench);
 }, { ry: -0.3, rx: -0.9 });
 
-add('jerrycan', () => {
-  const red = mat.paint(0xc8191e);
-  const body = rbox(0.75, 1.0, 0.34, 0.07, red);
-  const emboss = [-0.18, 0.18].map((x) => at(rbox(0.22, 0.62, 0.04, 0.04, red), x, -0.08, 0.16, 0, 0, x > 0 ? 0.6 : -0.6));
-  const handle = [-0.2, 0, 0.2].map((x) => at(rbox(0.06, 0.22, 0.08, 0.025, red), x, 0.58, -0.04));
-  const bar = at(rbox(0.56, 0.07, 0.1, 0.03, red), 0, 0.7, -0.04);
-  const spout = at(cyl(0.08, 0.09, 0.16, mat.metal(0x9ba1aa, 0.35)), 0.24, 0.57, 0.04, 0, 0, -0.5);
-  const cap = at(cyl(0.1, 0.1, 0.06, mat.metal(0x7d838c, 0.4)), 0.29, 0.66, 0.04, 0, 0, -0.5);
-  return group(body, ...emboss, ...handle, bar, spout, cap);
-}, { ry: -0.55 });
-
 function caseBox(color, w = 1.1, h = 0.7, d = 0.38, label) {
   const shell = mat.plastic(color, 0.45);
   const g = group(
@@ -99,16 +88,6 @@ add('engine_parts', () => {
   return group(piston, ...rings, pin, rod, bigEnd);
 }, { ry: -0.6, rx: -0.15 });
 
-add('body_panel', () => {
-  const door = [[0, 0], [1.3, 0], [1.38, 0.1], [1.4, 0.62], [1.32, 0.68], [0.95, 0.68], [0.7, 1.12], [0.1, 1.12], [0.02, 1.0], [0, 0.6]];
-  const panel = extrude(door, 0.06, mat.paint(0xd11f2a), 0.025);
-  const win = at(extrude([[0.14, 0.72], [0.88, 0.72], [0.66, 1.05], [0.16, 1.05]], 0.02, mat.glass(0x9ab0c8, 0.3), 0.01), 0, 0, 0.03);
-  const handle = at(rbox(0.22, 0.05, 0.04, 0.02, mat.metal(0xd8dce2, 0.2)), 1.05, 0.52, 0.05);
-  const p = group(panel, win, handle);
-  p.position.set(-0.7, -0.56, 0);
-  return group(p);
-}, { ry: -0.5, rx: -0.1 });
-
 add('radiator', () => {
   const finT = tex(512, 512, (g, w, h) => { g.fillStyle = '#5b6068'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 8) { g.fillStyle = x % 16 ? '#2f3237' : '#8a9099'; g.fillRect(x, 0, 4, h); } for (let y = 0; y < h; y += 48) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, y, w, 6); } });
   finT.wrapS = finT.wrapT = THREE.RepeatWrapping;
@@ -140,17 +119,6 @@ add('transmission_parts', () => {
   const shaft = at(cyl(0.12, 0.12, 0.5, mat.metal(0x7c828b, 0.3)), 0, 0, 0, Math.PI / 2);
   return group(big, small, shaft);
 }, { ry: -0.5, rx: -0.25 });
-
-add('brake_pads', () => {
-  const plateShape = [[-0.6, -0.1], [-0.45, -0.22], [0.45, -0.22], [0.6, -0.1], [0.62, 0.12], [0.5, 0.2], [-0.5, 0.2], [-0.62, 0.12]];
-  const padShape = [[-0.5, -0.16], [0.5, -0.16], [0.54, 0.06], [0.44, 0.14], [-0.44, 0.14], [-0.54, 0.06]];
-  const pad = (z) => group(
-    extrude(plateShape, 0.05, mat.metal(0x9aa1aa, 0.35), 0.01),
-    at(extrude(padShape, 0.12, mat.matte(0x3a3430, 0.95), 0.015), 0, 0, 0.09),
-    at(extrude([[-0.1, 0.2], [0.1, 0.2], [0.06, 0.32], [-0.06, 0.32]], 0.05, mat.metal(0x9aa1aa, 0.35), 0.01), 0, 0, 0),
-  );
-  return group(at(pad(), 0, 0.2, 0, 0, 0, 0), at(pad(), 0, -0.25, 0.1, 0, 0, Math.PI));
-}, { ry: -0.6, rx: -0.4 });
 
 add('clutch_kit', () => {
   const disc = lathe([[0.18, -0.03], [0.62, -0.03], [0.62, 0.03], [0.18, 0.03], [0.18, -0.03]], mat.matte(0x4b423b, 0.9));
@@ -186,24 +154,6 @@ add('fuel_tank', () => {
   return group(tank, seam, neck, cap, pump, ...straps);
 }, { ry: -0.5, rx: -0.1 });
 
-add('tire', () => {
-  const treadPts = [];
-  for (let i = 0; i <= 40; i++) {
-    const t = i / 40, y = -0.32 + t * 0.64;
-    const edge = Math.min(1, (0.5 - Math.abs(t - 0.5)) * 7);
-    treadPts.push([0.62 + 0.18 * edge + (i % 4 < 2 ? 0.015 : 0) * edge, y]);
-  }
-  const tyre = lathe([[0.62, -0.3], ...treadPts, [0.62, 0.3]], mat.rubber(0x1d1e22), 120);
-  const rim = lathe([[0.0, -0.05], [0.6, -0.22], [0.63, -0.26], [0.63, 0.26], [0.6, 0.22], [0.15, 0.14], [0.0, 0.13]], mat.metal(0xc9cdd3, 0.2), 96);
-  const g = group(tyre, rim);
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    g.add(at(rbox(0.14, 0.08, 0.5, 0.03, mat.metal(0xdde0e5, 0.18)), Math.cos(a) * 0.33, 0.17, Math.sin(a) * 0.33, 0, -a + Math.PI / 2, 0));
-  }
-  g.add(at(cyl(0.12, 0.12, 0.08, mat.metal(0x6f757d, 0.3), 32), 0, 0.22, 0));
-  return at(group(g), 0, 0, 0, Math.PI / 2, 0, 0);
-}, { ry: -0.6, rx: -0.15 });
-
 function nitrousBottle(scale = 1) {
   const blue = mat.paint(0x1e4fd8);
   const label = tex(512, 256, (g, w, h) => {
@@ -212,7 +162,7 @@ function nitrousBottle(scale = 1) {
     g.fillStyle = '#e11d48'; g.font = `900 92px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N₂O', w / 4, h / 2 + 4); g.fillText('N₂O', (w * 3) / 4, h / 2 + 4);
   });
   const body = slathe([[0, 0], [0.2, 0], [0.24, 0.04], [0.24, 1.2], [0.2, 1.36], [0.1, 1.44], [0, 1.45]], blue);
-  const band = at(cyl(0.258, 0.258, 0.5, mat.map(label, 0.25, { metalness: 0.3, clearcoat: 1 }), 96, true), 0, 0.62, 0, 0, -Math.PI / 2);
+  const band = at(cyl(0.258, 0.258, 0.5, mat.map(label, 0.25, { metalness: 0.3, clearcoat: 1 }), 96, true), 0, 0.62, 0, 0, -1.0);
   const valve = at(cyl(0.07, 0.08, 0.16, mat.metal(0xc9cdd3, 0.2)), 0, 1.52);
   const knob = at(cyl(0.11, 0.11, 0.05, mat.plastic(0x111214)), 0, 1.62);
   const out = at(cyl(0.035, 0.035, 0.16, mat.metal(0xd6a542, 0.25)), 0.1, 1.5, 0, 0, 0, Math.PI / 2);
@@ -290,17 +240,6 @@ add('copper_wire', () => {
   return at(group(spool, coil, end), 0, 0, 0, 0, 0, 0);
 }, { ry: -0.5, rx: 0.1 });
 
-add('plastic', () => {
-  const g = group();
-  const cols = [0x38bdf8, 0xf472b6, 0xfacc15, 0x4ade80];
-  for (let i = 0; i < 4; i++) {
-    const m = new THREE.MeshPhysicalMaterial({ color: cols[i], roughness: 0.15, transmission: 0.55, thickness: 0.2, clearcoat: 1, transparent: true });
-    g.add(at(rbox(1.0, 0.06, 0.7, 0.03, m), i * 0.04 - 0.06, i * 0.08, i * 0.03, 0, i * 0.18 - 0.2));
-  }
-  for (let i = 0; i < 18; i++) g.add(at(sphere(0.05, mat.gloss(cols[i % 4], 0.2), 16, 12), Math.cos(i * 1.7) * 0.6, 0.4 + (i % 3) * 0.04, Math.sin(i * 1.7) * 0.4 + 0.1, 0, 0, 0, [1, 0.7, 1]));
-  return g;
-}, { ry: -0.4, rx: 0.05 });
-
 add('rubber', () => {
   const g = group();
   const roll = lathe([[0.1, -0.5], [0.4, -0.5], [0.4, 0.5], [0.1, 0.5]], mat.rubber(0x1b1c20));
@@ -310,14 +249,6 @@ add('rubber', () => {
   g.add(at(tail, 0.55, -0.365, 0, 0, 0, 0));
   return g;
 }, { ry: -0.6, rx: 0.05 });
-
-add('glass', () => {
-  const pane = rbox(1.1, 0.8, 0.04, 0.012, mat.glass(0xd6f0ff, 0.95));
-  const edge = rbox(1.11, 0.81, 0.03, 0.012, new THREE.MeshPhysicalMaterial({ color: 0x9fe0c8, transmission: 0.6, roughness: 0.05, thickness: 1, transparent: true }));
-  const pane2 = at(rbox(0.9, 0.7, 0.04, 0.012, mat.glass(0xd6f0ff, 0.95)), 0.12, -0.04, -0.15, 0, 0.05);
-  const g = group(at(group(edge, pane), 0, 0, 0, -0.15), pane2);
-  return g;
-}, { ry: -0.6, rx: -0.05 });
 
 add('electronics', () => {
   const pcbT = tex(512, 384, (g, w, h) => {
