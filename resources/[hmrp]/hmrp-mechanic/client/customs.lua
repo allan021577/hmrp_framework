@@ -28,6 +28,11 @@ local function paintOf(veh, primary)
         if primary then r, g, b = GetVehicleCustomPrimaryColour(veh) else r, g, b = GetVehicleCustomSecondaryColour(veh) end
         return { kind = 'custom', rgb = { r, g, b } }
     end
+    if primary then
+        local pearl = GetVehicleExtraColours(veh)
+        local flipId = 100000 + id * 1000 + pearl
+        if FlipPaint[flipId] then return { kind = 'flip', id = flipId } end
+    end
     return { kind = PaintGroup[id] or 'metallic', id = id }
 end
 
@@ -67,6 +72,14 @@ local function setPaint(veh, primary, v)
     end
     if primary then ClearVehicleCustomPrimaryColour(veh) else ClearVehicleCustomSecondaryColour(veh) end
     local id = tonumber(v.id) or 0
+    local flip = FlipPaint[id]
+    if flip then
+        -- base colour on the primary, contrasting pearlescent coat over the whole car
+        local _, wheel = GetVehicleExtraColours(veh)
+        if primary then SetVehicleColours(veh, flip.base, s) else SetVehicleColours(veh, p, flip.base) end
+        SetVehicleExtraColours(veh, flip.pearl, wheel)
+        return
+    end
     if primary then SetVehicleColours(veh, id, s) else SetVehicleColours(veh, p, id) end
 end
 
@@ -167,18 +180,23 @@ local function buildMenu(veh)
     cats[#cats + 1] = perf
 
     -- Paint
-    local paintGroups = {}
-    for _, g in ipairs({ 'metallic', 'matte', 'metals', 'chameleon' }) do
-        local list = {}
-        for _, p in ipairs(Paints[g]) do list[#list + 1] = { id = p[1], label = p[2], hex = p[3] } end
-        paintGroups[#paintGroups + 1] = { id = g, label = g == 'metals' and 'Metals' or g:sub(1, 1):upper() .. g:sub(2), colors = list, price = priced('paint:primary', { kind = g }) }
+    local paintGroups, secondaryGroups = {}, {}
+    local groupLabels = { metallic = 'Metallic', matte = 'Matte', metals = 'Metals', flip = 'Pearl Flip', chameleon = 'Chameleon' }
+    for _, g in ipairs({ 'metallic', 'matte', 'metals', 'flip', 'chameleon' }) do
+        if g ~= 'chameleon' or ChameleonPackInstalled then
+            local list = {}
+            for _, p in ipairs(Paints[g]) do list[#list + 1] = { id = p[1], label = p[2], hex = p[3], hex2 = p[4] } end
+            local group = { id = g, label = groupLabels[g], colors = list, price = priced('paint:primary', { kind = g }) }
+            paintGroups[#paintGroups + 1] = group
+            if g ~= 'flip' then secondaryGroups[#secondaryGroups + 1] = group end
+        end
     end
     local customPrice = priced('paint:primary', { kind = 'custom' })
     local metallic = {}
     for _, p in ipairs(Paints.metallic) do metallic[#metallic + 1] = { id = p[1], label = p[2], hex = p[3] } end
     local paint = { id = 'paint', label = 'Paint', camera = 'side', items = {} }
     add(paint, { key = 'paint:primary', label = 'Primary colour', type = 'paint', groups = paintGroups, customPrice = customPrice })
-    add(paint, { key = 'paint:secondary', label = 'Secondary colour', type = 'paint', groups = paintGroups, customPrice = customPrice })
+    add(paint, { key = 'paint:secondary', label = 'Secondary colour', type = 'paint', groups = secondaryGroups, customPrice = customPrice })
     add(paint, { key = 'pearl', label = 'Pearlescent', type = 'swatch', colors = metallic, price = priced('pearl', 0) })
     add(paint, { key = 'wheelColor', label = 'Wheel colour', type = 'swatch', colors = metallic, price = priced('wheelColor', 0), camera = 'wheel' })
     add(paint, { key = 'interior', label = 'Interior trim', type = 'swatch', colors = metallic, price = priced('interior', 0), camera = 'inside' })

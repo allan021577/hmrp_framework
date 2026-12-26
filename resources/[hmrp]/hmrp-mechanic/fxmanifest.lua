@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'hmrp-mechanic'
 author 'HMRP'
-description 'HMRP Framework - mechanic job: wear and symptoms, diagnostics, part repairs, customisation (incl. chameleon paint), parts orders, business tools, nitrous, engine swaps, tuning, stance, dyno, lifts, work orders, towing, service history'
+description 'HMRP Framework - mechanic job: wear and symptoms, diagnostics, part repairs, customisation (incl. pearl flip paints), parts orders, business tools, nitrous, engine swaps, tuning, stance, dyno, lifts, work orders, towing, service history'
 version '2.0.0'
 
 shared_scripts {

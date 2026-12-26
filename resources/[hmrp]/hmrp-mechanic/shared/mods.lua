@@ -11,7 +11,7 @@ Prices = {
     turbo = 15000,
     body = 600, bodyStep = 120, bodyStock = 150,        -- body parts: body + index * step
     horn = 400, rims = 900, livery = 1200,
-    paint = { metallic = 600, matte = 900, metals = 1400, chameleon = 6500, custom = 1600 },
+    paint = { metallic = 600, matte = 900, metals = 1400, flip = 4500, chameleon = 6500, custom = 1600 },
     pearl = 900, wheelColor = 400, interior = 500,
     customTires = 600, tyreSmoke = 1500, bulletproof = 3500, drift = 2500,
     xenon = 1200, xenonColor = 400, neonSide = 600, neonColor = 400,
@@ -85,8 +85,27 @@ Paints = {
         { 120, 'Chrome', '#c9d3e6' }, { 117, 'Brushed Steel', '#6a747c' }, { 118, 'Brushed Black Steel', '#354158' },
         { 119, 'Brushed Aluminium', '#9ba0a8' }, { 158, 'Pure Gold', '#c9a24b' }, { 159, 'Brushed Gold', '#a8894f' },
     },
-    -- Chameleon (colour-shifting) paints. Game build 2699 or newer (server.cfg enforces 3095).
-    -- Not every vehicle shows them: some models have no paint ramp and look plain.
+    -- Pearl flips: a base colour with a contrasting pearlescent coat, so the tint changes as the light
+    -- moves over the car. Works on every vehicle in the base game. Primary colour only (the pearl coat
+    -- covers the whole car). ID = 100000 + base * 1000 + pearlescent.
+    flip = {
+        { 100070, 'Black / Blue Flip', '#0b0b0f', '#2f7bff' }, { 100145, 'Black / Purple Flip', '#0b0b0f', '#8a2be2' },
+        { 100092, 'Black / Lime Flip', '#0b0b0f', '#84cc16' }, { 100028, 'Black / Red Flip', '#0b0b0f', '#d01a1a' },
+        { 100089, 'Black / Gold Flip', '#0b0b0f', '#e0b020' }, { 100135, 'Black / Pink Flip', '#0b0b0f', '#e8338a' },
+        { 242070, 'Midnight Purple / Blue', '#1b0b2b', '#2f7bff' }, { 242135, 'Midnight Purple / Pink', '#1b0b2b', '#e8338a' },
+        { 241145, 'Black Blue / Purple', '#060b22', '#8a2be2' }, { 161054, 'Midnight Blue / Teal', '#06203a', '#14b8a6' },
+        { 164145, 'Blue / Purple Flip', '#123a9a', '#8a2be2' }, { 170092, 'Blue / Lime Flip', '#1f5fd6', '#84cc16' },
+        { 245070, 'Purple / Blue Flip', '#5b1f9a', '#2f7bff' }, { 245089, 'Purple / Gold Flip', '#5b1f9a', '#e0b020' },
+        { 127038, 'Red / Orange Flip', '#9a0d0d', '#f97316' }, { 134145, 'Cabernet / Purple', '#4a0618', '#8a2be2' },
+        { 250089, 'Lava Red / Gold', '#a3200a', '#e0b020' }, { 149070, 'Dark Green / Blue', '#0a3a1f', '#2f7bff' },
+        { 153089, 'Green / Gold Flip', '#0f6a1a', '#e0b020' }, { 154145, 'Teal / Purple Flip', '#0f6f73', '#8a2be2' },
+        { 211067, 'White / Ice Blue', '#f2f2f2', '#9cc4ff' }, { 211137, 'White / Pink Pearl', '#f2f2f2', '#e27aa8' },
+        { 212145, 'Frost / Lilac Pearl', '#c8cfdf', '#a782e8' }, { 104070, 'Silver / Blue Flip', '#9aa0aa', '#2f7bff' },
+        { 193037, 'Champagne / Gold', '#9c9183', '#c9a24b' }, { 190036, 'Bronze / Copper', '#7a5530', '#c2581a' },
+        { 188028, 'Yellow / Red Flip', '#f5a00f', '#d01a1a' }, { 235070, 'Pink / Blue Flip', '#c8186a', '#2f7bff' },
+    },
+    -- Real chameleon paints (IDs 161+) are NOT in the base game: they need a chameleon paint add-on
+    -- resource streamed on the server. The menu only shows them when Config below says one is installed.
     chameleon = {
         { 161, 'Anodized Red' }, { 162, 'Anodized Wine' }, { 163, 'Anodized Purple' }, { 164, 'Anodized Blue' },
         { 165, 'Anodized Green' }, { 166, 'Anodized Lime' }, { 167, 'Anodized Copper' }, { 168, 'Anodized Bronze' },
@@ -112,11 +131,20 @@ Paints = {
     },
 }
 
--- Which paint group an ID belongs to (for pricing)
+-- Set to true only if you stream a chameleon paint add-on (colours 161 and up). Without one, picking
+-- those colours does nothing, so the Chameleon tab stays hidden.
+ChameleonPackInstalled = false
+
+-- Which paint group an ID belongs to (for pricing). Flip IDs are 100000 + base * 1000 + pearl, so they never
+-- clash with real colour IDs (0-160, or up to ~240 with a chameleon pack).
 PaintGroup = {}
 for group, list in pairs(Paints) do
-    for _, p in ipairs(list) do PaintGroup[p[1]] = group end
+    if group ~= 'flip' then
+        for _, p in ipairs(list) do PaintGroup[p[1]] = group end
+    end
 end
+FlipPaint = {}
+for _, p in ipairs(Paints.flip) do FlipPaint[p[1]] = { base = (p[1] - 100000) // 1000, pearl = p[1] % 1000 } end
 
 local function isPerformance(t) return Prices.performance[t] ~= nil end
 
@@ -134,7 +162,14 @@ function PriceOf(key, value, class)
         else base = value < 0 and Prices.bodyStock or (Prices.body + value * Prices.bodyStep) end
     elseif key == 'turbo' then base = value and Prices.turbo or 0
     elseif key == 'paint:primary' or key == 'paint:secondary' then
-        local kind = type(value) == 'table' and value.kind or 'metallic'
+        -- the paint type comes from the colour ID, not from what the client says it is
+        local kind = 'metallic'
+        if type(value) == 'table' then
+            local id = tonumber(value.id)
+            if value.kind == 'custom' then kind = 'custom'
+            elseif id and FlipPaint[id] then kind = 'flip'
+            elseif id and PaintGroup[id] then kind = PaintGroup[id] end
+        end
         base = Prices.paint[kind] or Prices.paint.metallic
     elseif key == 'pearl' then base = Prices.pearl
     elseif key == 'wheelColor' then base = Prices.wheelColor

@@ -144,10 +144,13 @@ function renderItem(it) {
         <div class="rgbbox"><input type="color" id="rgbpick" value="${hex}"><span style="font-size:12px;color:#a1a9b6">Pick a colour, it shows on the car right away</span></div>`;
     }
     const g = groups.find((x) => x.id === tab);
-    const sel = arr(g.colors).find((x) => cur.kind !== 'custom' && x.id === cur.id);
-    return tabs + `<div class="pinfo"><span>${arr(g.colors).length} ${esc(g.label.toLowerCase())} paints${tab === 'chameleon' ? ' · shifts colour with the light' : ''}</span><b>${money(g.price)}</b></div>
-      <div class="swatches">${arr(g.colors).map((x) => `<div class="sw ${tab === 'chameleon' ? 'cham' : ''} ${cur.kind !== 'custom' && x.id === cur.id ? 'on' : ''}" data-paint="${x.id}" data-kind="${g.id}" title="${esc(x.label)}"
-        style="background:${tab === 'chameleon' ? chamBg(x.label) : esc(x.hex)}"></div>`).join('')}</div>
+    const sel = arr(g.colors).find((x) => cur.kind === g.id && x.id === cur.id);
+    const shifting = tab === 'chameleon' || tab === 'flip';
+    const note = tab === 'chameleon' ? ' · shifts colour with the light' : tab === 'flip' ? ' · the pearl coat shows as the light moves (sets the pearlescent too)' : '';
+    const bg = (x) => tab === 'chameleon' ? chamBg(x.label) : x.hex2 ? `linear-gradient(135deg,${esc(x.hex)},${esc(x.hex2)},${esc(x.hex)})` : esc(x.hex);
+    return tabs + `<div class="pinfo"><span>${arr(g.colors).length} ${esc(g.label.toLowerCase())} paints${note}</span><b>${money(g.price)}</b></div>
+      <div class="swatches">${arr(g.colors).map((x) => `<div class="sw ${shifting ? 'cham' : ''} ${cur.kind === g.id && x.id === cur.id ? 'on' : ''}" data-paint="${x.id}" data-kind="${g.id}" title="${esc(x.label)}"
+        style="background:${bg(x)}"></div>`).join('')}</div>
       <div class="selname">${esc(sel ? sel.label : '')}</div>`;
   }
   if (it.type === 'rgb') {
