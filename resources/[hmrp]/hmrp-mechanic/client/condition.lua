@@ -71,6 +71,13 @@ CreateThread(function()
                 lastVeh, lastPos = veh, GetEntityCoords(veh)
                 lastBody, lastEngine = GetVehicleBodyHealth(veh), GetVehicleEngineHealth(veh)
                 km, impact, lastReport = 0.0, 0.0, GetGameTimer()
+                if Config.Damage.enabled then
+                    SetHandlingLayer(veh, 'damage', {
+                        fCollisionDamageMult = Config.Damage.collision,
+                        fDeformationDamageMult = Config.Damage.deformation,
+                        fEngineDamageMult = Config.Damage.engine,
+                    })
+                end
                 if Entity(veh).state.condition == nil then
                     TriggerServerEvent('hmrp-mechanic:server:init', NetworkGetNetworkIdFromEntity(veh))
                 end
@@ -82,6 +89,15 @@ CreateThread(function()
             if d < 120.0 then km = km + d / 1000.0 end
             lastPos = pos
             local body, engine = GetVehicleBodyHealth(veh), GetVehicleEngineHealth(veh)
+            if Config.Damage.enabled then
+                -- hard hits hurt the engine too, not just the bodywork
+                local hit = lastBody - body
+                if hit > Config.Damage.minImpact then
+                    engine = engine - hit * Config.Damage.engineFromBody
+                end
+                if engine < Config.Damage.minEngine then engine = Config.Damage.minEngine end
+                if engine ~= GetVehicleEngineHealth(veh) then SetVehicleEngineHealth(veh, engine + 0.0) end
+            end
             local drop = math.max(0, lastBody - body) + math.max(0, lastEngine - engine)
             if drop > 5.0 then impact = impact + drop end
             lastBody, lastEngine = body, engine
@@ -135,6 +151,9 @@ CreateThread(function()
                 for _, f in pairs(PowerFactors) do power = power * f end
                 if power ~= 1.0 then SetVehicleCheatPowerIncrease(veh, power) end
                 if GetGameTimer() < stallUntil then SetVehicleEngineOn(veh, false, true, true) end
+                if Config.Damage.enabled and GetVehicleEngineHealth(veh) < Config.Damage.minEngine then
+                    SetVehicleEngineHealth(veh, Config.Damage.minEngine + 0.0)
+                end
                 Wait(0)
             end
         else

@@ -92,6 +92,21 @@ Config.Wear = {
     reportInterval = 20,                        -- seconds
 }
 
+-- Crash damage (GTA's defaults are very forgiving). Multipliers on each vehicle's own handling values,
+-- applied on the driver's client. 1.0 = GTA default.
+Config.Damage = {
+    enabled = true,
+    collision = 2.2,        -- body damage from impacts
+    deformation = 1.6,      -- how much the bodywork visibly crumples
+    engine = 2.0,           -- engine damage from impacts and gunfire
+    -- extra engine damage on hard impacts: engine points lost per body point lost in one hit
+    -- (only hits that take more than minImpact body points count, so scrapes don't wreck engines)
+    engineFromBody = 0.7, minImpact = 25.0,
+    -- keep engine health at or above this so a crash leaves the engine dead (smoking, stalling)
+    -- instead of on fire. Set to -4000.0 to allow engine fires and explosions again.
+    minEngine = 100.0,
+}
+
 -- Symptoms start below these %
 Config.Symptoms = {
     radiator = 30,          -- overheats: engine health drains
