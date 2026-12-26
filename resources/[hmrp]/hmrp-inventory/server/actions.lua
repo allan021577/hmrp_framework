@@ -360,7 +360,7 @@ RegisterNetEvent('hmrp-inventory:server:move', function(data)
 
     if not toSlot then toSlot = autoSlot(toInv, item.name, item.metadata) end
     if not toSlot or toSlot < 1 or toSlot > toInv.slots then return resync(src, fromInv, toInv) end
-    if fromInv == toInv and fromSlot == toSlot then return end
+    if fromInv == toInv and fromSlot == toSlot then return resync(src, fromInv) end
 
     -- Dropping onto fresh ground creates a real drop
     if toInv.id == 'newdrop' then

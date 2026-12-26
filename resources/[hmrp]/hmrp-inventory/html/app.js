@@ -174,9 +174,11 @@ document.addEventListener('mouseup', (e) => {
 });
 
 function move(fromInv, it, toInvId, toSlot, count) {
+  // read the source slot before the optimistic update changes it.slot
+  const payload = { from: fromInv.id, fromSlot: it.slot, to: toInvId, toSlot, count };
   // optimistic update for snappier feel (server will resync)
   if (fromInv.type !== 'shop') optimisticMove(fromInv, it, toInvId, toSlot, count);
-  post('move', { from: fromInv.id, fromSlot: it.slot, to: toInvId, toSlot, count });
+  post('move', payload);
 }
 
 function optimisticMove(fromInv, it, toInvId, toSlot, count) {
