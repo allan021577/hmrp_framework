@@ -3,7 +3,34 @@
 ---------------------------------------------------------------------------
 local Societies = {}   -- [job] = balance
 
+-- Jobs that were renamed: characters and society money move to the new job on start.
+-- grades = { [old grade] = new grade } (grades not listed keep their number)
+local JobRenames = {
+    police = { to = 'sasp', grades = { [0] = 0, [1] = 1, [2] = 7, [3] = 10, [4] = 15 } },
+}
+
+local function migrateRenamedJobs()
+    for old, r in pairs(JobRenames) do
+        if Jobs[r.to] and not Jobs[old] then
+            local case = {}
+            for from, to in pairs(r.grades or {}) do case[#case + 1] = ('WHEN %d THEN %d'):format(from, to) end
+            local gradeSql = #case > 0 and ('CASE job_grade %s ELSE job_grade END'):format(table.concat(case, ' ')) or 'job_grade'
+            local moved = MySQL.update.await(('UPDATE hmrp_characters SET job = ?, job_grade = %s WHERE job = ?'):format(gradeSql), { r.to, old }) or 0
+            local bal = MySQL.scalar.await('SELECT balance FROM hmrp_society_accounts WHERE job = ?', { old })
+            if bal then
+                MySQL.insert.await('INSERT IGNORE INTO hmrp_society_accounts (job, balance) VALUES (?, 0)', { r.to })
+                MySQL.update.await('UPDATE hmrp_society_accounts SET balance = balance + ? WHERE job = ?', { bal, r.to })
+                MySQL.update.await('DELETE FROM hmrp_society_accounts WHERE job = ?', { old })
+            end
+            if moved > 0 or bal then
+                print(('^3[hmrp] job "%s" is now "%s": moved %d character(s)%s^7'):format(old, r.to, moved, bal and (' and $' .. bal .. ' society money') or ''))
+            end
+        end
+    end
+end
+
 CreateThread(function()
+    migrateRenamedJobs()
     local rows = MySQL.query.await('SELECT job, balance FROM hmrp_society_accounts') or {}
     for _, r in ipairs(rows) do Societies[r.job] = r.balance end
     for name in pairs(Jobs) do
@@ -108,7 +135,7 @@ CreateThread(function()
         Wait(Config.Paycheck.interval * 60000)
         for src, p in pairs(HMRP.Players) do
             local job = p.PlayerData.job
-            local eligible = job.salary > 0 and (job.name == 'unemployed' or job.onDuty or not Config.Paycheck.requireDuty)
+            local eligible = job.salary > 0 and (job.name == 'unemployed' or job.onDuty or job.offDutyPay or not Config.Paycheck.requireDuty)
             if eligible and not p.PlayerData.metadata.isDead then
                 local paid = true
                 if Config.Paycheck.fromSociety and job.name ~= 'unemployed' then

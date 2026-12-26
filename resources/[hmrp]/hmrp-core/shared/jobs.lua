@@ -1,6 +1,8 @@
 -- Job definitions. Grades are keyed by number starting at 0.
 -- type: free-form tag your scripts can use (e.g. 'leo', 'ems')
--- isBoss: can manage the society account at a bank
+-- isBoss: boss of the job (staff management in job scripts)
+-- bankAuth: a boss can use the job's society bank account (default: true for bosses; set false to block)
+-- offDutyPay: job-level; true pays paychecks while off duty even when Config.Paycheck.requireDuty is on
 Jobs = {
     unemployed = {
         label = 'Civilian',
@@ -10,16 +12,28 @@ Jobs = {
             [0] = { label = 'Freelancer', salary = 50 },
         },
     },
-    police = {
-        label = 'Los Santos Police',
+    sasp = {
+        label = 'San Andreas State Police',
         type = 'leo',
-        defaultDuty = false,
+        defaultDuty = true,
+        offDutyPay = false,     -- no paycheck while off duty
         grades = {
-            [0] = { label = 'Cadet',      salary = 150 },
-            [1] = { label = 'Officer',    salary = 225 },
-            [2] = { label = 'Sergeant',   salary = 300 },
-            [3] = { label = 'Lieutenant', salary = 375 },
-            [4] = { label = 'Chief',      salary = 450, isBoss = true },
+            [0]  = { label = 'Cadet',              salary = 400 },
+            [1]  = { label = 'Trooper I',          salary = 500 },
+            [2]  = { label = 'Trooper II',         salary = 550 },
+            [3]  = { label = 'Trooper III',        salary = 600 },
+            [4]  = { label = 'Senior Trooper',     salary = 650 },
+            [5]  = { label = 'Master Trooper',     salary = 700 },
+            [6]  = { label = 'Corporal',           salary = 800 },
+            [7]  = { label = 'Sergeant',           salary = 900 },
+            [8]  = { label = 'Staff Sergeant',     salary = 1000 },
+            [9]  = { label = 'First Sergeant',     salary = 1100 },
+            [10] = { label = 'Lieutenant',         salary = 1200 },
+            [11] = { label = 'Captain',            salary = 1300 },
+            [12] = { label = 'Major',              salary = 1400 },
+            [13] = { label = 'Lieutenant Colonel', salary = 1500, isBoss = true, bankAuth = false },
+            [14] = { label = 'Colonel',            salary = 1650, isBoss = true, bankAuth = true },
+            [15] = { label = 'Commissioner',       salary = 1800, isBoss = true, bankAuth = true },
         },
     },
     ambulance = {

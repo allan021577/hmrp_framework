@@ -34,6 +34,8 @@ function HMRP.Functions.BuildJob(name, grade, onDuty)
         gradeLabel = g.label,
         salary = g.salary,
         isBoss = g.isBoss == true,
+        bankAuth = g.isBoss == true and g.bankAuth ~= false,
+        offDutyPay = job.offDutyPay == true,
         onDuty = onDuty == true,
     }
 end

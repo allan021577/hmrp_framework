@@ -61,7 +61,7 @@ Config.ATM = {
 
 -- Invoices -----------------------------------------------------------------
 Config.Invoices = {
-    jobs = { police = 0, ambulance = 0, mechanic = 0, taxi = 0 },   -- job = min grade allowed to bill (on duty)
+    jobs = { sasp = 0, ambulance = 0, mechanic = 0, taxi = 0 },   -- job = min grade allowed to bill (on duty)
     allowPersonal = true,           -- anyone can send personal invoices (paid to their checking)
     commission = 0.10,              -- share of a job invoice paid to the employee who sent it
     maxAmount = 100000,

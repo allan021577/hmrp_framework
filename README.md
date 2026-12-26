@@ -157,7 +157,7 @@ add_principal identifier.fivem:123456 group.admin
 | `hmrp-mechanic/shared/mods.lua` | Customisation prices and the paint lists (metallic, matte, metals, pearl flip, chameleon) |
 | `hmrp-weather/shared/config.lua` | Weather cycle (what each weather can turn into, how often), transition time, snow season, clock speed or real time, start time |
 | `hmrp-banking/shared/config.lua` | Bank locations, ATM models, account limits, savings interest, card fee, ATM daily limit, invoice jobs and commission |
-| `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades |
+| `hmrp-core/shared/jobs.lua` | Jobs, grades, salaries, boss grades, which bosses can use the society bank account (`bankAuth`), off-duty pay (`offDutyPay`). Jobs: Civilian, San Andreas State Police (`sasp`, 16 ranks from Cadet to Commissioner), EMS, Mechanic, Taxi |
 | `hmrp-inventory/shared/config.lua` | Slots and weight, starting items, shops, stashes, trunk sizes |
 | `hmrp-inventory/shared/items.lua` | Every item definition |
 | `hmrp-doorlock/shared/config.lua` | Prompt key, third eye on or off, default distance, animation, admin access to every door, sounds, lockpick item, difficulty, break and police alert chances, keypad lockout, and the doors kept in the file (fields are explained at the top of `Config.Doors`) |
@@ -190,14 +190,14 @@ dependencies { 'hmrp-core' }
 local Player = HMRP.Functions.GetPlayer(source)        -- nil if not logged in
 Player.PlayerData.citizenid
 Player.PlayerData.charinfo.firstname
-Player.PlayerData.job          -- { name, label, grade, gradeLabel, salary, isBoss, onDuty, type }
+Player.PlayerData.job          -- { name, label, grade, gradeLabel, salary, isBoss, bankAuth, offDutyPay, onDuty, type }
 Player.PlayerData.metadata     -- { hunger, thirst, stress, isDead, ... }
 
 Player.Functions.GetMoney('cash')
 Player.Functions.AddMoney('bank', 500, 'Reason for log')     -- true/false
 Player.Functions.RemoveMoney('cash', 50, 'Bought a thing')   -- false if not enough
 Player.Functions.SetMoney('bank', 0, 'Reset')
-Player.Functions.SetJob('police', 2)
+Player.Functions.SetJob('sasp', 7)
 Player.Functions.SetDuty(true)
 Player.Functions.SetMetadata('stress', 20)
 Player.Functions.AddStatus('hunger', 25)
@@ -205,16 +205,16 @@ Player.Functions.GetData()     -- live PlayerData (the field above is a snapshot
 
 HMRP.Functions.GetPlayerByCitizenId('HMABC123')
 HMRP.Functions.GetPlayers()                       -- list of sources
-HMRP.Functions.GetPlayersByJob('police', true)    -- on duty only
+HMRP.Functions.GetPlayersByJob('sasp', true)    -- on duty only
 HMRP.Functions.HasPermission(source, 'admin')     -- ACE hmrp.admin
 HMRP.Functions.Notify(source, 'Hello', 'success') -- info|success|error|warning
 HMRP.Functions.CreateCallback('my:cb', function(source, cb, arg1) cb('result') end)
 HMRP.Functions.AddCommand('hello', 'Say hi', {}, nil, function(source, args) end)
 HMRP.Functions.Revive(source)
 
-HMRP.Functions.GetSocietyBalance('police')
-HMRP.Functions.AddSocietyMoney('police', 1000, 'Fine payment')
-HMRP.Functions.RemoveSocietyMoney('police', 1000, 'Equipment')
+HMRP.Functions.GetSocietyBalance('sasp')
+HMRP.Functions.AddSocietyMoney('sasp', 1000, 'Fine payment')
+HMRP.Functions.RemoveSocietyMoney('sasp', 1000, 'Equipment')
 exports['hmrp-core']:TransferMoney(source, 'HMABC123', 500, 'bank', function(ok, msgOrName) end)
 ```
 
@@ -227,8 +227,8 @@ local pd = HMRP.Functions.GetPlayerData()
 local result = HMRP.Functions.AwaitCallback('my:cb', 'arg1')   -- blocking (needs import.lua)
 HMRP.Functions.TriggerCallback('my:cb', function(result) end, 'arg1')
 HMRP.Functions.Notify('Hi', 'info')
-exports['hmrp-core']:HasJob('police', 0, true)          -- job, minGrade, requireDuty
-exports['hmrp-core']:HasJob({ police = 0, ambulance = 1 })
+exports['hmrp-core']:HasJob('sasp', 0, true)          -- job, minGrade, requireDuty
+exports['hmrp-core']:HasJob({ sasp = 0, ambulance = 1 })
 exports['hmrp-core']:IsLoggedIn()
 exports['hmrp-core']:IsDead()
 ```
@@ -292,10 +292,10 @@ Server exports are **async** and take a callback, because they query the databas
 ```lua
 local Bank = exports['hmrp-banking']
 Bank:GetAccount('AC12345678', function(acc) end)             -- { id, type, label, balance, owner }
-Bank:AddAccountMoney('society:police', 500, 'Fine', function(ok) end)
+Bank:AddAccountMoney('society:sasp', 500, 'Fine', function(ok) end)
 Bank:RemoveAccountMoney(citizenid, 100, 'Parking ticket', function(ok) end)
 Bank:TransferBetweenAccounts('society:mechanic', citizenid, 250, 'Bonus', function(ok, err) end)
-Bank:CreateInvoice(citizenid, 500, 'Speeding', 'police', nil, function(ok, idOrErr) end)
+Bank:CreateInvoice(citizenid, 500, 'Speeding', 'sasp', nil, function(ok, idOrErr) end)
 -- 7th argument: the sender's citizen ID, so a job invoice pays them commission
 Bank:CreateInvoice(citizenid, 500, 'Brake job', 'mechanic', 'Sam Wrench', cb, senderCitizenid)
 -- event: AddEventHandler('hmrp-banking:server:invoicePaid', function(id, payerCid, society, amount) end)
@@ -322,7 +322,7 @@ exports['hmrp-appearance']:IsEditorOpen()
 ```lua
 -- server
 exports['hmrp-phone']:SendMessage('Fleeca Bank', '5551234567', 'Your card is ready')   -- text from a name or number
-exports['hmrp-phone']:SendServiceAlert('police', { title = 'Store robbery', message = '24/7 on Grove St', coords = vector3(x, y, z) })
+exports['hmrp-phone']:SendServiceAlert('sasp', { title = 'Store robbery', message = '24/7 on Grove St', coords = vector3(x, y, z) })
 exports['hmrp-phone']:IsInCall(source)
 -- client
 exports['hmrp-phone']:OpenPhone()
@@ -340,7 +340,7 @@ The phone number is the character's number (`hmrp_characters.phone`). The phone 
 
 ### Radio
 
-Channels 1–10 are job-locked by default (1–5 police, 6–8 EMS, 9–10 joint), and the player must be on duty. The checks are registered with pma-voice itself, so a modded client can't join a locked channel by calling pma-voice directly. Players are dropped from the channel when they lose the radio item, go off duty or change job. Presets, volume and mic clicks are saved on the player's PC.
+Channels 1–10 are job-locked by default (1–5 State Police (SASP), 6–8 EMS, 9–10 joint), and the player must be on duty. The checks are registered with pma-voice itself, so a modded client can't join a locked channel by calling pma-voice directly. Players are dropped from the channel when they lose the radio item, go off duty or change job. Presets, volume and mic clicks are saved on the player's PC.
 
 ```lua
 -- server
@@ -568,11 +568,11 @@ if UI.Progress({
 UI.ProgressCircle({ label = 'Searching', duration = 3000 })
 
 -- radial menu
-UI.RegisterRadial({ id = 'police', title = 'Police', items = {
+UI.RegisterRadial({ id = 'sasp', title = 'Police', items = {
     { id = 'cuff', label = 'Cuff', icon = 'fas fa-handcuffs', onSelect = function() end },
 } })
-UI.AddRadialItem({ id = 'police', label = 'Police', icon = 'fas fa-shield-halved', menu = 'police',
-    canShow = function() return HMRP.Functions.GetPlayerData().job.name == 'police' end })
+UI.AddRadialItem({ id = 'sasp', label = 'Police', icon = 'fas fa-shield-halved', menu = 'sasp',
+    canShow = function() return HMRP.Functions.GetPlayerData().job.name == 'sasp' end })
 
 -- context menu
 UI.RegisterContext({ id = 'shop', title = 'Shop', options = {
@@ -609,7 +609,7 @@ local option = {
     label = 'Do the thing',
     icon = 'fas fa-hand',             -- Font Awesome 6 class
     distance = 2.0,
-    job = { police = 0 },             -- or 'police'
+    job = { sasp = 0 },             -- or 'sasp'
     items = 'lockpick',               -- or { lockpick = 1 }
     canInteract = function(entity, distance, coords, name) return true end,
     onSelect = function(data) end,    -- data = { entity, coords, distance, zone, name, netId }

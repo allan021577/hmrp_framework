@@ -35,7 +35,7 @@ Config.Licenses = {
     weapon_license = {
         label = 'Weapon License', short = 'CCW', icon = 'gun',
         theme = { header = '#7f1d1d', accent = '#ef4444' },
-        issuers = { jobTypes = { leo = 2 } },         -- police sergeant and up
+        issuers = { jobTypes = { leo = 7 } },         -- SASP Sergeant and up
         replace = 250, days = 30,
     },
     sams_license = {

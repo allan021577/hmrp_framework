@@ -25,7 +25,7 @@ Config.MaxAmmo = 250
 Config.SaveInterval = 60                -- seconds between stash/trunk saves
 
 -- Who may search other players (job = min grade). Dead/downed players can always be searched.
-Config.SearchJobs = { police = 0 }
+Config.SearchJobs = { sasp = 0 }
 
 -- Given once to every new character
 Config.StartingItems = {
@@ -105,7 +105,7 @@ Config.Shops = {
     },
     policearmory = {
         label = 'Police Armory',
-        job = { police = 0 },
+        job = { sasp = 0 },
         ped = `s_m_y_cop_01`,
         locations = {
             vector4(482.48, -995.53, 30.69, 90.0),
@@ -132,7 +132,7 @@ Config.Stashes = {
         radius = 1.5,
         slots = 100,
         maxWeight = 1000000,
-        job = { police = 0 },
+        job = { sasp = 0 },
     },
     police_personal = {
         label = 'Personal Locker',
@@ -140,7 +140,7 @@ Config.Stashes = {
         radius = 1.5,
         slots = 30,
         maxWeight = 100000,
-        job = { police = 0 },
+        job = { sasp = 0 },
         personal = true,
     },
     ambulance_storage = {

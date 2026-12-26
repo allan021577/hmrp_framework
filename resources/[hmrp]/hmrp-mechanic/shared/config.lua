@@ -195,7 +195,7 @@ Config.WorkOrders = { maxOpen = 25, notifyOwner = true }
 
 -- Towing
 Config.Towing = {
-    jobs = { mechanic = true, police = true },
+    jobs = { mechanic = true, sasp = true },
     flatbeds = {
         flatbed = { offset = vector3(0.0, -2.2, 0.35) },
     },

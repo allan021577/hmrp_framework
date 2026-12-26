@@ -34,7 +34,7 @@ CreateThread(function()
             name = 'example_ask_id',
             label = 'Ask for ID',
             icon = 'fas fa-id-card',
-            job = { police = 0 },
+            job = { sasp = 0 },
             onSelect = function(data)
                 HMRP.Functions.Notify('The local ignores you.', 'info')
             end,

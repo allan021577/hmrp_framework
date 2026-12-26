@@ -21,7 +21,7 @@ local function split(text)
     return out
 end
 
--- "police:2, mechanic" -> { police = 2, mechanic = 0 }
+-- "sasp:2, mechanic" -> { sasp = 2, mechanic = 0 }
 local function parseGrades(text)
     local out, any = {}, false
     for _, part in ipairs(split(text)) do
@@ -50,7 +50,7 @@ local function doorForm(heading, d)
     local diff = d.lockpickDifficulty and d.lockpickDifficulty[#d.lockpickDifficulty] or 'medium'
     local v = UI.Input(heading, {
         { type = 'input', label = 'Name', required = true, default = d.label or '', placeholder = 'Mission Row - Armoury', icon = 'fas fa-tag', max = 64 },
-        { type = 'input', label = 'Jobs', default = gradesText(d.jobs), placeholder = 'police:2, ambulance',
+        { type = 'input', label = 'Jobs', default = gradesText(d.jobs), placeholder = 'sasp:7, ambulance',
           description = 'Job name and lowest grade. No grade means every grade.', icon = 'fas fa-briefcase' },
         { type = 'input', label = 'Job types', default = gradesText(d.jobTypes), placeholder = 'leo', icon = 'fas fa-shield-halved' },
         { type = 'input', label = 'Items', default = listText(d.items), placeholder = 'police_keycard', icon = 'fas fa-id-card' },

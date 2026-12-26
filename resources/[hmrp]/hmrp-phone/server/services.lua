@@ -41,7 +41,7 @@ function SendServiceAlert(job, data)
     return alert
 end
 
---- exports['hmrp-phone']:SendServiceAlert('police', { title = 'Store robbery', message = '...', coords = vector3(...) })
+--- exports['hmrp-phone']:SendServiceAlert('sasp', { title = 'Store robbery', message = '...', coords = vector3(...) })
 exports('SendServiceAlert', function(job, data)
     if type(job) ~= 'string' or type(data) ~= 'table' then return false end
     return SendServiceAlert(job, {

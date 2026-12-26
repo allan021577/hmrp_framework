@@ -29,7 +29,7 @@ Config.MaxContacts = 200
 
 -- Services app: requests go to every on-duty player with that job -------------
 Config.Services = {
-    { job = 'police',    label = 'Police',    icon = 'shield',  color = '#3b82f6' },
+    { job = 'sasp',      label = 'State Police',    icon = 'shield',  color = '#3b82f6' },
     { job = 'ambulance', label = 'EMS',       icon = 'cross',   color = '#ef4444' },
     { job = 'mechanic',  label = 'Mechanic',  icon = 'wrench',  color = '#f59e0b', reasons = { 'Breakdown', 'Tow', 'Out of fuel', 'Flat tyre', 'Locked out', 'Upgrades' } },
     { job = 'taxi',      label = 'Taxi',      icon = 'car',     color = '#eab308' },

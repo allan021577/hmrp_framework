@@ -158,7 +158,7 @@ function Accounts.CanAccess(src, cid, id, mode)
     if kind == 'society' then
         local p = HMRP.Functions.GetPlayer(src)
         local job = p and p.PlayerData.job
-        if not job or not job.isBoss or ('society:' .. job.name) ~= id then return nil, 'Not authorized' end
+        if not job or not job.isBoss or job.bankAuth == false or ('society:' .. job.name) ~= id then return nil, 'Not authorized' end
         return Accounts.Get(id)
     elseif kind == 'extra' then
         local acc = Accounts.Get(id)
@@ -198,7 +198,7 @@ function Accounts.ListFor(src, cid)
 
     local p = HMRP.Functions.GetPlayer(src)
     local job = p and p.PlayerData.job
-    if job and job.isBoss then
+    if job and job.isBoss and job.bankAuth ~= false then
         local soc = Accounts.Get('society:' .. job.name)
         if soc then list[#list + 1] = soc end
     end

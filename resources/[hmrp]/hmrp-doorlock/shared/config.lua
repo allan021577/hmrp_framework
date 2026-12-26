@@ -24,7 +24,7 @@ Config.Lockpick = {
     keys = { 'e' },
     breakChance = 35,             -- % chance the lockpick breaks when you fail
     alertChance = 60,             -- % chance police get an alert (success or fail)
-    alertJobs = { police = true },
+    alertJobs = { sasp = true },
     blipTime = 60,                -- seconds the alert blip stays on the map
 }
 
@@ -48,7 +48,7 @@ Config.AdminPermission = 'admin'  -- who can use /doorlock (create, edit and del
 --   locked    locked when the server starts (default true)
 --   distance  how close you need to be (default Config.DefaultDistance)
 --   autoLock  lock again this many seconds after it is opened (0 = never)
---   jobs      { police = 0 } -- job name and the lowest grade allowed
+--   jobs      { sasp = 0 }   -- job name and the lowest grade allowed
 --   jobTypes  { leo = 0 }    -- any job of this type (police, sheriff...) and lowest grade
 --   onDuty    true to need the job and to be on duty
 --   items     { 'police_keycard' } -- any of these items opens it
@@ -75,7 +75,7 @@ Config.Doors = {
     },
     {
         id = 'mrpd_captain', label = 'Mission Row - Captain\'s office',
-        jobs = { police = 3 },
+        jobs = { sasp = 10 },     -- Lieutenant and up
         doors = { { model = 'v_ilev_ph_gendoor002', coords = vec3(447.2363, -980.6301, 30.68959) } },
     },
     {
