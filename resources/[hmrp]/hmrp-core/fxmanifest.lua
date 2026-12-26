@@ -28,6 +28,7 @@ client_scripts {
     'client/spawn.lua',
     'client/hud.lua',
     'client/commands.lua',
+    'client/vehicle.lua',
 }
 
 ui_page 'html/index.html'

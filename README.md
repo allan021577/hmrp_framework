@@ -82,6 +82,7 @@ What the recipe does:
 | `E` (at a bench) | Open the crafting window. `Esc` closes it, `Enter` crafts. `X` cancels crafting part-way (finished copies are kept) |
 | `F3` | Radial menu. Click an item, `Backspace` or right click goes back, `Esc` closes. In a vehicle it has engine, doors, windows and seats; on-duty mechanics get a Mechanic menu |
 | `E` (when dead) | Respawn at the hospital once the timer ends |
+| `/shuff` | Slide from the front passenger seat into the driver's seat. Passengers no longer move over by themselves when the driver gets out (`Config.DisableSeatShuffle` in hmrp-core) |
 | `/logout` | Back to character selection |
 | `/duty` `/job` `/cid` `/balance` | Job and character info |
 | `/pay [id] [amount]` | Give cash to a nearby player |

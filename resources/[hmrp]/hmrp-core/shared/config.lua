@@ -66,3 +66,7 @@ Config.Death = {
 -- Permission checks use ACE: HasPermission(src, 'admin') => IsPlayerAceAllowed(src, 'hmrp.admin')
 -- server.cfg: add_ace group.admin hmrp.admin allow
 Config.PermissionPrefix = 'hmrp.'
+
+-- The front passenger stays in their seat when the driver gets out (GTA slides them over).
+-- Players can still move over with /shuff or the radial menu's Seats option.
+Config.DisableSeatShuffle = true
