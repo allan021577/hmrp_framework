@@ -10,7 +10,7 @@
 --   level        crafting level needed (default 1)
 --   xp           XP for each craft
 --   label / description  optional, default to the first output item's label and description
---   job          { mechanic = 1 } only these jobs see it as craftable
+--   job          { cruisincraftsman = 1 } only these jobs see it as craftable
 -- Weapons and ammo are never crafted: recipes whose output is a weapon or ammo are skipped.
 
 Recipes = {
@@ -76,7 +76,7 @@ Recipes = {
       output = { engine_parts = 1 }, ingredients = { steel = 6, aluminium = 3, electronics = 1 }, time = 22, xp = 25, level = 4 },
     { id = 'nitrous_bottle', benches = { 'mechanic' }, category = 'parts',
       output = { nitrous_bottle = 1 }, ingredients = { aluminium = 4, steel = 2 }, blueprint = 'blueprint_nitrous',
-      time = 25, xp = 40, level = 5, job = { mechanic = 1 } },
+      time = 25, xp = 40, level = 5, job = { cruisincraftsman = 1, sandyshoresmotors = 1 } },
 
     ---------------------------------------------------------------- recycling (Recycling Station)
     { id = 'recycle_phone', benches = { 'recycler' }, category = 'recycling', label = 'Recycle a phone',

@@ -12,7 +12,7 @@ Config.AdminPermission = 'admin'  -- admins can pick up anyone's portable bench
 Config.Levels = { 0, 100, 300, 650, 1200, 2000, 3200, 5000, 7500, 11000 }
 
 -- Bench types. Recipes say which bench types they're made at (shared/recipes.lua).
---   job       { mechanic = 0 } -- only these jobs can use the bench (lowest grade)
+--   job       { cruisincraftsman = 0 } -- only these jobs can use the bench (lowest grade)
 --   prop      model spawned for static stations and portable benches
 --   anim      animation while crafting (dict/clip or scenario)
 --   item      the item that places a portable bench of this type (optional)
@@ -24,7 +24,7 @@ Config.Benches = {
     },
     mechanic = {
         label = 'Parts Bench', icon = 'fas fa-gears', prop = 'prop_tool_bench02',
-        job = { mechanic = 0 },
+        job = { cruisincraftsman = 0, sandyshoresmotors = 0 },
         anim = { dict = 'mini@repair', clip = 'fixing_a_ped', flag = 1 },
     },
     recycler = {

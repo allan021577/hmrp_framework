@@ -1,6 +1,6 @@
 Config = {}
 
-Config.Job = 'mechanic'
+Config.Job = 'cruisincraftsman'   -- the business that runs these shops (hmrp-core/shared/jobs.lua)
 
 -- Grades (hmrp-core/shared/jobs.lua): 0 Apprentice, 1 Mechanic, 2 Senior Mechanic, 3 Owner (boss)
 Config.Grades = {
@@ -195,7 +195,7 @@ Config.WorkOrders = { maxOpen = 25, notifyOwner = true }
 
 -- Towing
 Config.Towing = {
-    jobs = { mechanic = true, sasp = true },
+    jobs = { cruisincraftsman = true, sandyshoresmotors = true, sasp = true },
     flatbeds = {
         flatbed = { offset = vector3(0.0, -2.2, 0.35) },
     },

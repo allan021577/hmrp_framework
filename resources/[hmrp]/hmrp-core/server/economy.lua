@@ -7,6 +7,8 @@ local Societies = {}   -- [job] = balance
 -- grades = { [old grade] = new grade } (grades not listed keep their number)
 local JobRenames = {
     police = { to = 'sasp', grades = { [0] = 0, [1] = 1, [2] = 7, [3] = 10, [4] = 15 } },
+    ambulance = { to = 'sams', grades = { [0] = 0, [1] = 1, [2] = 2, [3] = 4 } },              -- Chief -> Chief
+    mechanic = { to = 'cruisincraftsman', grades = { [0] = 0, [1] = 1, [2] = 2, [3] = 4 } },   -- Owner -> Owner
 }
 
 local function migrateRenamedJobs()

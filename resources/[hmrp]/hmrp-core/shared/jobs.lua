@@ -36,26 +36,56 @@ Jobs = {
             [15] = { label = 'Commissioner',       salary = 1800, isBoss = true, bankAuth = true },
         },
     },
-    ambulance = {
+    sams = {
         label = 'EMS',
         type = 'ems',
-        defaultDuty = false,
+        defaultDuty = true,
+        offDutyPay = false,
         grades = {
-            [0] = { label = 'Trainee',   salary = 150 },
-            [1] = { label = 'Paramedic', salary = 225 },
-            [2] = { label = 'Doctor',    salary = 300 },
-            [3] = { label = 'Chief',     salary = 400, isBoss = true },
+            [0] = { label = 'Recruit',   salary = 700 },
+            [1] = { label = 'Paramedic', salary = 1000 },
+            [2] = { label = 'Doctor',    salary = 1200 },
+            [3] = { label = 'Surgeon',   salary = 1600 },
+            [4] = { label = 'Chief',     salary = 1900, isBoss = true, bankAuth = true },
         },
     },
-    mechanic = {
-        label = 'Mechanic',
+    -- Runs Benny's and LS Customs Burton in hmrp-mechanic (Config.Job there)
+    cruisincraftsman = {
+        label = 'Cruisin Craftsman',
         type = 'mechanic',
         defaultDuty = true,
+        offDutyPay = false,
         grades = {
-            [0] = { label = 'Apprentice',      salary = 100 },
-            [1] = { label = 'Mechanic',        salary = 175 },
-            [2] = { label = 'Senior Mechanic', salary = 225 },
-            [3] = { label = 'Owner',           salary = 300, isBoss = true },
+            [0] = { label = 'Technician',    salary = 300 },
+            [1] = { label = 'Mechanic',      salary = 500 },
+            [2] = { label = 'Lead Mechanic', salary = 700 },
+            [3] = { label = 'Manager',       salary = 850, isBoss = true, bankAuth = false },
+            [4] = { label = 'Owner',         salary = 950, isBoss = true, bankAuth = true },
+        },
+    },
+    sandyshoresmotors = {
+        label = 'Sandy Shores Motors',
+        type = 'mechanic',
+        defaultDuty = true,
+        offDutyPay = false,
+        grades = {
+            [0] = { label = 'Technician',    salary = 400 },
+            [1] = { label = 'Mechanic',      salary = 700 },
+            [2] = { label = 'Lead Mechanic', salary = 1000 },
+            [3] = { label = 'Manager',       salary = 1100, isBoss = true, bankAuth = false },
+            [4] = { label = 'Owner',         salary = 1200, isBoss = true, bankAuth = true },
+        },
+    },
+    doj = {
+        label = 'DOJ',
+        type = 'doj',
+        defaultDuty = true,
+        offDutyPay = false,
+        grades = {
+            [0] = { label = 'Lawyer',     salary = 800 },
+            [1] = { label = 'IRS',        salary = 1300 },
+            [2] = { label = 'Prosecutor', salary = 1800 },
+            [3] = { label = 'Judge',      salary = 2400, isBoss = true, bankAuth = true },
         },
     },
     taxi = {

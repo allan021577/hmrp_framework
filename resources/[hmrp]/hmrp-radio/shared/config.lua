@@ -10,8 +10,8 @@ Config.MaxChannel = 500
 -- needs one of the jobs at the given minimum grade, and on duty if requireDuty.
 Config.Restricted = {
     { from = 1, to = 5,  label = 'State Police',      jobs = { sasp = 0 },                requireDuty = true },
-    { from = 6, to = 8,  label = 'EMS',               jobs = { ambulance = 0 },             requireDuty = true },
-    { from = 9, to = 10, label = 'Emergency (joint)', jobs = { sasp = 0, ambulance = 0 },   requireDuty = true },
+    { from = 6, to = 8,  label = 'EMS',               jobs = { sams = 0 },                  requireDuty = true },
+    { from = 9, to = 10, label = 'Emergency (joint)', jobs = { sasp = 0, sams = 0 },        requireDuty = true },
 }
 
 Config.DefaultVolume = 50           -- 0-100

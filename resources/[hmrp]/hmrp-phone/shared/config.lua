@@ -30,8 +30,10 @@ Config.MaxContacts = 200
 -- Services app: requests go to every on-duty player with that job -------------
 Config.Services = {
     { job = 'sasp',      label = 'State Police',    icon = 'shield',  color = '#3b82f6' },
-    { job = 'ambulance', label = 'EMS',       icon = 'cross',   color = '#ef4444' },
-    { job = 'mechanic',  label = 'Mechanic',  icon = 'wrench',  color = '#f59e0b', reasons = { 'Breakdown', 'Tow', 'Out of fuel', 'Flat tyre', 'Locked out', 'Upgrades' } },
+    { job = 'sams',      label = 'EMS',       icon = 'cross',   color = '#ef4444' },
+    { job = 'cruisincraftsman',  label = 'Cruisin Craftsman',   icon = 'wrench', color = '#f59e0b', reasons = { 'Breakdown', 'Tow', 'Out of fuel', 'Flat tyre', 'Locked out', 'Upgrades' } },
+    { job = 'sandyshoresmotors', label = 'Sandy Shores Motors', icon = 'wrench', color = '#d97706', reasons = { 'Breakdown', 'Tow', 'Out of fuel', 'Flat tyre', 'Locked out', 'Upgrades' } },
+    { job = 'doj',       label = 'DOJ',       icon = 'scale',   color = '#a78bfa', reasons = { 'Need a lawyer', 'Court matter', 'Legal advice', 'Tax question' } },
     { job = 'taxi',      label = 'Taxi',      icon = 'car',     color = '#eab308' },
 }
 Config.ServiceCooldown = 30         -- seconds between requests per player

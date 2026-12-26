@@ -149,6 +149,6 @@ Config.Stashes = {
         radius = 1.5,
         slots = 50,
         maxWeight = 250000,
-        job = { ambulance = 0 },
+        job = { sams = 0 },
     },
 }
