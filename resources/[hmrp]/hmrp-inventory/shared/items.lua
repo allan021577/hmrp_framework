@@ -73,8 +73,8 @@ Items = {
     blueprint_nitrous = { label = 'Blueprint: Nitrous Bottle', weight = 10, stack = false, close = false, description = 'Lets a mechanic make nitrous bottles at a Parts Bench.' },
 
     -- Ammo -------------------------------------------------------------------
-    ammo_pistol = { label = 'Pistol Ammo', weight = 15, stack = true, close = false, type = 'ammo', description = '9mm rounds.' },
-    ammo_rifle = { label = 'Rifle Ammo', weight = 20, stack = true, close = false, type = 'ammo', description = '5.56mm rounds.' },
+    ammo_pistol = { label = 'Pistol Ammo', weight = 15, stack = true, close = false, type = 'ammo', description = 'One full magazine for a pistol, whatever its size.' },
+    ammo_rifle = { label = 'Rifle Ammo', weight = 20, stack = true, close = false, type = 'ammo', description = 'One full magazine for a rifle, whatever its size.' },
 
     -- Weapons ------------------------------------------------------------------
     weapon_knife = { label = 'Knife', weight = 300, stack = false, close = true, type = 'weapon', description = 'A sharp knife.' },

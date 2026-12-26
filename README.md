@@ -5,7 +5,7 @@ A custom FiveM roleplay framework you can deploy as a **txAdmin recipe**. Every 
 | Resource | What it does |
 |---|---|
 | `hmrp-core` | Players, multi-character selection, jobs and grades, duty, economy (cash, bank, society accounts, paychecks, transfers, transaction log), hunger and thirst, death and respawn, HUD, notifications, callbacks, admin commands |
-| `hmrp-inventory` | Inventory with slots and weight limits, hotbar (keys 1–5), drag and drop UI, shops, job stashes, personal stashes, vehicle trunks and gloveboxes, ground drops, giving items, searching players, weapons with ammo tracking, usable and consumable items |
+| `hmrp-inventory` | Inventory with slots and weight limits, hotbar (keys 1–5), drag and drop UI, shops, job stashes, personal stashes, vehicle trunks and gloveboxes, ground drops, giving items, searching players, weapons with ammo tracking (one ammo item loads one full magazine), usable and consumable items |
 | `hmrp-banking` | Bank branches and ATMs: savings accounts with interest, shared accounts with members, transfers, statements, debit cards with PINs (stealable!), ATM daily limits, society management for bosses, invoices/billing |
 | `hmrp-appearance` | Character creator (heritage, face, hair, makeup, clothes) that opens for every new character, the look saved per character and shown on the selection screen, clothing stores, barbers and saved outfits |
 | `hmrp-phone` | Smartphone: calls (voice via pma-voice), text messages with location sharing, contacts, mobile banking, a Garage app (locate and valet, with hmrp-garage), a Services app for requesting police/EMS/mechanic/taxi, the *Pulse* social feed, and settings (wallpaper, silent mode, hidden caller ID) |
@@ -77,6 +77,7 @@ What the recipe does:
 | `/clear` `/chatmode` | Clear your chat; chat window when closed: `auto` (fades), `always` or `off` |
 | `F1` | Phone (or use the phone item). `Esc` puts it away; you can keep walking while it's open |
 | `TAB` | Inventory (opens the glovebox when you're in a vehicle) |
+| Use ammo, or `R` with an empty gun | Loads one full magazine into the gun in your hands (one ammo item = one magazine, whatever the magazine size) |
 | `1`–`5` | Use hotbar slots |
 | `Z` | Show the hotbar |
 | Hold `Left ALT` | Target eye. Left click to choose an option |

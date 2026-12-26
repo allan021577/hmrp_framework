@@ -9,7 +9,20 @@ local function disarm()
     current = nil
 end
 
+--- Tells the server how many rounds one magazine holds for the gun in hand
+local lastMagazine
+local function reportMagazine()
+    if not current then return end
+    local size = GetMaxAmmoInClip(PlayerPedId(), current.hash, true)     -- includes extended / drum magazines
+    if not size or size <= 0 then size = GetWeaponClipSize(current.hash) end
+    if size and size > 0 and size ~= lastMagazine then
+        lastMagazine = size
+        TriggerServerEvent('hmrp-inventory:server:magazineSize', size)
+    end
+end
+
 RegisterNetEvent('hmrp-inventory:client:equipWeapon', function(name, ammo, slot)
+    lastMagazine = nil
     local ped = PlayerPedId()
     if current then disarm() end
     local hash = joaat(name)
@@ -17,6 +30,7 @@ RegisterNetEvent('hmrp-inventory:client:equipWeapon', function(name, ammo, slot)
     SetPedAmmo(ped, hash, ammo or 0)
     SetCurrentPedWeapon(ped, hash, true)
     current = { name = name, hash = hash, slot = slot }
+    reportMagazine()
 end)
 
 RegisterNetEvent('hmrp-inventory:client:disarm', disarm)
@@ -38,7 +52,7 @@ AddEventHandler('hmrp:client:onDeath', disarm)
 -- Report ammo usage to the server & stop weapons appearing from elsewhere
 CreateThread(function()
     local lastAmmo
-    local lastSent = 0
+    local lastSent, lastReload, lastMagCheck = 0, 0, 0
     while true do
         local sleep = 500
         if current then
@@ -49,6 +63,13 @@ CreateThread(function()
                 SetCurrentPedWeapon(ped, current.hash, true)
             end
             local ammo = GetAmmoInPedWeapon(ped, current.hash)
+            -- R with nothing left: load a magazine from the inventory
+            if Config.ReloadFromInventory and ammo == 0 and IsControlJustPressed(0, 45) and GetGameTimer() - lastReload > 1500 then
+                lastReload = GetGameTimer()
+                reportMagazine()
+                TriggerServerEvent('hmrp-inventory:server:reload')
+            end
+            if GetGameTimer() - lastMagCheck > 3000 then lastMagCheck = GetGameTimer() reportMagazine() end
             if ammo ~= lastAmmo and GetGameTimer() - lastSent > 1000 then
                 lastAmmo = ammo
                 lastSent = GetGameTimer()

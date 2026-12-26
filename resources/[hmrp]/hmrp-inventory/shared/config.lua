@@ -21,7 +21,11 @@ Config.Glovebox = { slots = 5, maxWeight = 5000 }
 
 -- Misc -------------------------------------------------------------------
 Config.GiveDistance = 3.0
-Config.MaxAmmo = 250
+-- Ammo: one ammo item loads one full magazine into the equipped gun, whatever its magazine
+-- size (extended and drum magazines included).
+Config.MaxMagazines = 6                 -- magazines a gun can hold loaded (in the gun plus spare)
+Config.DefaultMagazine = 12             -- used until the game reports the real size
+Config.ReloadFromInventory = true       -- R with an empty gun loads a magazine from your inventory
 Config.SaveInterval = 60                -- seconds between stash/trunk saves
 
 -- Who may search other players (job = min grade). Dead/downed players can always be searched.

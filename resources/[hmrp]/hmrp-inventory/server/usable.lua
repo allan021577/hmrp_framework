@@ -44,22 +44,46 @@ local function useWeapon(src, inv, item, def)
     TriggerClientEvent('hmrp-inventory:client:equipWeapon', src, item.name, item.metadata.ammo or 0, item.slot)
 end
 
+--- One ammo item = one full magazine for the equipped gun
 local function useAmmo(src, inv, item, def)
     local eq = Equipped[src]
     local weapon = eq and inv.items[eq.slot]
     if not weapon then return notify(src, 'You have no weapon equipped') end
     local wDef = Items[weapon.name]
     if wDef.ammo ~= item.name then return notify(src, 'Wrong ammo for this weapon') end
+    local mag = eq.magazine or Config.DefaultMagazine
     local current = weapon.metadata.ammo or 0
-    local add = math.min(item.count, Config.MaxAmmo - current)
-    if add <= 0 then return notify(src, 'Weapon is full', 'info') end
-    if RemoveItem(inv, item.name, add, nil, item.slot) then
-        weapon.metadata.ammo = current + add
+    if current + mag > mag * Config.MaxMagazines then return notify(src, 'You cannot carry more loaded magazines for this gun', 'info') end
+    if RemoveItem(inv, item.name, 1, nil, item.slot) then
+        weapon.metadata.ammo = current + mag
         MarkDirty(inv)
         SyncInventory(inv)
-        TriggerClientEvent('hmrp-inventory:client:addAmmo', src, add)
+        TriggerClientEvent('hmrp-inventory:client:addAmmo', src, mag)
     end
 end
+
+-- The client reports the equipped gun's magazine size (it changes with extended magazines)
+RegisterNetEvent('hmrp-inventory:server:magazineSize', function(size)
+    local eq = Equipped[source]
+    size = math.floor(tonumber(size) or 0)
+    if eq and size >= 1 and size <= 250 then eq.magazine = size end
+end)
+
+-- R with an empty gun: load a magazine from the inventory
+RegisterNetEvent('hmrp-inventory:server:reload', function()
+    local src = source
+    if not Config.ReloadFromInventory then return end
+    local eq = Equipped[src]
+    local inv = Inventories[PlayerInvId(src)]
+    local weapon = eq and inv and inv.items[eq.slot]
+    if not weapon then return end
+    local ammoName = Items[weapon.name] and Items[weapon.name].ammo
+    if not ammoName then return end
+    for _, it in pairs(inv.items) do
+        if it.name == ammoName then return useAmmo(src, inv, it, Items[ammoName]) end
+    end
+    notify(src, ('No %s left'):format(Items[ammoName].label))
+end)
 
 RegisterNetEvent('hmrp-inventory:server:updateAmmo', function(ammo)
     local src = source
