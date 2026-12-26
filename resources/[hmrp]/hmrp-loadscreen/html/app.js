@@ -41,8 +41,9 @@
   else {
     const row = (m) => `<div class="member">
         <div class="avatar">${m.avatar ? `<img src="${esc(m.avatar)}" alt="" data-i="${esc(initials(m.name))}">` : `<span>${esc(initials(m.name))}</span>`}</div>
-        <div class="who"><b>${esc(m.name)}</b><small>${esc(m.position)}</small></div>
-        ${m.role ? `<span class="role" style="--rc:${hexRgb((C.roleColors || {})[m.role] || C.accent)}">${esc(m.role)}</span>` : ''}
+        <div class="who"><b>${esc(m.name)}</b>
+          <div class="line">${m.role ? `<span class="role" style="--rc:${hexRgb((C.roleColors || {})[m.role] || C.accent)}">${esc(m.role)}</span>` : ''}${m.position ? `<small>${esc(m.position)}</small>` : ''}</div>
+        </div>
       </div>`;
     const box = $('staff');
     box.innerHTML = staff.map(row).join('');

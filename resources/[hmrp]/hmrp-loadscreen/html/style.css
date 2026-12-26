@@ -87,7 +87,7 @@ footer { display: grid; gap: 18px; animation: rise .9s .3s ease both; }
 
 
 /* Staff */
-.card.staff { width: 340px; }
+.card.staff { width: 360px; }
 .staffwrap { max-height: 214px; overflow: hidden; position: relative; -webkit-mask-image: linear-gradient(#000 85%, transparent); }
 #staff { display: grid; gap: 10px; }
 #staff.scroll { animation: staffscroll var(--dur, 30s) linear infinite; }
@@ -97,8 +97,9 @@ footer { display: grid; gap: 18px; animation: rise .9s .3s ease both; }
 .avatar img, .avatar span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; object-fit: cover; background: #1a0830; font-weight: 800; font-size: 14px; color: #fff; }
 .member .who { min-width: 0; flex: 1; }
 .member b { display: block; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.member small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.role { flex: none; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase;
+.member .line { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-width: 0; }
+.member small { display: block; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.role { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; white-space: nowrap;
   color: rgb(var(--rc)); background: rgba(var(--rc), .14); border: 1px solid rgba(var(--rc), .45); text-shadow: 0 0 6px rgba(var(--rc), .6); }
 
 @media (max-width: 1500px) { .card.keys-card { display: none; } }

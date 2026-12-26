@@ -39,23 +39,27 @@ window.LS_CONFIG = {
   ],
   tipSeconds: 7,
 
-  // Staff team card. avatar: an image in html/media/staff (square works best), or leave it ''
-  // to show initials. role: a short tag; its colour comes from roleColors below.
+  // Staff team card, shown in this order. avatar: an image in html/media/staff (square works
+  // best), or '' to show initials. role: one of the roles in roleColors (sets the tag colour).
+  // position: optional extra title shown next to the role, e.g. 'Head of Support' (or '').
   // More than 4 members scroll automatically.
   staff: [
-    { name: 'Staff Name', position: 'Server Owner',      role: 'Owner',     avatar: '' },
-    { name: 'Staff Name', position: 'Co-Owner',          role: 'Owner',     avatar: '' },
-    { name: 'Staff Name', position: 'Head of Staff',     role: 'Admin',     avatar: '' },
-    { name: 'Staff Name', position: 'Lead Developer',    role: 'Developer', avatar: '' },
-    { name: 'Staff Name', position: 'Senior Moderator',  role: 'Moderator', avatar: '' },
-    { name: 'Staff Name', position: 'Support',           role: 'Support',   avatar: '' },
+    { name: 'Staff Name', role: 'Owner',                         position: '', avatar: '' },
+    { name: 'Staff Name', role: 'Community Manager',             position: '', avatar: '' },
+    { name: 'Staff Name', role: 'Chief Administrator',           position: '', avatar: '' },
+    { name: 'Staff Name', role: 'Assistant Chief Administrator', position: '', avatar: '' },
+    { name: 'Staff Name', role: 'Senior Administrator',          position: '', avatar: '' },
+    { name: 'Staff Name', role: 'Administrator',                 position: '', avatar: '' },
+    { name: 'Staff Name', role: 'Junior Administrator',          position: '', avatar: '' },
   ],
   roleColors: {
-    Owner: '#ffae1a',
-    Admin: '#ff2bd6',
-    Developer: '#22e5ff',
-    Moderator: '#8b3dff',
-    Support: '#34d399',
+    'Owner': '#ffc83d',
+    'Community Manager': '#ff2bd6',
+    'Chief Administrator': '#ff4d6d',
+    'Assistant Chief Administrator': '#ff8a3d',
+    'Senior Administrator': '#a66bff',
+    'Administrator': '#22e5ff',
+    'Junior Administrator': '#34d399',
   },
 
   rules: [
